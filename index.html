@@ -110,7 +110,8 @@ async function initialize() {
       }
     );
 
-    status.textContent = "Модель загружена";
+    status.textContent = "МОДЕЛЬ УСПЕШНО ЗАГРУЖЕНА";
+alert("MediaPipe загружен успешно");
   } catch (error) {
     status.textContent = "Ошибка модели: " + error.message;
     console.error(error);
