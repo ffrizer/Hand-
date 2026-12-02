@@ -4,192 +4,530 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hand Control</title>
+<title>JARVIS Hand Control</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;color:white;font-family:Arial,sans-serif}
-button,textarea{font-family:inherit}
-button{border:1px solid #168dbb;border-radius:8px;padding:9px 12px;color:white;background:rgba(0,120,200,.4);font-size:13px;cursor:pointer;touch-action:manipulation}
-button:active{background:#087caa}
 
-#stage{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;background:#000}
-#camera{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;transform:scaleX(-1)}
-#desktop{position:absolute;inset:0;z-index:10;pointer-events:none;overflow:hidden}
+html,body{
+ margin:0;padding:0;width:100%;height:100%;
+ overflow:hidden;background:#000;color:white;
+ font-family:Arial,sans-serif;
+}
+
+button,textarea{font-family:inherit}
+
+button{
+ border:1px solid #00bfff;
+ border-radius:8px;
+ padding:9px 12px;
+ color:#c9f8ff;
+ background:rgba(0,75,125,.65);
+ font-size:13px;
+ cursor:pointer;
+ touch-action:manipulation;
+}
+
+button:active{background:#008dbb}
+
+/* КАМЕРА */
+
+#stage{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100vh;
+ height:100dvh;
+ overflow:hidden;
+ background:#000;
+}
+
+#camera{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ transform:scaleX(-1);
+}
+
+/* РАБОЧАЯ ОБЛАСТЬ */
+
+#desktop{
+ position:absolute;
+ inset:0;
+ z-index:10;
+ pointer-events:none;
+ overflow:hidden;
+}
+
+/* ОКНА */
 
 .appWindow{
- position:absolute;left:25px;top:30px;width:270px;height:230px;
- min-width:170px;min-height:130px;background:rgba(15,28,48,.97);
- border:2px solid #5283bd;border-radius:10px;overflow:hidden;
- display:flex;flex-direction:column;pointer-events:auto;touch-action:none
+ position:absolute;
+ left:25px;
+ top:30px;
+ width:270px;
+ height:230px;
+ min-width:170px;
+ min-height:130px;
+ background:rgba(2,15,35,.94);
+ border:1px solid #00bfff;
+ border-radius:10px;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ pointer-events:auto;
+ touch-action:none;
+ box-shadow:0 0 14px #007bff44;
+ backdrop-filter:blur(12px);
 }
-.appWindow.active{border-color:#00e6a0;box-shadow:0 0 14px #00e6a066}
-.windowHeader{height:38px;min-height:38px;background:#354968;display:flex;align-items:center;justify-content:space-between;padding:4px 6px;touch-action:none;cursor:grab}
-.windowTitle{font-size:13px;font-weight:bold;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.appWindow.active{
+ border-color:#00edff;
+ box-shadow:0 0 18px #00cfff88;
+}
+
+.windowHeader{
+ height:38px;
+ min-height:38px;
+ background:linear-gradient(90deg,#06345b,#075c83);
+ border-bottom:1px solid #00cfff;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:4px 6px;
+ touch-action:none;
+ cursor:grab;
+}
+
+.windowTitle{
+ font-size:13px;
+ font-weight:bold;
+ pointer-events:none;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ color:#baf5ff;
+}
+
 .windowButtons{display:flex;gap:3px}
 .windowButtons button{padding:4px 7px;font-size:12px}
-.minBtn{background:#b58b24}.maxBtn{background:#168a68}.closeBtn{background:#d33d4b}
-.windowContent{padding:9px;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;text-align:left}
-.textEditor{width:100%;min-height:0;flex:1;resize:none;padding:10px;border:1px solid #52769e;border-radius:7px;background:#101827;color:white;font-size:14px;line-height:1.45;outline:none;touch-action:pan-y}
-.textEditor:focus{border-color:#00d9ff}
-.windowActions{display:flex;gap:5px}.windowActions button{flex:1;font-size:12px}
+
+.minBtn{background:#806b24}
+.maxBtn{background:#087c86}
+.closeBtn{background:#a92f43}
+
+.windowContent{
+ padding:9px;
+ flex:1;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ text-align:left;
+}
+
+.textEditor{
+ width:100%;
+ min-height:0;
+ flex:1;
+ resize:none;
+ padding:10px;
+ border:1px solid #087ca8;
+ border-radius:7px;
+ background:rgba(0,15,35,.9);
+ color:#c8f7ff;
+ font-size:14px;
+ line-height:1.45;
+ outline:none;
+ touch-action:pan-y;
+}
+
+.textEditor:focus{border-color:#00eaff}
+
+.windowActions{display:flex;gap:5px}
+.windowActions button{flex:1;font-size:12px}
 .saveWindowBtn{background:#087c65}
 .hiddenWindow{display:none!important}
 
-/* МАГИЧЕСКОЕ МЕНЮ */
+/* ГОЛОГРАФИЧЕСКОЕ МЕНЮ JARVIS */
+
 #gestureMenu{
- position:absolute;z-index:50;display:none;
- width:290px;height:290px;
+ position:absolute;
+ z-index:50;
+ display:none;
+ width:290px;
+ height:290px;
  transform:translate(-50%,-50%);
  pointer-events:none;
+ filter:drop-shadow(0 0 15px #00cfff);
 }
+
+#gestureMenu::before{
+ content:"";
+ position:absolute;
+ inset:-12px;
+ border-radius:50%;
+ border:1px solid rgba(0,210,255,.35);
+ box-shadow:0 0 20px #00cfff44;
+ animation:jarvisPulse 3s ease-in-out infinite;
+}
+
+#gestureMenu::after{
+ content:"";
+ position:absolute;
+ inset:-5px;
+ border-radius:50%;
+ border:1px dashed rgba(0,225,255,.6);
+ animation:jarvisRotate 20s linear infinite;
+}
+
 .magicWheel{
- position:absolute;inset:0;border-radius:50%;
+ position:absolute;
+ inset:0;
+ border-radius:50%;
  transform:rotate(0deg);
- filter:drop-shadow(0 0 8px #ff9d35);
 }
+
 .magicRing{
- position:absolute;border-radius:50%;pointer-events:none;
-}
-.ringOuter{inset:2px;border:2px solid #f4a044;box-shadow:0 0 12px #ff8b25, inset 0 0 12px #ff8b25}
-.ringMiddle{inset:16px;border:1px dashed #ffcf82;box-shadow:0 0 8px #ff9d35}
-.ringInner{inset:43px;border:2px solid #ffb24e;box-shadow:0 0 14px #ff8b25,inset 0 0 12px #ff8b25}
-.ringCore{position:absolute;inset:95px;border-radius:50%;border:2px solid #ffe0a3;background:radial-gradient(circle,rgba(255,177,69,.28),rgba(90,29,4,.55),rgba(0,0,0,.8));box-shadow:0 0 25px #ff8b25,inset 0 0 20px #ff9d35}
-.coreText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#ffd18b;font-size:11px;font-weight:bold;letter-spacing:2px;text-shadow:0 0 8px #ff8b25;pointer-events:none}
-.magicRune{
- position:absolute;inset:7px;border-radius:50%;
- border:1px dotted rgba(255,215,145,.8);
-}
-.magicRune:before,.magicRune:after{
- content:"";position:absolute;inset:28px;border-radius:50%;
- border:1px dashed rgba(255,178,75,.65);
-}
-.magicRune:after{inset:58px;border-style:solid;opacity:.5}
-.magicItem{
- position:absolute;width:76px;height:56px;
- margin:0;padding:5px 3px;
- border:1px solid rgba(255,194,111,.9);
- border-radius:12px;
- background:rgba(67,27,8,.92);
- color:#ffe0ae;
- font-size:10px;font-weight:bold;
- text-align:center;
- box-shadow:0 0 9px #ff8b2566;
- display:flex;align-items:center;justify-content:center;
+ position:absolute;
+ border-radius:50%;
  pointer-events:none;
 }
-.magicItem.selected{
- background:rgba(255,133,34,.95);
- border:2px solid #fff0c7;
- color:#fff;
- box-shadow:0 0 12px #ff8b25,0 0 28px #ff9d35;
+
+.ringOuter{
+ inset:2px;
+ border:2px solid #00cfff;
+ box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55;
 }
+
+.ringMiddle{
+ inset:16px;
+ border:1px dashed #36eaff;
+ box-shadow:0 0 10px #00bfff;
+ animation:jarvisRotate 25s linear infinite;
+}
+
+.ringInner{
+ inset:43px;
+ border:2px solid #00aaff;
+ box-shadow:0 0 15px #00bfff,inset 0 0 12px #00bfff55;
+}
+
+.ringCore{
+ position:absolute;
+ inset:95px;
+ border-radius:50%;
+ border:2px solid #50eaff;
+ background:radial-gradient(
+  circle,
+  rgba(0,220,255,.3),
+  rgba(0,65,110,.45),
+  rgba(0,10,30,.9)
+ );
+ box-shadow:0 0 25px #00bfff,inset 0 0 20px #00cfff;
+}
+
+.coreText{
+ position:absolute;
+ inset:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ color:#baf6ff;
+ font-size:15px;
+ font-weight:bold;
+ letter-spacing:3px;
+ text-shadow:0 0 8px #00dfff,0 0 18px #00aaff;
+ pointer-events:none;
+}
+
+.magicRune{
+ position:absolute;
+ inset:7px;
+ border-radius:50%;
+ border:1px dotted rgba(0,225,255,.9);
+}
+
+.magicRune:before,.magicRune:after{
+ content:"";
+ position:absolute;
+ inset:28px;
+ border-radius:50%;
+ border:1px dashed rgba(0,190,255,.8);
+}
+
+.magicRune:after{
+ inset:58px;
+ border-style:solid;
+ opacity:.7;
+}
+
+.magicItem{
+ position:absolute;
+ width:76px;
+ height:56px;
+ margin:0;
+ padding:5px 3px;
+ border:1px solid #00dfff;
+ border-radius:10px;
+ background:rgba(0,30,55,.92);
+ color:#b9f5ff;
+ font-size:10px;
+ font-weight:bold;
+ text-align:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ box-shadow:0 0 10px #00bfff66;
+ text-shadow:0 0 5px #00cfff;
+ pointer-events:none;
+ transition:background .2s,box-shadow .2s,border .2s;
+}
+
+.magicItem.selected{
+ background:rgba(0,160,220,.9);
+ border:2px solid #b9f8ff;
+ color:white;
+ box-shadow:0 0 15px #00eaff,0 0 35px #00aaff;
+}
+
 #magicStatus{
- position:absolute;left:50%;bottom:-25px;
+ position:absolute;
+ left:50%;
+ bottom:-25px;
  transform:translateX(-50%);
- color:#ffd18b;font-size:10px;white-space:nowrap;
- text-shadow:0 0 8px #ff8b25;
+ color:#7defff;
+ font-size:10px;
+ white-space:nowrap;
+ text-shadow:0 0 10px #00cfff;
+}
+
+@keyframes jarvisRotate{
+ from{transform:rotate(0deg)}
+ to{transform:rotate(360deg)}
+}
+
+@keyframes jarvisPulse{
+ 0%,100%{opacity:.4;transform:scale(1)}
+ 50%{opacity:1;transform:scale(1.035)}
 }
 
 /* ПАНЕЛИ */
+
 #savedPanel,#exitPanel{
- position:absolute;z-index:55;display:none;top:50%;left:50%;
- transform:translate(-50%,-50%);width:min(88%,360px);max-height:80%;
- overflow:auto;padding:14px;border:1px solid #00d9ff;border-radius:13px;
- background:rgba(5,17,35,.98);box-shadow:0 0 20px #00bfff55;text-align:left
+ position:absolute;
+ z-index:55;
+ display:none;
+ top:50%;
+ left:50%;
+ transform:translate(-50%,-50%);
+ width:min(88%,360px);
+ max-height:80%;
+ overflow:auto;
+ padding:14px;
+ border:1px solid #00d9ff;
+ border-radius:13px;
+ background:rgba(2,15,35,.97);
+ box-shadow:0 0 20px #00bfff55;
+ text-align:left;
+ backdrop-filter:blur(12px);
 }
-#savedPanel h3,#exitPanel h3{text-align:center;color:#00eaff;margin-top:3px}
-.savedItem{display:flex;align-items:center;gap:6px;margin:8px 0;padding:7px;background:#24364f;border-radius:7px}
-.savedItem span{flex:1;overflow-wrap:anywhere;font-size:12px}
+
+#savedPanel h3,#exitPanel h3{
+ text-align:center;
+ color:#00eaff;
+ margin-top:3px;
+}
+
+.savedItem{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ margin:8px 0;
+ padding:7px;
+ background:#12334f;
+ border-radius:7px;
+}
+
+.savedItem span{
+ flex:1;
+ overflow-wrap:anywhere;
+ font-size:12px;
+}
+
 .savedItem button{padding:7px;font-size:11px}
 .panelButtons{display:flex;gap:7px;margin-top:12px}
 .panelButtons button{flex:1}
-.danger{background:#a92f43}.success{background:#087c65}
+.danger{background:#a92f43}
+.success{background:#087c65}
+
+/* СТАТИСТИКА */
 
 #stats{
- position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 10px);
- right:calc(env(safe-area-inset-right) + 10px);width:auto;min-width:125px;
- max-width:190px;padding:9px 11px;border:1px solid rgba(0,217,255,.45);
- border-radius:10px;background:rgba(4,12,25,.66);
- backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
- text-align:left;pointer-events:none;font-size:11px;line-height:1.65
+ position:absolute;
+ z-index:60;
+ top:calc(env(safe-area-inset-top) + 10px);
+ right:calc(env(safe-area-inset-right) + 10px);
+ width:auto;
+ min-width:125px;
+ max-width:190px;
+ padding:9px 11px;
+ border:1px solid #00bfff88;
+ border-radius:10px;
+ background:rgba(0,15,35,.72);
+ box-shadow:0 0 12px #007bff33;
+ backdrop-filter:blur(10px);
+ -webkit-backdrop-filter:blur(10px);
+ text-align:left;
+ pointer-events:none;
+ font-size:11px;
+ line-height:1.65;
 }
-.statTitle{color:#00eaff;font-size:11px;font-weight:bold;margin-bottom:3px}
-.statLine{color:#e5f4ff;white-space:nowrap}
-.statValue{color:#00ffae;font-weight:bold}
-#message{max-width:170px;overflow:hidden;text-overflow:ellipsis;color:#c2d5e8}
 
-#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
-#gestureCursor{
- position:absolute;z-index:45;width:11px;height:11px;
- border:2px solid #ffbd67;border-radius:50%;
- transform:translate(-50%,-50%);display:none;pointer-events:none;
- box-shadow:0 0 8px #ff8b25
+.statTitle{
+ color:#00eaff;
+ font-size:11px;
+ font-weight:bold;
+ margin-bottom:3px;
 }
-#retryCamera{position:absolute;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);display:none;background:#087caa;padding:13px 20px;font-size:14px;pointer-events:auto}
+
+.statLine{color:#e5f4ff;white-space:nowrap}
+.statValue{color:#54eaff;font-weight:bold}
+
+#message{
+ max-width:170px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ color:#c2d5e8;
+}
+
+/* СКЕЛЕТ И КУРСОР */
+
+#overlay{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:40;
+}
+
+#gestureCursor{
+ position:absolute;
+ z-index:45;
+ width:11px;
+ height:11px;
+ border:2px solid #00eaff;
+ border-radius:50%;
+ transform:translate(-50%,-50%);
+ display:none;
+ pointer-events:none;
+ box-shadow:0 0 8px #00dfff,0 0 16px #008cff;
+}
+
+#retryCamera{
+ position:absolute;
+ z-index:70;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ display:none;
+ background:#087caa;
+ padding:13px 20px;
+ font-size:14px;
+ pointer-events:auto;
+}
 </style>
 </head>
+
 <body>
 <div id="stage">
+
  <video id="camera" autoplay playsinline muted></video>
  <div id="desktop"></div>
 
+ <!-- JARVIS MENU -->
  <div id="gestureMenu">
+
   <div class="magicWheel" id="magicWheel">
    <div class="magicRing ringOuter"></div>
    <div class="magicRing ringMiddle"></div>
    <div class="magicRing ringInner"></div>
    <div class="magicRune"></div>
    <div class="magicRing ringCore"></div>
-   <div class="coreText">MAGIC<br>CONTROL</div>
+   <div class="coreText">J.A.R.V.I.S.</div>
   </div>
+
   <div id="magicItems"></div>
   <div id="magicStatus">КУЛАК — ПЕРЕМЕЩЕНИЕ</div>
  </div>
 
+ <!-- СОХРАНЁННЫЕ ОКНА -->
  <div id="savedPanel">
   <h3>СОХРАНЁННЫЕ ОКНА</h3>
   <div id="savedList"></div>
-  <div class="panelButtons"><button id="closeSaved">Закрыть</button></div>
+  <div class="panelButtons">
+   <button id="closeSaved">Закрыть</button>
+  </div>
  </div>
 
+ <!-- ВЫХОД -->
  <div id="exitPanel">
   <h3>ЗАВЕРШИТЬ РАБОТУ?</h3>
   <p>Сохранить открытые окна перед выходом?</p>
+
   <div class="panelButtons">
    <button id="saveAndExit" class="success">Сохранить</button>
    <button id="exitWithoutSave" class="danger">Не сохранять</button>
   </div>
-  <div class="panelButtons"><button id="cancelExit">Отмена</button></div>
+
+  <div class="panelButtons">
+   <button id="cancelExit">Отмена</button>
+  </div>
  </div>
 
+ <!-- СТАТИСТИКА -->
  <div id="stats">
-  <div class="statTitle">HAND CONTROL</div>
+  <div class="statTitle">J.A.R.V.I.S. SYSTEM</div>
   <div class="statLine">FPS: <span class="statValue" id="fps">0</span></div>
   <div class="statLine">Руки: <span class="statValue" id="handStatus">0</span></div>
   <div class="statLine">Задержка: <span class="statValue" id="latency">0 ms</span></div>
   <div class="statLine">Камера: <span class="statValue" id="message">Запуск...</span></div>
  </div>
+
  <button id="retryCamera">Повторить запуск камеры</button>
+
  <canvas id="overlay"></canvas>
  <div id="gestureCursor"></div>
+
 </div>
 
 <script type="module">
-import {FilesetResolver,HandLandmarker} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+import {
+ FilesetResolver,
+ HandLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
 const video=document.getElementById("camera");
 const canvas=document.getElementById("overlay");
 const ctx=canvas.getContext("2d");
+
 const stage=document.getElementById("stage");
 const desktop=document.getElementById("desktop");
 const menu=document.getElementById("gestureMenu");
 const wheel=document.getElementById("magicWheel");
 const magicItems=document.getElementById("magicItems");
 const magicStatus=document.getElementById("magicStatus");
+
 const savedPanel=document.getElementById("savedPanel");
 const savedList=document.getElementById("savedList");
 const exitPanel=document.getElementById("exitPanel");
 const gestureCursor=document.getElementById("gestureCursor");
+
 const message=document.getElementById("message");
 const handStatus=document.getElementById("handStatus");
 const fpsText=document.getElementById("fps");
@@ -207,44 +545,89 @@ const ACTIONS=[
  {label:"ВЫХОД",action:"exit"}
 ];
 
-let landmarker,running=false,starting=false;
-let lastDetection=0,frameCount=0,lastFPS=performance.now(),detectionLatency=0;
-let windows=[],minimizedWindows=[],windowCounter=0,activeWindow=null;
-let wasPinching=false,pointerVisible=false,cursorX=0,cursorY=0;
-let scaling=false,scaleStartDistance=0,scaleStartWidth=0,scaleStartHeight=0,scaleWindow=null;
-let draggingWindow=null,dragOffsetX=0,dragOffsetY=0,pinchClickLocked=false;
+let landmarker;
+let running=false;
+let starting=false;
 
-/* СОСТОЯНИЕ МАГИЧЕСКОГО МЕНЮ */
+let lastDetection=0;
+let frameCount=0;
+let lastFPS=performance.now();
+let detectionLatency=0;
+
+let windows=[];
+let minimizedWindows=[];
+let windowCounter=0;
+let activeWindow=null;
+
+let wasPinching=false;
+let pointerVisible=false;
+let cursorX=0;
+let cursorY=0;
+
+let scaling=false;
+let scaleStartDistance=0;
+let scaleStartWidth=0;
+let scaleStartHeight=0;
+let scaleWindow=null;
+
+let draggingWindow=null;
+let dragOffsetX=0;
+let dragOffsetY=0;
+let pinchClickLocked=false;
+
+/* СОСТОЯНИЕ JARVIS MENU */
+
 let menuOpen=false;
-let fistHandIndex=-1;
 let selectedAction=-1;
 let menuRotation=0;
 let wasMenuPinching=false;
-let lastMenuPinchTime=0;
-let menuCenter={x:stage.clientWidth/2,y:stage.clientHeight/2};
+
+let menuCenter={
+ x:stage.clientWidth/2,
+ y:stage.clientHeight/2
+};
 
 const connections=[
- [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
- [5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],
- [13,17],[17,18],[18,19],[19,20],[0,17]
+ [0,1],[1,2],[2,3],[3,4],
+ [0,5],[5,6],[6,7],[7,8],
+ [5,9],[9,10],[10,11],[11,12],
+ [9,13],[13,14],[14,15],[15,16],
+ [13,17],[17,18],[18,19],[19,20],
+ [0,17]
 ];
 
-function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function isPinching(hand){return distance(hand[4],hand[8])<0.045}
+function distance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+function isPinching(hand){
+ return distance(hand[4],hand[8])<0.045;
+}
 
 function isFist(hand){
- const wrist=hand[0],fingers=[[8,6],[12,10],[16,14],[20,18]];
+ const wrist=hand[0];
+ const fingers=[[8,6],[12,10],[16,14],[20,18]];
  let curled=0;
+
  for(const [tip,joint] of fingers){
-  if(distance(hand[tip],wrist)<distance(hand[joint],wrist)*1.15)curled++;
+  if(
+   distance(hand[tip],wrist)<
+   distance(hand[joint],wrist)*1.15
+  )curled++;
  }
+
  return curled>=4&&distance(hand[4],hand[5])<0.30;
 }
+
+/* КООРДИНАТЫ КАМЕРЫ */
 
 function mapPoint(point){
  const videoAspect=video.videoWidth/video.videoHeight||4/3;
  const stageAspect=stage.clientWidth/stage.clientHeight;
- let x=point.x,y=point.y;
+
+ let x=point.x;
+ let y=point.y;
+
  if(videoAspect>stageAspect){
   const visibleWidth=stageAspect/videoAspect;
   const cropX=(1-visibleWidth)/2;
@@ -254,76 +637,155 @@ function mapPoint(point){
   const cropY=(1-visibleHeight)/2;
   y=(y-cropY)/visibleHeight;
  }
+
  return{x:1-x,y:y};
 }
 
 function pointToScreen(point){
  const mapped=mapPoint(point);
- return{x:mapped.x*stage.clientWidth,y:mapped.y*stage.clientHeight};
-}
-function getPinchCenter(hand){return{x:(hand[4].x+hand[8].x)/2,y:(hand[4].y+hand[8].y)/2}}
-function pointInsideWindow(point,win){
- const p=pointToScreen(point),r=win.getBoundingClientRect(),sr=stage.getBoundingClientRect();
- return p.x+sr.left>=r.left&&p.x+sr.left<=r.right&&p.y+sr.top>=r.top&&p.y+sr.top<=r.bottom;
+
+ return{
+  x:mapped.x*stage.clientWidth,
+  y:mapped.y*stage.clientHeight
+ };
 }
 
-function resizeCanvas(){canvas.width=stage.clientWidth;canvas.height=stage.clientHeight}
+function getPinchCenter(hand){
+ return{
+  x:(hand[4].x+hand[8].x)/2,
+  y:(hand[4].y+hand[8].y)/2
+ };
+}
+
+function pointInsideWindow(point,win){
+ const p=pointToScreen(point);
+ const r=win.getBoundingClientRect();
+ const sr=stage.getBoundingClientRect();
+
+ return(
+  p.x+sr.left>=r.left&&
+  p.x+sr.left<=r.right&&
+  p.y+sr.top>=r.top&&
+  p.y+sr.top<=r.bottom
+ );
+}
+
+/* CANVAS */
+
+function resizeCanvas(){
+ canvas.width=stage.clientWidth;
+ canvas.height=stage.clientHeight;
+}
+
 window.addEventListener("resize",resizeCanvas);
-window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,300));
+
+window.addEventListener("orientationchange",()=>{
+ setTimeout(resizeCanvas,300);
+});
 
 function drawHand(hand,color){
- ctx.strokeStyle=color;ctx.lineWidth=2;
+ ctx.strokeStyle=color;
+ ctx.lineWidth=1.8;
+
  for(const [a,b] of connections){
-  const p1=mapPoint(hand[a]),p2=mapPoint(hand[b]);
-  ctx.beginPath();ctx.moveTo(p1.x*canvas.width,p1.y*canvas.height);
-  ctx.lineTo(p2.x*canvas.width,p2.y*canvas.height);ctx.stroke();
+  const p1=mapPoint(hand[a]);
+  const p2=mapPoint(hand[b]);
+
+  ctx.beginPath();
+  ctx.moveTo(p1.x*canvas.width,p1.y*canvas.height);
+  ctx.lineTo(p2.x*canvas.width,p2.y*canvas.height);
+  ctx.stroke();
  }
+
  for(const point of hand){
   const p=mapPoint(point);
-  ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,2,0,Math.PI*2);
-  ctx.fillStyle=color;ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(
+   p.x*canvas.width,
+   p.y*canvas.height,
+   2,
+   0,
+   Math.PI*2
+  );
+
+  ctx.fillStyle=color;
+  ctx.fill();
  }
+
  const tip=mapPoint(hand[8]);
- ctx.beginPath();ctx.arc(tip.x*canvas.width,tip.y*canvas.height,4,0,Math.PI*2);
- ctx.strokeStyle="#ffbd67";ctx.lineWidth=1.5;ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(
+  tip.x*canvas.width,
+  tip.y*canvas.height,
+  4,
+  0,
+  Math.PI*2
+ );
+
+ ctx.strokeStyle="#00eaff";
+ ctx.lineWidth=1.5;
+ ctx.stroke();
 }
 
-/* СОЗДАНИЕ КНОПОК КРУГОВОГО МЕНЮ */
+/* JARVIS КРУГОВОЕ МЕНЮ */
+
 const radialButtons=[];
+
 ACTIONS.forEach((item,index)=>{
  const button=document.createElement("button");
+
  button.className="magicItem";
  button.textContent=item.label;
  button.dataset.index=index;
+
  magicItems.append(button);
  radialButtons.push(button);
- button.addEventListener("click",()=>performMenuAction(item.action));
 });
 
 function updateRadialPositions(){
  const radius=112;
+
  ACTIONS.forEach((item,index)=>{
   const base=-90+index*(360/ACTIONS.length);
   const angle=(base+menuRotation)*Math.PI/180;
+
   const x=145+Math.cos(angle)*radius;
   const y=145+Math.sin(angle)*radius;
+
   const button=radialButtons[index];
+
   button.style.left=x+"px";
   button.style.top=y+"px";
   button.style.transform="translate(-50%,-50%)";
-  button.classList.toggle("selected",index===selectedAction);
+
+  button.classList.toggle(
+   "selected",
+   index===selectedAction
+  );
  });
+
  wheel.style.transform=`rotate(${menuRotation}deg)`;
 }
 
 function showMenu(){
- if(!menuOpen){
-  menuOpen=true;
-  menu.style.display="block";
-  menuRotation=0;
-  selectedAction=-1;
-  updateRadialPositions();
- }
+ if(menuOpen)return;
+
+ menuOpen=true;
+ menu.style.display="block";
+ menuRotation=0;
+ selectedAction=-1;
+
+ menuCenter={
+  x:stage.clientWidth/2,
+  y:stage.clientHeight/2
+ };
+
+ menu.style.left=menuCenter.x+"px";
+ menu.style.top=menuCenter.y+"px";
+
+ updateRadialPositions();
 }
 
 function hideMenu(){
@@ -335,400 +797,915 @@ function hideMenu(){
 
 function moveMenuWithFist(hand){
  const palm=pointToScreen(hand[9]);
- const half=145;
- const x=Math.max(half,Math.min(stage.clientWidth-half,palm.x));
- const y=Math.max(half,Math.min(stage.clientHeight-half,palm.y));
+ const half=150;
+
+ const x=Math.max(
+  half,
+  Math.min(stage.clientWidth-half,palm.x)
+ );
+
+ const y=Math.max(
+  half,
+  Math.min(stage.clientHeight-half,palm.y)
+ );
+
  menuCenter={x,y};
+
  menu.style.left=x+"px";
  menu.style.top=y+"px";
 }
 
+/* ВРАЩЕНИЕ И ВЫБОР */
+
 function rotateMenuWithFinger(hand){
  const tip=pointToScreen(hand[8]);
+
  const dx=tip.x-menuCenter.x;
  const dy=tip.y-menuCenter.y;
  const radius=Math.hypot(dx,dy);
 
- if(radius<65){
+ if(radius<65||radius>175){
   selectedAction=-1;
-  magicStatus.textContent="ВЫНЕСИ ПАЛЕЦ К КРУГУ";
+  magicStatus.textContent="НАВЕДИТЕ ПАЛЕЦ НА КРУГ";
   updateRadialPositions();
   return;
  }
 
  const angle=Math.atan2(dy,dx)*180/Math.PI;
- menuRotation=angle+90;
 
- let bestIndex=0,bestDifference=999;
- for(let i=0;i<ACTIONS.length;i++){
-  const itemAngle=-90+i*(360/ACTIONS.length)+menuRotation;
-  const diff=Math.abs(((itemAngle+90+540)%360)-180);
-  if(diff<bestDifference){bestDifference=diff;bestIndex=i}
+ /*
+  Вращение интерфейса зависит от положения
+  указательного пальца относительно меню.
+ */
+
+ menuRotation=angle*0.35;
+
+ updateRadialPositions();
+
+ /*
+  Находим ближайший сектор к указательному пальцу.
+ */
+
+ let bestIndex=-1;
+ let bestDistance=Infinity;
+
+ ACTIONS.forEach((item,index)=>{
+  const base=-90+index*(360/ACTIONS.length);
+  const a=(base+menuRotation)*Math.PI/180;
+
+  const itemX=menuCenter.x+Math.cos(a)*112;
+  const itemY=menuCenter.y+Math.sin(a)*112;
+
+  const d=Math.hypot(tip.x-itemX,tip.y-itemY);
+
+  if(d<bestDistance){
+   bestDistance=d;
+   bestIndex=index;
+  }
+ });
+
+ if(bestDistance<62){
+  selectedAction=bestIndex;
+  magicStatus.textContent="ВЫБРАНО: "+ACTIONS[bestIndex].label;
+ }else{
+  selectedAction=-1;
+  magicStatus.textContent="ВЫБЕРИТЕ ФУНКЦИЮ";
  }
- selectedAction=bestIndex;
- magicStatus.textContent="ВЫБРАНО: "+ACTIONS[selectedAction].label;
+
  updateRadialPositions();
 }
 
 function activateSelectedAction(){
  if(selectedAction<0)return;
+
  const action=ACTIONS[selectedAction].action;
+
  performMenuAction(action);
 }
 
 /* ХРАНЕНИЕ */
+
 function getSavedWindows(){
- try{const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");return Array.isArray(data)?data:[]}
- catch{return []}
+ try{
+  const data=JSON.parse(
+   localStorage.getItem(STORAGE_KEY)||"[]"
+  );
+
+  return Array.isArray(data)?data:[];
+ }catch{
+  return [];
+ }
 }
+
 function getWindowData(win){
  return{
-  id:win.dataset.id,title:win.querySelector(".windowTitle").textContent,
-  text:win.querySelector(".textEditor").value,left:win.style.left,
-  top:win.style.top,width:win.style.width,height:win.style.height,
+  id:win.dataset.id,
+  title:win.querySelector(".windowTitle").textContent,
+  text:win.querySelector(".textEditor").value,
+  left:win.style.left,
+  top:win.style.top,
+  width:win.style.width,
+  height:win.style.height,
   maximized:win.dataset.maximized==="true"
  };
 }
+
 function saveWindow(win){
- if(!win){message.textContent="Нет окна";return}
- const saved=getSavedWindows(),data=getWindowData(win);
- const index=saved.findIndex(item=>item.id===data.id);
- if(index>=0)saved[index]=data;
- else{if(saved.length>=MAX_SAVED){message.textContent="Лимит 5 окон";return}saved.push(data)}
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));message.textContent="Сохранено"}
- catch{message.textContent="Ошибка сохранения"}
+ if(!win){
+  message.textContent="Нет окна";
+  return;
+ }
+
+ const saved=getSavedWindows();
+ const data=getWindowData(win);
+
+ const index=saved.findIndex(
+  item=>item.id===data.id
+ );
+
+ if(index>=0){
+  saved[index]=data;
+ }else{
+  if(saved.length>=MAX_SAVED){
+   message.textContent="Лимит 5 окон";
+   return;
+  }
+
+  saved.push(data);
+ }
+
+ try{
+  localStorage.setItem(
+   STORAGE_KEY,
+   JSON.stringify(saved)
+  );
+
+  message.textContent="Сохранено";
+ }catch{
+  message.textContent="Ошибка сохранения";
+ }
 }
+
 function saveAllWindows(){
  const saved=getSavedWindows();
+
  for(const win of windows){
-  const data=getWindowData(win),index=saved.findIndex(item=>item.id===data.id);
+  const data=getWindowData(win);
+
+  const index=saved.findIndex(
+   item=>item.id===data.id
+  );
+
   if(index>=0)saved[index]=data;
   else if(saved.length<MAX_SAVED)saved.push(data);
  }
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(saved.slice(0,MAX_SAVED)))}
- catch{message.textContent="Ошибка сохранения"}
+
+ try{
+  localStorage.setItem(
+   STORAGE_KEY,
+   JSON.stringify(saved.slice(0,MAX_SAVED))
+  );
+ }catch{
+  message.textContent="Ошибка сохранения";
+ }
 }
 
-/* ОКНА */
+/* СОЗДАНИЕ ОКНА */
+
 function createWindow(data=null){
  if(data?.id){
-  const existing=windows.find(w=>w.dataset.id===String(data.id));
+  const existing=windows.find(
+   w=>w.dataset.id===String(data.id)
+  );
+
   if(existing){
    existing.classList.remove("hiddenWindow");
-   minimizedWindows=minimizedWindows.filter(w=>w!==existing);
-   activateWindow(existing);return existing;
+
+   minimizedWindows=minimizedWindows.filter(
+    w=>w!==existing
+   );
+
+   activateWindow(existing);
+   return existing;
   }
  }
+
  windowCounter++;
- const id=data?.id?String(data.id):"window_"+windowCounter;
+
+ const id=data?.id?
+  String(data.id):
+  "window_"+windowCounter;
+
  const win=document.createElement("div");
- win.className="appWindow";win.dataset.id=id;
+
+ win.className="appWindow";
+ win.dataset.id=id;
  win.dataset.maximized=data?.maximized?"true":"false";
- win.style.left=data?.left||"25px";win.style.top=data?.top||"30px";
- win.style.width=data?.width||"270px";win.style.height=data?.height||"230px";
 
- const header=document.createElement("div");header.className="windowHeader";
- const title=document.createElement("span");title.className="windowTitle";
+ win.style.left=data?.left||"25px";
+ win.style.top=data?.top||"30px";
+ win.style.width=data?.width||"270px";
+ win.style.height=data?.height||"230px";
+
+ const header=document.createElement("div");
+ header.className="windowHeader";
+
+ const title=document.createElement("span");
+ title.className="windowTitle";
  title.textContent=data?.title||"Окно "+windowCounter;
- const buttons=document.createElement("div");buttons.className="windowButtons";
- const min=document.createElement("button");min.className="minBtn";min.textContent="—";
- const max=document.createElement("button");max.className="maxBtn";max.textContent="□";
- const close=document.createElement("button");close.className="closeBtn";close.textContent="×";
- buttons.append(min,max,close);header.append(title,buttons);
 
- const content=document.createElement("div");content.className="windowContent";
- const editor=document.createElement("textarea");editor.className="textEditor";
- editor.placeholder="Напишите здесь текст...";editor.value=data?.text||"";
- const actions=document.createElement("div");actions.className="windowActions";
- const save=document.createElement("button");save.className="saveWindowBtn";save.textContent="Сохранить";
- actions.append(save);content.append(editor,actions);win.append(header,content);
- desktop.append(win);windows.push(win);
+ const buttons=document.createElement("div");
+ buttons.className="windowButtons";
 
- win.addEventListener("pointerdown",()=>activateWindow(win));
- min.addEventListener("click",()=>minimizeWindow(win));
- max.addEventListener("click",()=>toggleMaximize(win));
- close.addEventListener("click",()=>deleteWindow(win));
- save.addEventListener("click",()=>saveWindow(win));
+ const min=document.createElement("button");
+ min.className="minBtn";
+ min.textContent="—";
+
+ const max=document.createElement("button");
+ max.className="maxBtn";
+ max.textContent="□";
+
+ const close=document.createElement("button");
+ close.className="closeBtn";
+ close.textContent="×";
+
+ buttons.append(min,max,close);
+ header.append(title,buttons);
+
+ const content=document.createElement("div");
+ content.className="windowContent";
+
+ const editor=document.createElement("textarea");
+ editor.className="textEditor";
+ editor.placeholder="Напишите здесь текст...";
+ editor.value=data?.text||"";
+
+ const actions=document.createElement("div");
+ actions.className="windowActions";
+
+ const save=document.createElement("button");
+ save.className="saveWindowBtn";
+ save.textContent="Сохранить";
+
+ actions.append(save);
+ content.append(editor,actions);
+ win.append(header,content);
+
+ desktop.append(win);
+ windows.push(win);
+
+ win.addEventListener("pointerdown",()=>{
+  activateWindow(win);
+ });
+
+ min.addEventListener("click",()=>{
+  minimizeWindow(win);
+ });
+
+ max.addEventListener("click",()=>{
+  toggleMaximize(win);
+ });
+
+ close.addEventListener("click",()=>{
+  deleteWindow(win);
+ });
+
+ save.addEventListener("click",()=>{
+  saveWindow(win);
+ });
 
  header.addEventListener("pointerdown",e=>{
   if(e.target.closest("button"))return;
+
   activateWindow(win);
+
   const rect=win.getBoundingClientRect();
-  dragOffsetX=e.clientX-rect.left;dragOffsetY=e.clientY-rect.top;
-  if(e.pointerType!=="touch")draggingWindow=win;
+
+  dragOffsetX=e.clientX-rect.left;
+  dragOffsetY=e.clientY-rect.top;
+
+  if(e.pointerType!=="touch"){
+   draggingWindow=win;
+  }
  });
- activateWindow(win);message.textContent="Окно создано";return win;
+
+ activateWindow(win);
+ message.textContent="Окно создано";
+
+ return win;
 }
+
+/* УПРАВЛЕНИЕ ОКНАМИ */
+
 function activateWindow(win){
  if(!win)return;
- activeWindow=win;windows.forEach(w=>w.classList.remove("active"));
- win.classList.add("active");win.style.zIndex=String(100+windows.indexOf(win));
+
+ activeWindow=win;
+
+ windows.forEach(w=>{
+  w.classList.remove("active");
+ });
+
+ win.classList.add("active");
+ win.style.zIndex=String(100+windows.indexOf(win));
 }
+
 function deleteWindow(win){
  if(!win)return;
- win.remove();windows=windows.filter(w=>w!==win);
+
+ win.remove();
+
+ windows=windows.filter(w=>w!==win);
  minimizedWindows=minimizedWindows.filter(w=>w!==win);
+
  if(activeWindow===win)activeWindow=null;
- const next=windows.filter(w=>!w.classList.contains("hiddenWindow")).at(-1);
+
+ const next=windows.filter(
+  w=>!w.classList.contains("hiddenWindow")
+ ).at(-1);
+
  if(next)activateWindow(next);
+
  message.textContent="Окно закрыто";
 }
+
 function minimizeWindow(win){
  if(!win)return;
+
  win.classList.add("hiddenWindow");
- if(!minimizedWindows.includes(win))minimizedWindows.push(win);
+
+ if(!minimizedWindows.includes(win)){
+  minimizedWindows.push(win);
+ }
+
  if(activeWindow===win)activeWindow=null;
+
  message.textContent="Окно свёрнуто";
 }
+
 function restoreWindow(){
  const win=minimizedWindows.pop();
- if(!win){message.textContent="Нет свёрнутых окон";return}
- win.classList.remove("hiddenWindow");activateWindow(win);message.textContent="Окно восстановлено";
+
+ if(!win){
+  message.textContent="Нет свёрнутых окон";
+  return;
+ }
+
+ win.classList.remove("hiddenWindow");
+ activateWindow(win);
+
+ message.textContent="Окно восстановлено";
 }
+
 function toggleMaximize(win){
  if(!win)return;
+
  if(win.dataset.maximized==="true"){
-  win.style.left=win.dataset.oldLeft||"25px";win.style.top=win.dataset.oldTop||"30px";
-  win.style.width=win.dataset.oldWidth||"270px";win.style.height=win.dataset.oldHeight||"230px";
+  win.style.left=win.dataset.oldLeft||"25px";
+  win.style.top=win.dataset.oldTop||"30px";
+  win.style.width=win.dataset.oldWidth||"270px";
+  win.style.height=win.dataset.oldHeight||"230px";
+
   win.dataset.maximized="false";
  }else{
-  win.dataset.oldLeft=win.style.left;win.dataset.oldTop=win.style.top;
-  win.dataset.oldWidth=win.style.width;win.dataset.oldHeight=win.style.height;
-  win.style.left="0px";win.style.top="0px";win.style.width="100%";win.style.height="100%";
+  win.dataset.oldLeft=win.style.left;
+  win.dataset.oldTop=win.style.top;
+  win.dataset.oldWidth=win.style.width;
+  win.dataset.oldHeight=win.style.height;
+
+  win.style.left="0px";
+  win.style.top="0px";
+  win.style.width="100%";
+  win.style.height="100%";
+
   win.dataset.maximized="true";
  }
+
  activateWindow(win);
 }
 
 /* СОХРАНЁННЫЕ ОКНА */
+
 function showSavedWindows(){
  savedList.replaceChildren();
+
  const saved=getSavedWindows();
- if(saved.length===0){const empty=document.createElement("p");empty.textContent="Нет сохранённых окон.";savedList.append(empty)}
+
+ if(saved.length===0){
+  const empty=document.createElement("p");
+  empty.textContent="Нет сохранённых окон.";
+  savedList.append(empty);
+ }
+
  saved.forEach(item=>{
-  const row=document.createElement("div");row.className="savedItem";
-  const label=document.createElement("span");label.textContent=item.title||"Окно";
-  const open=document.createElement("button");open.textContent="Открыть";
-  open.addEventListener("click",()=>{createWindow(item);savedPanel.style.display="none";message.textContent="Окно открыто"});
-  const remove=document.createElement("button");remove.className="danger";remove.textContent="×";
-  remove.addEventListener("click",()=>{
-   const updated=getSavedWindows().filter(savedItem=>savedItem.id!==item.id);
-   localStorage.setItem(STORAGE_KEY,JSON.stringify(updated));showSavedWindows();message.textContent="Сохранение удалено";
+  const row=document.createElement("div");
+  row.className="savedItem";
+
+  const label=document.createElement("span");
+  label.textContent=item.title||"Окно";
+
+  const open=document.createElement("button");
+  open.textContent="Открыть";
+
+  open.addEventListener("click",()=>{
+   createWindow(item);
+   savedPanel.style.display="none";
+   message.textContent="Окно открыто";
   });
-  row.append(label,open,remove);savedList.append(row);
+
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="×";
+
+  remove.addEventListener("click",()=>{
+   const updated=getSavedWindows().filter(
+    savedItem=>savedItem.id!==item.id
+   );
+
+   localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(updated)
+   );
+
+   showSavedWindows();
+   message.textContent="Сохранение удалено";
+  });
+
+  row.append(label,open,remove);
+  savedList.append(row);
  });
+
  savedPanel.style.display="block";
 }
 
-/* ДЕЙСТВИЯ МЕНЮ */
+/* ФУНКЦИИ JARVIS */
+
 function performMenuAction(action){
- if(action==="create"){createWindow();hideMenu()}
- if(action==="open"){showSavedWindows();hideMenu()}
- if(action==="restore"){restoreWindow();hideMenu()}
- if(action==="delete"){deleteWindow(activeWindow);hideMenu()}
- if(action==="exit"){exitPanel.style.display="block";hideMenu()}
+ if(action==="create"){
+  createWindow();
+  hideMenu();
+ }
+
+ if(action==="open"){
+  showSavedWindows();
+  hideMenu();
+ }
+
+ if(action==="restore"){
+  restoreWindow();
+  hideMenu();
+ }
+
+ if(action==="delete"){
+  deleteWindow(activeWindow);
+  hideMenu();
+ }
+
+ if(action==="exit"){
+  exitPanel.style.display="block";
+  hideMenu();
+ }
 }
-document.getElementById("closeSaved").addEventListener("click",()=>savedPanel.style.display="none");
-document.getElementById("cancelExit").addEventListener("click",()=>exitPanel.style.display="none");
-function closeAllWindows(){
- windows.forEach(win=>win.remove());
- windows=[];minimizedWindows=[];activeWindow=null;scaling=false;draggingWindow=null;
-}
-document.getElementById("saveAndExit").addEventListener("click",()=>{
- saveAllWindows();closeAllWindows();exitPanel.style.display="none";message.textContent="Рабочая область очищена";
-});
-document.getElementById("exitWithoutSave").addEventListener("click",()=>{
- closeAllWindows();exitPanel.style.display="none";message.textContent="Рабочая область очищена";
+
+document.getElementById("closeSaved").addEventListener("click",()=>{
+ savedPanel.style.display="none";
 });
 
-/* КУРСОР И ПЕРЕТАСКИВАНИЕ ОКОН */
+document.getElementById("cancelExit").addEventListener("click",()=>{
+ exitPanel.style.display="none";
+});
+
+function closeAllWindows(){
+ windows.forEach(win=>win.remove());
+
+ windows=[];
+ minimizedWindows=[];
+ activeWindow=null;
+ scaling=false;
+ draggingWindow=null;
+}
+
+document.getElementById("saveAndExit").addEventListener("click",()=>{
+ saveAllWindows();
+ closeAllWindows();
+
+ exitPanel.style.display="none";
+ message.textContent="Рабочая область очищена";
+});
+
+document.getElementById("exitWithoutSave").addEventListener("click",()=>{
+ closeAllWindows();
+
+ exitPanel.style.display="none";
+ message.textContent="Рабочая область очищена";
+});
+
+/* КУРСОР И УПРАВЛЕНИЕ ОКНАМИ */
+
 function hitTest(){
  if(!pointerVisible)return null;
+
  const rect=stage.getBoundingClientRect();
- return document.elementFromPoint(rect.left+cursorX,rect.top+cursorY);
+
+ return document.elementFromPoint(
+  rect.left+cursorX,
+  rect.top+cursorY
+ );
 }
+
 function beginGestureAction(){
- const element=hitTest();if(!element)return;
+ const element=hitTest();
+
+ if(!element)return;
+
  const button=element.closest("button");
- if(button&&!button.disabled){button.click();return}
+
+ if(button&&!button.disabled){
+  button.click();
+  return;
+ }
+
  const editor=element.closest("textarea");
- if(editor){editor.focus();return}
- const win=element.closest(".appWindow");if(!win)return;
+
+ if(editor){
+  editor.focus();
+  return;
+ }
+
+ const win=element.closest(".appWindow");
+
+ if(!win)return;
+
  activateWindow(win);
+
  const header=element.closest(".windowHeader");
+
  if(header){
-  draggingWindow=win;const rect=win.getBoundingClientRect();
+  draggingWindow=win;
+
+  const rect=win.getBoundingClientRect();
   const stageRect=stage.getBoundingClientRect();
+
   dragOffsetX=cursorX-(rect.left-stageRect.left);
   dragOffsetY=cursorY-(rect.top-stageRect.top);
  }
 }
+
 function updateDrag(){
  if(!draggingWindow||!pointerVisible)return;
+
  const maxX=stage.clientWidth-draggingWindow.offsetWidth;
  const maxY=stage.clientHeight-draggingWindow.offsetHeight;
- const x=Math.max(0,Math.min(maxX,cursorX-dragOffsetX));
- const y=Math.max(0,Math.min(maxY,cursorY-dragOffsetY));
- draggingWindow.style.left=x+"px";draggingWindow.style.top=y+"px";
+
+ const x=Math.max(
+  0,
+  Math.min(maxX,cursorX-dragOffsetX)
+ );
+
+ const y=Math.max(
+  0,
+  Math.min(maxY,cursorY-dragOffsetY)
+ );
+
+ draggingWindow.style.left=x+"px";
+ draggingWindow.style.top=y+"px";
 }
 
 /* МАСШТАБИРОВАНИЕ ДВУМЯ РУКАМИ */
+
 function resizeWithTwoHands(hands){
- if(hands.length<2){scaling=false;scaleWindow=null;return false}
- const bothPinching=isPinching(hands[0])&&isPinching(hands[1]);
- if(!bothPinching){scaling=false;scaleWindow=null;return false}
- if(!activeWindow)return true;
- const p1=getPinchCenter(hands[0]),p2=getPinchCenter(hands[1]);
- if(!pointInsideWindow(p1,activeWindow)||!pointInsideWindow(p2,activeWindow)){
-  scaling=false;scaleWindow=null;return true;
+ if(hands.length<2){
+  scaling=false;
+  scaleWindow=null;
+  return false;
  }
- if(activeWindow.dataset.maximized==="true")return true;
- const currentDistance=distance(p1,p2);
- if(!scaling||scaleWindow!==activeWindow){
-  scaling=true;scaleWindow=activeWindow;
-  scaleStartDistance=Math.max(currentDistance,0.01);
-  scaleStartWidth=activeWindow.offsetWidth;scaleStartHeight=activeWindow.offsetHeight;
+
+ const bothPinching=
+  isPinching(hands[0])&&isPinching(hands[1]);
+
+ if(!bothPinching){
+  scaling=false;
+  scaleWindow=null;
+  return false;
+ }
+
+ if(!activeWindow)return true;
+
+ const p1=getPinchCenter(hands[0]);
+ const p2=getPinchCenter(hands[1]);
+
+ if(
+  !pointInsideWindow(p1,activeWindow)||
+  !pointInsideWindow(p2,activeWindow)
+ ){
+  scaling=false;
+  scaleWindow=null;
   return true;
  }
+
+ if(activeWindow.dataset.maximized==="true")return true;
+
+ const currentDistance=distance(p1,p2);
+
+ if(!scaling||scaleWindow!==activeWindow){
+  scaling=true;
+  scaleWindow=activeWindow;
+
+  scaleStartDistance=Math.max(currentDistance,0.01);
+  scaleStartWidth=activeWindow.offsetWidth;
+  scaleStartHeight=activeWindow.offsetHeight;
+
+  return true;
+ }
+
  const ratio=currentDistance/scaleStartDistance;
- activeWindow.style.width=Math.max(170,Math.min(560,scaleStartWidth*ratio))+"px";
- activeWindow.style.height=Math.max(130,Math.min(430,scaleStartHeight*ratio))+"px";
+
+ activeWindow.style.width=Math.max(
+  170,Math.min(560,scaleStartWidth*ratio)
+ )+"px";
+
+ activeWindow.style.height=Math.max(
+  130,Math.min(430,scaleStartHeight*ratio)
+ )+"px";
+
  return true;
 }
 
-/* МОДЕЛЬ */
+/* ЗАГРУЗКА MEDIAPIPE */
+
 async function loadModel(){
- const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+ const vision=await FilesetResolver.forVisionTasks(
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+ );
+
  const options={
   baseOptions:{
-   modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+   modelAssetPath:
+   "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
    delegate:"GPU"
   },
-  runningMode:"VIDEO",numHands:2,
-  minHandDetectionConfidence:0.5,minHandPresenceConfidence:0.5,minTrackingConfidence:0.5
+  runningMode:"VIDEO",
+  numHands:2,
+  minHandDetectionConfidence:0.5,
+  minHandPresenceConfidence:0.5,
+  minTrackingConfidence:0.5
  };
- try{return await HandLandmarker.createFromOptions(vision,options)}
- catch(error){options.baseOptions.delegate="CPU";return await HandLandmarker.createFromOptions(vision,options)}
+
+ try{
+  return await HandLandmarker.createFromOptions(
+   vision,
+   options
+  );
+ }catch(error){
+  options.baseOptions.delegate="CPU";
+
+  return await HandLandmarker.createFromOptions(
+   vision,
+   options
+  );
+ }
 }
 
 /* ОБРАБОТКА КАДРОВ */
+
 function processFrame(now){
  if(!running)return;
+
  if(now-lastDetection>=70&&video.readyState>=2){
   lastDetection=now;
+
   const startTime=performance.now();
+
   const results=landmarker.detectForVideo(video,now);
+
   detectionLatency=performance.now()-startTime;
+
   const hands=results.landmarks||[];
+
   ctx.clearRect(0,0,canvas.width,canvas.height);
 
-  hands.forEach((hand,index)=>drawHand(hand,index===0?"#00bfff":"#ff4da6"));
+  hands.forEach((hand,index)=>{
+   drawHand(
+    hand,
+    index===0?"#00dfff":"#65aaff"
+   );
+  });
 
-  /* НАХОДИМ КУЛАК ЛЮБОЙ РУКИ */
-  fistHandIndex=hands.findIndex(isFist);
+  /* ОПРЕДЕЛЯЕМ КУЛАК ЛЮБОЙ РУКИ */
+
+  const fistHandIndex=hands.findIndex(isFist);
 
   if(fistHandIndex!==-1){
+
+   /* МЕНЮ ОТКРЫВАЕТСЯ */
+
    showMenu();
+
    const fistHand=hands[fistHandIndex];
+
+   /* КУЛАК ПЕРЕМЕЩАЕТ МЕНЮ */
+
    moveMenuWithFist(fistHand);
 
-   /* ВТОРАЯ РУКА УПРАВЛЯЕТ КРУГОМ */
-   const controlHandIndex= fistHandIndex===0?1:0;
+   /* ВТОРАЯ РУКА УПРАВЛЯЕТ МЕНЮ */
+
+   const controlHandIndex=fistHandIndex===0?1:0;
    const controlHand=hands[controlHandIndex];
 
    if(controlHand){
     const tip=pointToScreen(controlHand[8]);
-    cursorX=tip.x;cursorY=tip.y;
+
+    cursorX=tip.x;
+    cursorY=tip.y;
+
     pointerVisible=true;
+
     gestureCursor.style.display="block";
     gestureCursor.style.left=cursorX+"px";
     gestureCursor.style.top=cursorY+"px";
 
+    /* ВРАЩЕНИЕ И ВЫБОР */
+
     rotateMenuWithFinger(controlHand);
 
+    /* ЩИПОК АКТИВИРУЕТ */
+
     const pinching=isPinching(controlHand);
-    if(pinching&&!wasMenuPinching&&selectedAction!==-1){
+
+    if(
+     pinching&&
+     !wasMenuPinching&&
+     selectedAction!==-1
+    ){
      activateSelectedAction();
-     lastMenuPinchTime=now;
     }
+
     wasMenuPinching=pinching;
+
    }else{
-    pointerVisible=false;gestureCursor.style.display="none";
-    selectedAction=-1;wasMenuPinching=false;
+    pointerVisible=false;
+    gestureCursor.style.display="none";
+
+    selectedAction=-1;
+    wasMenuPinching=false;
+
     magicStatus.textContent="ОЖИДАНИЕ ВТОРОЙ РУКИ";
+
     updateRadialPositions();
    }
 
-   /* Пока магическое меню открыто, обычные жесты окон отключены */
-   wasPinching=false;draggingWindow=null;scaling=false;scaleWindow=null;
+   /* ОТКЛЮЧАЕМ ОБЫЧНЫЕ ЖЕСТЫ ОКОН */
+
+   wasPinching=false;
+   draggingWindow=null;
+   scaling=false;
+   scaleWindow=null;
    pinchClickLocked=false;
 
   }else{
+
    hideMenu();
+
    const cursorHand=hands.find(hand=>!isFist(hand));
 
    if(cursorHand){
     const tip=pointToScreen(cursorHand[8]);
-    cursorX=tip.x;cursorY=tip.y;pointerVisible=true;
+
+    cursorX=tip.x;
+    cursorY=tip.y;
+    pointerVisible=true;
+
     gestureCursor.style.display="block";
     gestureCursor.style.left=cursorX+"px";
     gestureCursor.style.top=cursorY+"px";
+
    }else{
-    pointerVisible=false;gestureCursor.style.display="none";
+    pointerVisible=false;
+    gestureCursor.style.display="none";
    }
 
    const pinchCount=hands.filter(isPinching).length;
    const twoHandPinch=pinchCount>=2;
+
    resizeWithTwoHands(hands);
 
    if(twoHandPinch){
-    draggingWindow=null;wasPinching=false;pinchClickLocked=true;
+    draggingWindow=null;
+    wasPinching=false;
+    pinchClickLocked=true;
+
    }else if(cursorHand){
+
     const pinching=isPinching(cursorHand);
-    if(pinching&&!wasPinching&&!pinchClickLocked)beginGestureAction();
-    if(pinching&&draggingWindow)updateDrag();
-    if(!pinching&&wasPinching)draggingWindow=null;
+
+    if(
+     pinching&&
+     !wasPinching&&
+     !pinchClickLocked
+    ){
+     beginGestureAction();
+    }
+
+    if(pinching&&draggingWindow){
+     updateDrag();
+    }
+
+    if(!pinching&&wasPinching){
+     draggingWindow=null;
+    }
+
     wasPinching=pinching;
-    if(!pinching)pinchClickLocked=false;
+
+    if(!pinching){
+     pinchClickLocked=false;
+    }
+
    }else{
-    wasPinching=false;draggingWindow=null;pinchClickLocked=false;
+    wasPinching=false;
+    draggingWindow=null;
+    pinchClickLocked=false;
    }
   }
 
   handStatus.textContent=hands.length;
   latencyText.textContent=Math.round(detectionLatency)+" ms";
+
   frameCount++;
  }
 
  if(now-lastFPS>=1000){
-  fpsText.textContent=frameCount;frameCount=0;lastFPS=now;
+  fpsText.textContent=frameCount;
+
+  frameCount=0;
+  lastFPS=now;
  }
+
  requestAnimationFrame(processFrame);
 }
 
 /* ЗАПУСК КАМЕРЫ */
+
 async function startCamera(){
  if(running||starting)return;
- starting=true;retryButton.style.display="none";message.textContent="Запуск...";
+
+ starting=true;
+ retryButton.style.display="none";
+ message.textContent="Запуск...";
+
  try{
-  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Камера недоступна. Откройте сайт через HTTPS.");
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error(
+    "Камера недоступна. Откройте сайт через HTTPS."
+   );
+  }
+
   const stream=await navigator.mediaDevices.getUserMedia({
-   video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}},
+   video:{
+    facingMode:"user",
+    width:{ideal:640},
+    height:{ideal:480},
+    frameRate:{ideal:24}
+   },
    audio:false
   });
-  video.srcObject=stream;await video.play();resizeCanvas();
+
+  video.srcObject=stream;
+
+  await video.play();
+
+  resizeCanvas();
+
   message.textContent="Загрузка модели...";
+
   landmarker=await loadModel();
-  running=true;message.textContent="Активна";
-  lastDetection=0;lastFPS=performance.now();frameCount=0;
+
+  running=true;
+  message.textContent="Активна";
+
+  lastDetection=0;
+  lastFPS=performance.now();
+  frameCount=0;
+
   requestAnimationFrame(processFrame);
+
  }catch(error){
-  message.textContent="Ошибка запуска";retryButton.style.display="block";console.error(error);
- }finally{starting=false}
+  message.textContent="Ошибка запуска";
+  retryButton.style.display="block";
+
+  console.error(error);
+
+ }finally{
+  starting=false;
+ }
 }
+
 retryButton.addEventListener("click",startCamera);
+
+/* АВТОЗАПУСК */
+
 resizeCanvas();
 startCamera();
+
 </script>
 </body>
 </html>
