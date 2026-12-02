@@ -2,199 +2,249 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10131a">
-  <title>Hand Control</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131a">
+<title>Hand Control</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #10131a;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h2 { margin: 12px; }
+
+.camera {
+  position: relative;
+  max-width: 600px;
+  width: 100%;
+  margin: 15px auto;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #080b10;
+}
+
+video {
+  display: block;
+  width: 100%;
+  transform: scaleX(-1);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+
+button {
+  background: #2878ff;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 20px;
+  margin: 6px;
+  font-size: 16px;
+}
+
+#status {
+  color: #66e0a3;
+  padding: 10px;
+}
+
+#cursor {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  border: 3px solid #00e5ff;
+  border-radius: 50%;
+  pointer-events: none;
+  display: none;
+  z-index: 10;
+}
+</style>
+
+<script type="module">
+import {
+  HandLandmarker,
+  FilesetResolver
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const status = document.getElementById("status");
+const cursor = document.getElementById("cursor");
+
+let handLandmarker;
+let stream;
+let running = false;
+let lastVideoTime = -1;
+
+async function initialize() {
+  try {
+    status.textContent = "Загрузка MediaPipe...";
+
+    const vision = await FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+    );
+
+    handLandmarker = await HandLandmarker.createFromOptions(
+      vision,
+      {
+        baseOptions: {
+          modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+          delegate: "CPU"
+        },
+        runningMode: "VIDEO",
+        numHands: 2
+      }
+    );
+
+    status.textContent = "Модель загружена";
+  } catch (error) {
+    status.textContent = "Ошибка модели: " + error.message;
+    console.error(error);
+  }
+}
+
+async function startCamera() {
+  try {
+    if (!handLandmarker) {
+      await initialize();
     }
 
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #10131a;
-      color: white;
-      font-family: Arial, sans-serif;
-      text-align: center;
-    }
+    if (!handLandmarker) return;
 
-    h1 {
-      font-size: 25px;
-    }
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: "user",
+        width: { ideal: 640 },
+        height: { ideal: 480 }
+      }
+    });
 
-    .status {
-      background: #1c2432;
-      padding: 15px;
-      border-radius: 12px;
-      margin: 15px auto;
-      max-width: 500px;
-      text-align: left;
-      line-height: 1.8;
-    }
+    video.srcObject = stream;
+    await video.play();
 
-    .camera {
-      position: relative;
-      width: 100%;
-      max-width: 600px;
-      margin: 20px auto;
-      background: #080b10;
-      border-radius: 15px;
-      overflow: hidden;
-    }
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
 
-    video {
-      width: 100%;
-      display: block;
-      transform: scaleX(-1);
-    }
+    running = true;
+    status.textContent = "Распознавание активно";
 
-    canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      transform: scaleX(-1);
-    }
+    requestAnimationFrame(detectHands);
 
-    button {
-      background: #2878ff;
-      color: white;
-      border: none;
-      border-radius: 12px;
-      padding: 15px 22px;
-      font-size: 16px;
-      margin: 7px;
-    }
+  } catch (error) {
+    status.textContent = "Ошибка: " + error.message;
+  }
+}
 
-    button:disabled {
-      opacity: 0.5;
-    }
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
 
-    #message {
-      color: #66e0a3;
-      margin-top: 15px;
-    }
+function detectHands() {
+  if (!running) return;
 
-    .error {
-      color: #ff7777;
+  if (video.readyState >= 2 &&
+      video.currentTime !== lastVideoTime) {
+
+    lastVideoTime = video.currentTime;
+
+    const result = handLandmarker.detectForVideo(
+      video,
+      performance.now()
+    );
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (result.landmarks.length > 0) {
+      const landmarks = result.landmarks[0];
+
+      ctx.fillStyle = "#00e5ff";
+
+      landmarks.forEach(point => {
+        ctx.beginPath();
+        ctx.arc(
+          point.x * canvas.width,
+          point.y * canvas.height,
+          5,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+      });
+
+      const indexFinger = landmarks[8];
+      const thumb = landmarks[4];
+
+      const x = (1 - indexFinger.x) * window.innerWidth;
+      const y = indexFinger.y * window.innerHeight;
+
+      cursor.style.display = "block";
+      cursor.style.left = x + "px";
+      cursor.style.top = y + "px";
+
+      const pinch = distance(indexFinger, thumb) < 0.055;
+
+      status.textContent = pinch
+        ? "Жест: ЩИПОК"
+        : "Рука обнаружена";
+    } else {
+      cursor.style.display = "none";
+      status.textContent = "Покажите руку камере";
     }
-  </style>
+  }
+
+  requestAnimationFrame(detectHands);
+}
+
+function stopCamera() {
+  running = false;
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  cursor.style.display = "none";
+
+  status.textContent = "Остановлено";
+}
+
+window.startCamera = startCamera;
+window.stopCamera = stopCamera;
+</script>
 </head>
 
 <body>
 
-  <h1>Hand Control</h1>
+<h2>Hand Control</h2>
 
-  <div class="status">
-    <div>HTTPS: <span id="https">Проверка</span></div>
-    <div>MediaDevices: <span id="media">Проверка</span></div>
-    <div>getUserMedia: <span id="gum">Проверка</span></div>
-    <div>Камера: <span id="cameraStatus">Выключена</span></div>
-  </div>
+<div class="camera">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas"></canvas>
+</div>
 
-  <div class="camera">
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="canvas"></canvas>
-  </div>
+<div id="cursor"></div>
 
-  <button id="start">Включить камеру</button>
-  <button id="stop">Выключить камеру</button>
+<p id="status">Нажмите запуск</p>
 
-  <p id="message">Ожидание запуска</p>
-
-  <script>
-    const video = document.getElementById("video");
-    const canvas = document.getElementById("canvas");
-    const ctx = canvas.getContext("2d");
-    const message = document.getElementById("message");
-
-    const https = document.getElementById("https");
-    const media = document.getElementById("media");
-    const gum = document.getElementById("gum");
-    const cameraStatus = document.getElementById("cameraStatus");
-
-    const mediaAvailable = !!navigator.mediaDevices;
-    const gumAvailable = !!(
-      navigator.mediaDevices &&
-      navigator.mediaDevices.getUserMedia
-    );
-
-    https.textContent =
-      window.isSecureContext ? "true" : "false";
-
-    media.textContent =
-      mediaAvailable ? "true" : "false";
-
-    gum.textContent =
-      gumAvailable ? "true" : "false";
-
-    if (!window.isSecureContext) {
-      message.textContent =
-        "Страница открыта в небезопасном контексте HTTPS.";
-      message.className = "error";
-    }
-
-    async function startCamera() {
-      try {
-        if (!gumAvailable) {
-          throw new Error(
-            "Браузер не предоставляет доступ к камере."
-          );
-        }
-
-        message.textContent = "Запрашиваем доступ к камере...";
-
-        const stream =
-          await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: {
-              facingMode: "user",
-              width: { ideal: 640 },
-              height: { ideal: 480 }
-            }
-          });
-
-        video.srcObject = stream;
-        await video.play();
-
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-
-        cameraStatus.textContent = "Работает";
-        message.textContent = "Камера успешно запущена";
-        message.className = "";
-
-      } catch (error) {
-        cameraStatus.textContent = "Ошибка";
-        message.textContent =
-          error.name + ": " + error.message;
-        message.className = "error";
-      }
-    }
-
-    function stopCamera() {
-      if (video.srcObject) {
-        video.srcObject.getTracks().forEach(track => {
-          track.stop();
-        });
-
-        video.srcObject = null;
-      }
-
-      cameraStatus.textContent = "Выключена";
-      message.textContent = "Камера остановлена";
-    }
-
-    document.getElementById("start")
-      .addEventListener("click", startCamera);
-
-    document.getElementById("stop")
-      .addEventListener("click", stopCamera);
-  </script>
+<button onclick="startCamera()">Запустить</button>
+<button onclick="stopCamera()">Остановить</button>
 
 </body>
 </html>
