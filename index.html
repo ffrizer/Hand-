@@ -132,6 +132,15 @@ let cameraStream = null;
 let running = false;
 let animationId = null;
 let lastVideoTime = -1;
+let lastDetectionTime = 0;
+
+const analysisCanvas = document.createElement("canvas");
+analysisCanvas.width = 320;
+analysisCanvas.height = 240;
+
+const analysisCtx = analysisCanvas.getContext("2d", {
+  alpha: false
+});
 let frameCount = 0;
 let lastFpsTime = performance.now();
 
@@ -314,84 +323,75 @@ function drawHand(landmarks) {
   });
 }
 
-function detectHands() {
 
+function detectHands() {
   if (!running) return;
 
+  const now = performance.now();
+
+  // Ограничиваем анализ примерно до 15 FPS
   if (
     video.readyState >= 2 &&
-    video.currentTime !== lastVideoTime
+    video.currentTime !== lastVideoTime &&
+    now - lastDetectionTime >= 67
   ) {
-
     lastVideoTime = video.currentTime;
+    lastDetectionTime = now;
 
     try {
+      // Уменьшаем кадр только для анализа
+      analysisCtx.drawImage(
+        video,
+        0, 0,
+        320, 240
+      );
 
       const results = handLandmarker.detectForVideo(
-        video,
-        performance.now()
+        analysisCanvas,
+        now
       );
 
-      ctx.clearRect(
-        0, 0,
-        canvas.width,
-        canvas.height
-      );
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const landmarks = results.landmarks || [];
 
-      handsInfo.textContent =
-        "Руки: " + landmarks.length;
+      handsInfo.textContent = "Руки: " + landmarks.length;
 
       if (landmarks.length > 0) {
-
         landmarks.forEach(drawHand);
 
         const hand = landmarks[0];
-
         const index = hand[8];
         const thumb = hand[4];
 
         const pinch = distance(index, thumb) < 0.055;
 
-        gestureInfo.textContent =
-          pinch ? "Жест: ЩИПОК" : "Жест: ОТКРЫТАЯ РУКА";
-
-        // Положение виртуального курсора
+        gestureInfo.textContent = pinch
+          ? "Жест: ЩИПОК"
+          : "Жест: ОТКРЫТАЯ РУКА";
 
         cursor.style.display = "block";
-
         cursor.style.left =
           ((1 - index.x) * window.innerWidth - 11) + "px";
-
         cursor.style.top =
           (index.y * window.innerHeight - 11) + "px";
 
       } else {
-
         gestureInfo.textContent = "Жест: —";
         cursor.style.display = "none";
       }
 
       frameCount++;
 
-      const now = performance.now();
-
       if (now - lastFpsTime >= 1000) {
-
         fpsInfo.textContent = "FPS: " + frameCount;
-
         frameCount = 0;
         lastFpsTime = now;
       }
 
     } catch (error) {
-
-      status.textContent =
-        "Ошибка распознавания: " + error.message;
-
+      status.textContent = "Ошибка: " + error.message;
       console.error(error);
-
       stopCamera();
       return;
     }
@@ -399,6 +399,7 @@ function detectHands() {
 
   animationId = requestAnimationFrame(detectHands);
 }
+
 
 function stopCamera() {
 
