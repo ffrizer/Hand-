@@ -306,8 +306,16 @@ function detectHands(now) {
       );
 
       const hands = result.landmarks || [];
-      if (hands[0] && isPinching(hands[0])) {
-    document.getElementById("testButton").click();
+      if (hands[0]) {
+    const pinching = isPinching(hands[0]);
+
+    if (pinching && !window.wasPinching) {
+        document.getElementById("testButton").click();
+    }
+
+    window.wasPinching = pinching;
+} else {
+    window.wasPinching = false;
 }
 
       handsInfo.textContent =
