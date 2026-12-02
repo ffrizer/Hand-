@@ -7,9 +7,7 @@
 <title>Hand Control</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -20,16 +18,14 @@ body {
     text-align: center;
 }
 
-h2 {
-    margin: 10px;
-}
+h2 { margin: 10px; }
 
 button {
     border: 1px solid #168dbb;
     border-radius: 8px;
     padding: 10px 13px;
     color: white;
-    background: rgba(0, 120, 200, 0.35);
+    background: rgba(0,120,200,.35);
     font-size: 14px;
 }
 
@@ -53,7 +49,6 @@ button {
     width: 100%;
     display: block;
     transform: scaleX(-1);
-    border-radius: 14px;
 }
 
 #overlay {
@@ -66,107 +61,37 @@ button {
     z-index: 5;
 }
 
-/* ВИРТУАЛЬНОЕ МЕНЮ НА КАМЕРЕ */
-
-#gestureMenu {
-    position: absolute;
-    top: 12%;
-    left: 8%;
-    width: 190px;
-    padding: 12px;
-    border-radius: 14px;
-    background: rgba(5, 17, 35, 0.88);
-    border: 1px solid #00d9ff;
-    box-shadow:
-        0 0 15px #00bfff66,
-        inset 0 0 15px #00bfff22;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    z-index: 20;
-    display: none;
-    text-align: left;
-}
-
-#gestureMenu h3 {
-    color: #00eaff;
-    margin: 4px 0 12px;
-    font-size: 15px;
-    text-align: center;
-}
-
-.menuItem {
-    display: block;
-    width: 100%;
-    margin: 8px 0;
-    padding: 12px;
-    color: white;
-    background: rgba(0, 160, 255, 0.18);
-    border: 1px solid #168dbb;
-    text-align: left;
-}
-
-.menuItem.selected {
-    background: #087caa;
-    box-shadow: 0 0 12px #00eaff;
-}
-
-/* КУРСОР */
-
-#cursor {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border: 3px solid #00ffae;
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: 30;
-    display: none;
-    box-shadow: 0 0 14px #00ffae;
-}
-
-/* РАБОЧАЯ ОБЛАСТЬ */
-
-.status {
-    max-width: 640px;
-    margin: 7px auto;
-    padding: 10px;
-    border-radius: 8px;
-    background: #20283a;
-    font-size: 13px;
-}
+/* ОКНА ПОВЕРХ КАМЕРЫ */
 
 #desktop {
-    position: relative;
-    width: 100%;
-    max-width: 640px;
-    height: 440px;
-    margin: 15px auto;
-    background: #151d2d;
-    border: 1px solid #394761;
-    border-radius: 12px;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
     overflow: hidden;
 }
 
 .appWindow {
     position: absolute;
-    left: 40px;
-    top: 45px;
+    left: 30px;
+    top: 35px;
     width: 260px;
     height: 190px;
-    min-width: 160px;
-    min-height: 110px;
-    background: #26344b;
+    min-width: 150px;
+    min-height: 100px;
+    background: rgba(25,40,62,.94);
     border: 2px solid #5283bd;
     border-radius: 9px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
+    pointer-events: auto;
+    touch-action: none;
 }
 
 .appWindow.active {
     border-color: #00e6a0;
-    box-shadow: 0 0 12px #00e6a044;
+    box-shadow: 0 0 14px #00e6a066;
 }
 
 .windowHeader {
@@ -190,21 +115,13 @@ button {
 }
 
 .windowButtons button {
-    padding: 5px 7px;
+    padding: 4px 7px;
     font-size: 12px;
 }
 
-.minBtn {
-    background: #b58b24;
-}
-
-.maxBtn {
-    background: #168a68;
-}
-
-.closeBtn {
-    background: #d33d4b;
-}
+.minBtn { background: #b58b24; }
+.maxBtn { background: #168a68; }
+.closeBtn { background: #d33d4b; }
 
 .windowContent {
     padding: 12px;
@@ -213,8 +130,67 @@ button {
     font-size: 13px;
 }
 
-.hiddenWindow {
+.hiddenWindow { display: none; }
+
+/* МЕНЮ НА КАМЕРЕ */
+
+#gestureMenu {
+    position: absolute;
+    top: 10%;
+    left: 5%;
+    width: 190px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(5,17,35,.91);
+    border: 1px solid #00d9ff;
+    box-shadow: 0 0 15px #00bfff66;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 20;
     display: none;
+    text-align: left;
+}
+
+#gestureMenu h3 {
+    color: #00eaff;
+    margin: 4px 0 12px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.menuItem {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 11px;
+    color: white;
+    background: rgba(0,160,255,.18);
+    border: 1px solid #168dbb;
+    text-align: left;
+}
+
+/* КУРСОР */
+
+#cursor {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #00ffae;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+    z-index: 30;
+    display: none;
+    box-shadow: 0 0 14px #00ffae;
+}
+
+.status {
+    max-width: 640px;
+    margin: 7px auto;
+    padding: 10px;
+    border-radius: 8px;
+    background: #20283a;
+    font-size: 13px;
 }
 </style>
 </head>
@@ -222,13 +198,13 @@ button {
 <body>
 
 <h2>Управление жестами</h2>
-
 <button id="start">Включить камеру</button>
 
 <div id="stage">
-
     <video id="camera" autoplay playsinline muted></video>
     <canvas id="overlay"></canvas>
+
+    <div id="desktop"></div>
 
     <div id="gestureMenu">
         <h3>УПРАВЛЕНИЕ ОКНАМИ</h3>
@@ -247,24 +223,11 @@ button {
     </div>
 
     <div id="cursor"></div>
-
 </div>
 
-<div class="status" id="handStatus">
-    Ожидание рук
-</div>
-
-<div class="status" id="message">
-    Камера выключена
-</div>
-
-<div class="status" id="fps">
-    FPS: 0
-</div>
-
-<h3>Рабочая область</h3>
-
-<div id="desktop"></div>
+<div class="status" id="handStatus">Ожидание рук</div>
+<div class="status" id="message">Камера выключена</div>
+<div class="status" id="fps">FPS: 0</div>
 
 <script type="module">
 
@@ -300,14 +263,16 @@ let activeWindow = null;
 
 let menuOpen = false;
 let wasPinching = false;
-let fistCount = 0;
-
 let cursorX = 0;
 let cursorY = 0;
 let pointerVisible = false;
 
-let previousHandDistance = null;
-let scaleCooldown = 0;
+/* Состояние масштабирования */
+
+let scaling = false;
+let scaleStartDistance = 0;
+let scaleStartWidth = 0;
+let scaleStartHeight = 0;
 
 const connections = [
     [0,1],[1,2],[2,3],[3,4],
@@ -318,94 +283,79 @@ const connections = [
     [0,17]
 ];
 
-function distance(a, b) {
-    return Math.hypot(a.x - b.x, a.y - b.y);
+function distance(a,b) {
+    return Math.hypot(a.x-b.x,a.y-b.y);
 }
 
-// РАСПОЗНАВАНИЕ ЖЕСТОВ
-
 function isPinching(hand) {
-    return distance(hand[4], hand[8]) < 0.045;
+    return distance(hand[4],hand[8]) < 0.045;
 }
 
 function isFist(hand) {
     const wrist = hand[0];
 
     const fingers = [
-        [8,6],
-        [12,10],
-        [16,14],
-        [20,18]
+        [8,6],[12,10],[16,14],[20,18]
     ];
 
     let curled = 0;
 
-    for (const [tip, joint] of fingers) {
+    for (const [tip,joint] of fingers) {
         if (
-            distance(hand[tip], wrist) <
-            distance(hand[joint], wrist) * 1.15
-        ) {
-            curled++;
-        }
+            distance(hand[tip],wrist) <
+            distance(hand[joint],wrist)*1.15
+        ) curled++;
     }
 
     return curled >= 4 &&
-        distance(hand[4], hand[5]) < 0.30;
+        distance(hand[4],hand[5]) < 0.30;
 }
 
-function drawHand(hand, color) {
+function drawHand(hand,color) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 3;
 
     for (const [a,b] of connections) {
         ctx.beginPath();
-
         ctx.moveTo(
-            hand[a].x * canvas.width,
-            hand[a].y * canvas.height
+            hand[a].x*canvas.width,
+            hand[a].y*canvas.height
         );
-
         ctx.lineTo(
-            hand[b].x * canvas.width,
-            hand[b].y * canvas.height
+            hand[b].x*canvas.width,
+            hand[b].y*canvas.height
         );
-
         ctx.stroke();
     }
 
     for (const point of hand) {
         ctx.beginPath();
-
         ctx.arc(
-            point.x * canvas.width,
-            point.y * canvas.height,
-            4,
-            0,
-            Math.PI * 2
+            point.x*canvas.width,
+            point.y*canvas.height,
+            4,0,Math.PI*2
         );
-
         ctx.fillStyle = color;
         ctx.fill();
     }
 }
 
-// СОЗДАНИЕ ОКОН
+/* СОЗДАНИЕ ОКОН */
 
 function createWindow() {
     windowCounter++;
 
     const id = windowCounter;
-
     const win = document.createElement("div");
 
     win.className = "appWindow";
     win.dataset.id = id;
 
     win.style.left =
-        (40 + (windows.length * 22) % 250) + "px";
+        (25 + (windows.length*22)%150) + "px";
 
     win.style.top =
-        (45 + (windows.length * 20) % 190) + "px";
+        (30 + (windows.length*20)%120) + "px";
 
     const header = document.createElement("div");
     header.className = "windowHeader";
@@ -420,8 +370,7 @@ function createWindow() {
     const min = document.createElement("button");
     min.className = "minBtn";
     min.textContent = "—";
-
-    min.addEventListener("click", e => {
+    min.addEventListener("click",e => {
         e.stopPropagation();
         minimizeWindow(id);
     });
@@ -429,8 +378,7 @@ function createWindow() {
     const max = document.createElement("button");
     max.className = "maxBtn";
     max.textContent = "□";
-
-    max.addEventListener("click", e => {
+    max.addEventListener("click",e => {
         e.stopPropagation();
         toggleMaximize(id);
     });
@@ -438,26 +386,25 @@ function createWindow() {
     const close = document.createElement("button");
     close.className = "closeBtn";
     close.textContent = "×";
-
-    close.addEventListener("click", e => {
+    close.addEventListener("click",e => {
         e.stopPropagation();
         deleteWindow(id);
     });
 
-    buttons.append(min, max, close);
-    header.append(title, buttons);
+    buttons.append(min,max,close);
+    header.append(title,buttons);
 
     const content = document.createElement("div");
     content.className = "windowContent";
     content.textContent = "Рабочее окно " + id;
 
-    win.append(header, content);
+    win.append(header,content);
 
-    win.addEventListener("click", () => activateWindow(id));
+    win.addEventListener("click",() => activateWindow(id));
 
     desktop.appendChild(win);
-
     windows.push(win);
+
     activateWindow(id);
 
     message.textContent = "Создано окно " + id;
@@ -492,14 +439,14 @@ function deleteWindow(id) {
     );
 
     minimizedWindows = minimizedWindows.filter(
-        w => Number(w.dataset.id) !== id
+        w => w !== win
     );
 
     activeWindow = null;
 
     if (windows.length) {
         activateWindow(
-            Number(windows[windows.length - 1].dataset.id)
+            Number(windows[windows.length-1].dataset.id)
         );
     }
 
@@ -535,7 +482,6 @@ function toggleMaximize(id) {
         win.style.top = win.dataset.oldTop;
         win.style.width = win.dataset.oldWidth;
         win.style.height = win.dataset.oldHeight;
-
         win.dataset.maximized = "false";
     } else {
         win.dataset.oldLeft = win.style.left;
@@ -563,7 +509,6 @@ function openWindow() {
     }
 
     win.classList.remove("hiddenWindow");
-
     activateWindow(Number(win.dataset.id));
 
     message.textContent = "Окно открыто";
@@ -578,7 +523,7 @@ function deleteActiveWindow() {
     deleteWindow(Number(activeWindow.dataset.id));
 }
 
-// МЕНЮ НА КАМЕРЕ
+/* МЕНЮ */
 
 function showMenu() {
     menuOpen = true;
@@ -599,31 +544,29 @@ function performMenuAction(action) {
 }
 
 menu.querySelectorAll(".menuItem").forEach(button => {
-    button.addEventListener("click", () => {
+    button.addEventListener("click",() => {
         performMenuAction(button.dataset.action);
     });
 });
 
-// КУРСОР НА ИЗОБРАЖЕНИИ КАМЕРЫ
+/* КУРСОР */
 
 function updateCursor(hand) {
     const point = hand[8];
 
-    cursorX = (1 - point.x) * stage.clientWidth;
-    cursorY = point.y * stage.clientHeight;
+    cursorX = (1-point.x)*stage.clientWidth;
+    cursorY = point.y*stage.clientHeight;
 
     cursorX = Math.max(
-        0,
-        Math.min(stage.clientWidth, cursorX)
+        0,Math.min(stage.clientWidth,cursorX)
     );
 
     cursorY = Math.max(
-        0,
-        Math.min(stage.clientHeight, cursorY)
+        0,Math.min(stage.clientHeight,cursorY)
     );
 
-    cursor.style.left = cursorX + "px";
-    cursor.style.top = cursorY + "px";
+    cursor.style.left = cursorX+"px";
+    cursor.style.top = cursorY+"px";
     cursor.style.display = "block";
 
     pointerVisible = true;
@@ -634,69 +577,137 @@ function hideCursor() {
     pointerVisible = false;
 }
 
-// ВИРТУАЛЬНОЕ НАЖАТИЕ
+/* ВИРТУАЛЬНЫЙ КЛИК */
 
 function clickAtCursor() {
     if (!pointerVisible) return;
 
-    const stageRect = stage.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
 
     const element = document.elementFromPoint(
-        stageRect.left + cursorX,
-        stageRect.top + cursorY
+        rect.left+cursorX,
+        rect.top+cursorY
     );
 
-    if (!element || !stage.contains(element)) return;
+    if (!element) return;
 
-    const button = element.closest(".menuItem");
+    const menuButton = element.closest(".menuItem");
 
-    if (button && menu.contains(button)) {
-        performMenuAction(button.dataset.action);
-    }
-}
-
-// ИЗМЕНЕНИЕ РАЗМЕРА ДВУМЯ РУКАМИ
-
-function resizeWithTwoHands(hands, now) {
-    if (!activeWindow || hands.length < 2) {
-        previousHandDistance = null;
+    if (menuButton && menu.contains(menuButton)) {
+        performMenuAction(menuButton.dataset.action);
         return;
     }
 
-    const currentDistance = distance(
-        hands[0][0],
-        hands[1][0]
-    );
+    const windowButton = element.closest(".windowButtons button");
 
-    if (previousHandDistance !== null && now > scaleCooldown) {
-        const change = currentDistance - previousHandDistance;
-
-        if (Math.abs(change) > 0.018) {
-            const win = activeWindow;
-
-            if (win.dataset.maximized !== "true") {
-                const newWidth = Math.max(
-                    160,
-                    Math.min(560, win.offsetWidth + change * 550)
-                );
-
-                const newHeight = Math.max(
-                    110,
-                    Math.min(380, win.offsetHeight + change * 380)
-                );
-
-                win.style.width = newWidth + "px";
-                win.style.height = newHeight + "px";
-
-                scaleCooldown = now + 70;
-            }
-        }
+    if (windowButton) {
+        windowButton.click();
+        return;
     }
 
-    previousHandDistance = currentDistance;
+    const win = element.closest(".appWindow");
+
+    if (win) {
+        activateWindow(Number(win.dataset.id));
+    }
 }
 
-// МОДЕЛЬ
+/* МАСШТАБИРОВАНИЕ ДВУМЯ ЩИПКАМИ */
+
+function getPinchCenter(hand) {
+    return {
+        x: (hand[4].x+hand[8].x)/2,
+        y: (hand[4].y+hand[8].y)/2
+    };
+}
+
+function isPointInsideWindow(point,win) {
+    const stageRect = stage.getBoundingClientRect();
+    const rect = win.getBoundingClientRect();
+
+    const x = stageRect.left+(1-point.x)*stage.clientWidth;
+    const y = stageRect.top+point.y*stage.clientHeight;
+
+    return (
+        x >= rect.left &&
+        x <= rect.right &&
+        y >= rect.top &&
+        y <= rect.bottom
+    );
+}
+
+function resizeWithTwoHands(hands) {
+    if (hands.length < 2 || !activeWindow) {
+        scaling = false;
+        return false;
+    }
+
+    const bothPinching =
+        isPinching(hands[0]) &&
+        isPinching(hands[1]);
+
+    if (!bothPinching) {
+        scaling = false;
+        return false;
+    }
+
+    const firstCenter = getPinchCenter(hands[0]);
+    const secondCenter = getPinchCenter(hands[1]);
+
+    const firstInside = isPointInsideWindow(
+        firstCenter,activeWindow
+    );
+
+    const secondInside = isPointInsideWindow(
+        secondCenter,activeWindow
+    );
+
+    if (!firstInside || !secondInside) {
+        scaling = false;
+        return true;
+    }
+
+    if (activeWindow.dataset.maximized === "true") {
+        return true;
+    }
+
+    const currentDistance = distance(
+        firstCenter,secondCenter
+    );
+
+    if (!scaling) {
+        scaling = true;
+
+        scaleStartDistance = Math.max(
+            currentDistance,0.01
+        );
+
+        scaleStartWidth = activeWindow.offsetWidth;
+        scaleStartHeight = activeWindow.offsetHeight;
+
+        message.textContent = "Масштабирование окна";
+        return true;
+    }
+
+    const ratio = currentDistance/scaleStartDistance;
+
+    const newWidth = Math.max(
+        150,
+        Math.min(560,scaleStartWidth*ratio)
+    );
+
+    const newHeight = Math.max(
+        100,
+        Math.min(400,scaleStartHeight*ratio)
+    );
+
+    activeWindow.style.width = newWidth+"px";
+    activeWindow.style.height = newHeight+"px";
+
+    return true;
+}
+
+/* МОДЕЛЬ */
 
 async function loadModel() {
     const vision = await FilesetResolver.forVisionTasks(
@@ -718,50 +729,41 @@ async function loadModel() {
 
     try {
         return await HandLandmarker.createFromOptions(
-            vision,
-            options
+            vision,options
         );
-    } catch (error) {
+    } catch(error) {
         options.baseOptions.delegate = "CPU";
 
         return await HandLandmarker.createFromOptions(
-            vision,
-            options
+            vision,options
         );
     }
 }
 
-// ОБРАБОТКА КАДРОВ
+/* ОБРАБОТКА КАДРОВ */
 
 function processFrame(now) {
     if (!running) return;
 
     if (
-        now - lastDetection >= 70 &&
+        now-lastDetection >= 70 &&
         video.readyState >= 2
     ) {
         lastDetection = now;
 
-        const results = landmarker.detectForVideo(video, now);
+        const results = landmarker.detectForVideo(video,now);
         const hands = results.landmarks || [];
 
-        ctx.clearRect(
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
+        ctx.clearRect(0,0,canvas.width,canvas.height);
 
         const fistDetected = hands.some(isFist);
 
-        // Кулак открывает меню, разжатие закрывает.
         if (fistDetected) {
             showMenu();
         } else {
             hideMenu();
         }
 
-        // Для курсора используем руку, не сжатую в кулак.
         const cursorHand = hands.find(
             hand => !isFist(hand)
         );
@@ -772,39 +774,40 @@ function processFrame(now) {
             hideCursor();
         }
 
-        if (hands[0]) {
-            drawHand(hands[0], "#00bfff");
-        }
+        if (hands[0]) drawHand(hands[0],"#00bfff");
+        if (hands[1]) drawHand(hands[1],"#ff4da6");
 
-        if (hands[1]) {
-            drawHand(hands[1], "#ff4da6");
-        }
+        /* Сначала проверяем масштабирование */
 
-        // Щипок выполняет виртуальное нажатие.
+        const isScaling = resizeWithTwoHands(hands);
+
+        /* Обычный щипок — клик одной рукой */
+
         const pinching = cursorHand
             ? isPinching(cursorHand)
             : false;
 
-        if (pinching && !wasPinching) {
+        if (
+            !isScaling &&
+            pinching &&
+            !wasPinching
+        ) {
             clickAtCursor();
         }
 
         wasPinching = pinching;
 
-        // Масштабирование двумя руками.
-        resizeWithTwoHands(hands, now);
-
         handStatus.textContent =
-            "Рук: " + hands.length +
-            " | Кулак: " + (fistDetected ? "Да" : "Нет") +
-            " | Щипок: " + (pinching ? "Да" : "Нет");
+            "Рук: "+hands.length+
+            " | Кулак: "+(fistDetected?"Да":"Нет")+
+            " | Щипок: "+(pinching?"Да":"Нет")+
+            " | Масштаб: "+(isScaling?"Активен":"Нет");
 
         frameCount++;
     }
 
-    if (now - lastFPS >= 1000) {
-        fpsText.textContent = "FPS: " + frameCount;
-
+    if (now-lastFPS >= 1000) {
+        fpsText.textContent = "FPS: "+frameCount;
         frameCount = 0;
         lastFPS = now;
     }
@@ -812,7 +815,7 @@ function processFrame(now) {
     requestAnimationFrame(processFrame);
 }
 
-// ЗАПУСК КАМЕРЫ
+/* ЗАПУСК КАМЕРЫ */
 
 async function startCamera() {
     try {
@@ -823,36 +826,33 @@ async function startCamera() {
         const stream = await navigator.mediaDevices.getUserMedia({
             video: {
                 facingMode: "user",
-                width: { ideal: 640 },
-                height: { ideal: 480 },
-                frameRate: { ideal: 24 }
+                width: {ideal:640},
+                height: {ideal:480},
+                frameRate: {ideal:24}
             },
             audio: false
         });
 
         video.srcObject = stream;
-
         await video.play();
 
         canvas.width = 320;
         canvas.height = 240;
 
         running = true;
-
         message.textContent = "Камера работает";
 
         requestAnimationFrame(processFrame);
 
-    } catch (error) {
-        message.textContent = "Ошибка: " + error.message;
+    } catch(error) {
+        message.textContent = "Ошибка: "+error.message;
     }
 }
 
 document
     .getElementById("start")
-    .addEventListener("click", startCamera);
+    .addEventListener("click",startCamera);
 
 </script>
-
 </body>
 </html>
