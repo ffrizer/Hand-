@@ -3,468 +3,417 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#10131a">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hand Control</title>
 
 <style>
 * { box-sizing: border-box; }
 
 body {
-  margin: 0;
-  padding: 14px;
-  background: #10131a;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
+    margin: 0;
+    padding: 15px;
+    background: #10131c;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
 }
 
-.camera {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  margin: 15px auto;
-  overflow: hidden;
-  border-radius: 14px;
-  background: #080b10;
-}
-
-video {
-  display: block;
-  width: 100%;
-  transform: scaleX(-1);
-}
-
-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: scaleX(-1);
-  pointer-events: none;
-}
+h2 { margin: 10px; }
 
 button {
-  background: #2878ff;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  padding: 14px 20px;
-  margin: 6px;
-  font-size: 16px;
+    padding: 12px 16px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    background: #2678ff;
+    color: white;
+    font-size: 15px;
 }
 
-button:disabled { opacity: .5; }
-
-.info {
-  max-width: 600px;
-  margin: 12px auto;
-  padding: 13px;
-  background: #1c2432;
-  border-radius: 10px;
-  line-height: 1.8;
+#stage {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin: 15px auto;
 }
 
-#status { color: #66e0a3; }
-
-.hand1 { color: #00e5ff; }
-.hand2 { color: #ff4da6; }
-
-#cursor1, #cursor2 {
-  position: fixed;
-  width: 22px;
-  height: 22px;
-  border: 3px solid;
-  border-radius: 50%;
-  pointer-events: none;
-  display: none;
-  z-index: 10;
+#camera {
+    width: 100%;
+    display: block;
+    border-radius: 12px;
+    transform: scaleX(-1);
 }
 
-#cursor1 { border-color: #00e5ff; }
-#cursor2 { border-color: #ff4da6; }
+#overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+    pointer-events: none;
+}
+
+.status {
+    background: #20283a;
+    padding: 12px;
+    margin: 8px auto;
+    border-radius: 10px;
+    max-width: 640px;
+}
+
+#windowControls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 15px auto;
+}
+
+#desktop {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    height: 400px;
+    margin: 15px auto;
+    background: #1a2233;
+    border: 1px solid #394761;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.appWindow {
+    position: absolute;
+    width: 220px;
+    min-height: 140px;
+    padding: 12px;
+    background: #29364e;
+    border: 2px solid #00bfff;
+    border-radius: 10px;
+    box-shadow: 0 5px 20px #0008;
+    text-align: left;
+}
+
+.appWindow.active {
+    border-color: #00ff88;
+    z-index: 10;
+}
+
+.windowHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.windowHeader button {
+    padding: 5px 9px;
+    margin: 0;
+    background: #e74c3c;
+}
+
 </style>
 </head>
 
 <body>
 
-<h2>Hand Control</h2>
+<h2>Управление жестами</h2>
 
-<div class="camera">
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="canvas"></canvas>
+<button id="start">Включить камеру</button>
+
+<div id="stage">
+    <video id="camera" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
 </div>
 
-<div class="info">
-  <div id="status">Ожидание</div>
-  <div id="hands">Руки: 0 / 2</div>
-  <div id="gesture1" class="hand1">Рука 1: —</div>
-  <div id="gesture2" class="hand2">Рука 2: —</div>
-  <div id="fps">FPS: —</div>
-  <div id="engine">Режим: —</div>
+<div class="status" id="hand1">Рука 1: ожидание</div>
+<div class="status" id="hand2">Рука 2: ожидание</div>
+<div class="status" id="fps">FPS: 0</div>
+<div class="status" id="message">Ожидание камеры</div>
+
+<div id="windowControls">
+    <button id="createBtn">＋ Создать окно</button>
+    <button id="closeBtn">✕ Закрыть окно</button>
+    <button id="nextBtn">⇄ Следующее окно</button>
 </div>
 
-<button id="start">Запустить</button>
-<button id="stop" disabled>Остановить</button>
-
-<div id="cursor1"></div>
-<div id="cursor2"></div>
+<div id="desktop"></div>
 
 <script type="module">
 
-const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
+import {
+    FilesetResolver,
+    HandLandmarker
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+const video = document.getElementById("camera");
+const canvas = document.getElementById("overlay");
 const ctx = canvas.getContext("2d");
 
-const status = document.getElementById("status");
-const handsInfo = document.getElementById("hands");
-const gesture1 = document.getElementById("gesture1");
-const gesture2 = document.getElementById("gesture2");
-const fpsInfo = document.getElementById("fps");
-const engineInfo = document.getElementById("engine");
+const hand1Text = document.getElementById("hand1");
+const hand2Text = document.getElementById("hand2");
+const fpsText = document.getElementById("fps");
+const message = document.getElementById("message");
 
-const cursor1 = document.getElementById("cursor1");
-const cursor2 = document.getElementById("cursor2");
-
-const startButton = document.getElementById("start");
-const stopButton = document.getElementById("stop");
-
-let landmarker = null;
-let stream = null;
+let landmarker;
 let running = false;
-let animationId = null;
-
 let lastDetection = 0;
 let frameCount = 0;
-let fpsStart = 0;
+let lastFPS = performance.now();
 
-const inputCanvas = document.createElement("canvas");
-inputCanvas.width = 320;
-inputCanvas.height = 240;
+let windowCounter = 0;
+let activeWindow = 0;
+let windows = [];
 
-const inputCtx = inputCanvas.getContext("2d", {
-  alpha: false
-});
+const pinchStates = [false, false];
 
 const connections = [
-  [0,1],[1,2],[2,3],[3,4],
-  [0,5],[5,6],[6,7],[7,8],
-  [5,9],[9,10],[10,11],[11,12],
-  [9,13],[13,14],[14,15],[15,16],
-  [13,17],[17,18],[18,19],[19,20],
-  [0,17]
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],
+    [0,17]
 ];
 
-function distance(a,b) {
-  return Math.hypot(a.x-b.x,a.y-b.y);
+function isPinching(hand) {
+    const thumb = hand[4];
+    const index = hand[8];
+
+    const dx = thumb.x - index.x;
+    const dy = thumb.y - index.y;
+
+    return Math.sqrt(dx * dx + dy * dy) < 0.045;
+}
+
+function drawHand(hand, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+
+    for (const [a, b] of connections) {
+        ctx.beginPath();
+        ctx.moveTo(hand[a].x * canvas.width, hand[a].y * canvas.height);
+        ctx.lineTo(hand[b].x * canvas.width, hand[b].y * canvas.height);
+        ctx.stroke();
+    }
+
+    for (const point of hand) {
+        ctx.beginPath();
+        ctx.arc(
+            point.x * canvas.width,
+            point.y * canvas.height,
+            5, 0, Math.PI * 2
+        );
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+
+    const pinching = isPinching(hand);
+
+    ctx.beginPath();
+    ctx.moveTo(hand[4].x * canvas.width, hand[4].y * canvas.height);
+    ctx.lineTo(hand[8].x * canvas.width, hand[8].y * canvas.height);
+    ctx.strokeStyle = pinching ? "#00ff66" : "#ffffff";
+    ctx.lineWidth = 5;
+    ctx.stroke();
 }
 
 async function loadModel() {
-
-  status.textContent = "Загрузка MediaPipe...";
-
-  const {
-    HandLandmarker,
-    FilesetResolver
-  } = await import(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14"
-  );
-
-  const vision = await FilesetResolver.forVisionTasks(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
-  );
-
-  const model =
-    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-
-  const options = {
-    baseOptions: {
-      modelAssetPath: model,
-      delegate: "GPU"
-    },
-    runningMode: "VIDEO",
-    numHands: 2,
-    minHandDetectionConfidence: 0.5,
-    minHandPresenceConfidence: 0.5,
-    minTrackingConfidence: 0.5
-  };
-
-  try {
-    landmarker = await HandLandmarker.createFromOptions(
-      vision,
-      options
+    const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
     );
 
-    engineInfo.textContent = "Режим: GPU";
-
-  } catch (error) {
-
-    console.warn("GPU недоступен", error);
-
-    status.textContent = "Переход на CPU...";
-
-    options.baseOptions.delegate = "CPU";
-
-    landmarker = await HandLandmarker.createFromOptions(
-      vision,
-      options
-    );
-
-    engineInfo.textContent = "Режим: CPU";
-  }
-}
-
-function drawHand(points, color) {
-
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-
-  connections.forEach(([a,b]) => {
-
-    ctx.beginPath();
-
-    ctx.moveTo(
-      points[a].x * canvas.width,
-      points[a].y * canvas.height
-    );
-
-    ctx.lineTo(
-      points[b].x * canvas.width,
-      points[b].y * canvas.height
-    );
-
-    ctx.stroke();
-  });
-
-  points.forEach((point,index) => {
-
-    ctx.beginPath();
-
-    ctx.arc(
-      point.x * canvas.width,
-      point.y * canvas.height,
-      index === 8 ? 6 : 4,
-      0,
-      Math.PI * 2
-    );
-
-    ctx.fillStyle =
-      index === 8 ? "#ffea00" : color;
-
-    ctx.fill();
-  });
-}
-
-function updateCursor(cursor, points) {
-
-  if (!points) {
-    cursor.style.display = "none";
-    return;
-  }
-
-  const index = points[8];
-
-  cursor.style.display = "block";
-
-  cursor.style.left =
-    ((1-index.x)*window.innerWidth-11)+"px";
-
-  cursor.style.top =
-    (index.y*window.innerHeight-11)+"px";
-}
-
-function detectHands(now) {
-
-  if (!running) return;
-
-  if (
-    video.readyState >= 2 &&
-    now - lastDetection >= 70
-  ) {
-
-    lastDetection = now;
+    const options = {
+        baseOptions: {
+            modelAssetPath:
+            "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "GPU"
+        },
+        runningMode: "VIDEO",
+        numHands: 2,
+        minHandDetectionConfidence: 0.5,
+        minHandPresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5
+    };
 
     try {
-
-      inputCtx.drawImage(
-        video,
-        0, 0,
-        inputCanvas.width,
-        inputCanvas.height
-      );
-
-      const result = landmarker.detectForVideo(
-        inputCanvas,
-        now
-      );
-
-      ctx.clearRect(
-        0, 0,
-        canvas.width,
-        canvas.height
-      );
-
-      const hands = result.landmarks || [];
-      if (hands[0]) {
-    const pinching = isPinching(hands[0]);
-
-    if (pinching && !window.wasPinching) {
-        document.getElementById("testButton").click();
+        return await HandLandmarker.createFromOptions(vision, options);
+    } catch (error) {
+        options.baseOptions.delegate = "CPU";
+        return await HandLandmarker.createFromOptions(vision, options);
     }
-
-    window.wasPinching = pinching;
-} else {
-    window.wasPinching = false;
 }
 
-      handsInfo.textContent =
-        "Руки: " + hands.length + " / 2";
+// ОКНА
 
-      const cursors = [cursor1, cursor2];
-      const gestures = [gesture1, gesture2];
+function createWindow() {
+    windowCounter++;
 
-      const colors = ["#00e5ff", "#ff4da6"];
+    const id = windowCounter;
+    const win = document.createElement("div");
 
-      for (let i = 0; i < 2; i++) {
+    win.className = "appWindow";
+    win.dataset.id = id;
 
-        if (hands[i]) {
+    win.style.left = (15 + ((windows.length * 25) % 350)) + "px";
+    win.style.top = (15 + ((windows.length * 25) % 220)) + "px";
 
-          const points = hands[i];
+    const header = document.createElement("div");
+    header.className = "windowHeader";
 
-          drawHand(points, colors[i]);
+    const title = document.createElement("span");
+    title.textContent = "Окно " + id;
 
-          const pinch =
-            distance(points[8], points[4]) < 0.055;
+    const close = document.createElement("button");
+    close.textContent = "✕";
+    close.addEventListener("click", (event) => {
+        event.stopPropagation();
+        removeWindow(id);
+    });
 
-          gestures[i].textContent =
-            "Рука " + (i+1) + ": " +
-            (pinch ? "ЩИПОК" : "ОБНАРУЖЕНА");
+    header.append(title, close);
 
-          updateCursor(cursors[i], points);
+    const content = document.createElement("p");
+    content.textContent = "Виртуальное рабочее окно";
 
-        } else {
+    win.append(header, content);
 
-          gestures[i].textContent =
-            "Рука " + (i+1) + ": —";
+    win.addEventListener("click", () => activateWindow(id));
 
-          updateCursor(cursors[i], null);
-        }
-      }
+    document.getElementById("desktop").appendChild(win);
 
-      frameCount++;
-
-      if (now - fpsStart >= 1000) {
-
-        fpsInfo.textContent =
-          "FPS: " + frameCount;
-
-        frameCount = 0;
-        fpsStart = now;
-      }
-
-    } catch(error) {
-
-      status.textContent =
-        "Ошибка: " + error.message;
-
-      console.error(error);
-      stopCamera();
-      return;
-    }
-  }
-
-  animationId = requestAnimationFrame(detectHands);
+    windows.push(id);
+    activateWindow(id);
 }
+
+function activateWindow(id) {
+    activeWindow = id;
+
+    document.querySelectorAll(".appWindow").forEach(win => {
+        win.classList.toggle(
+            "active",
+            Number(win.dataset.id) === id
+        );
+    });
+}
+
+function removeWindow(id) {
+    const win = document.querySelector(
+        '.appWindow[data-id="' + id + '"]'
+    );
+
+    if (win) win.remove();
+
+    windows = windows.filter(item => item !== id);
+
+    activeWindow = windows.length
+        ? windows[windows.length - 1]
+        : 0;
+
+    if (activeWindow) activateWindow(activeWindow);
+}
+
+function closeWindow() {
+    if (activeWindow) removeWindow(activeWindow);
+}
+
+function nextWindow() {
+    if (!windows.length) return;
+
+    let index = windows.indexOf(activeWindow);
+    index = (index + 1) % windows.length;
+
+    activateWindow(windows[index]);
+}
+
+document.getElementById("createBtn").addEventListener("click", createWindow);
+document.getElementById("closeBtn").addEventListener("click", closeWindow);
+document.getElementById("nextBtn").addEventListener("click", nextWindow);
+
+// КАМЕРА И РАСПОЗНАВАНИЕ
 
 async function startCamera() {
+    try {
+        message.textContent = "Загрузка модели...";
 
-  try {
+        landmarker = await loadModel();
 
-    startButton.disabled = true;
-    status.textContent = "Подготовка...";
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: "user",
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                frameRate: { ideal: 24 }
+            },
+            audio: false
+        });
 
-    if (!landmarker) {
-      await loadModel();
+        video.srcObject = stream;
+        await video.play();
+
+        canvas.width = 320;
+        canvas.height = 240;
+
+        running = true;
+        message.textContent = "Распознавание активно";
+
+        requestAnimationFrame(processFrame);
+
+    } catch (error) {
+        message.textContent = "Ошибка: " + error.message;
+    }
+}
+
+function processFrame(now) {
+    if (!running) return;
+
+    if (now - lastDetection >= 70 && video.readyState >= 2) {
+        lastDetection = now;
+
+        const results = landmarker.detectForVideo(video, now);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const hands = results.landmarks || [];
+
+        hand1Text.textContent = hands[0]
+            ? "Рука 1: " + (isPinching(hands[0]) ? "ЩИПОК АКТИВЕН" : "Ожидание")
+            : "Рука 1: не обнаружена";
+
+        hand2Text.textContent = hands[1]
+            ? "Рука 2: " + (isPinching(hands[1]) ? "ЩИПОК АКТИВЕН" : "Ожидание")
+            : "Рука 2: не обнаружена";
+
+        if (hands[0]) drawHand(hands[0], "#00bfff");
+        if (hands[1]) drawHand(hands[1], "#ff4da6");
+
+        // Одно действие на один щипок первой обнаруженной руки
+        const currentPinch = hands[0] ? isPinching(hands[0]) : false;
+
+        if (currentPinch && !pinchStates[0]) {
+            createWindow();
+        }
+
+        pinchStates[0] = currentPinch;
+
+        if (!hands[0]) pinchStates[0] = false;
+
+        // Сброс состояния второй руки
+        pinchStates[1] = hands[1] ? isPinching(hands[1]) : false;
+
+        frameCount++;
     }
 
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {
-        facingMode: "user",
-        width: { ideal: 640 },
-        height: { ideal: 480 },
-        frameRate: { ideal: 24, max: 30 }
-      }
-    });
+    if (now - lastFPS >= 1000) {
+        fpsText.textContent = "FPS: " + frameCount;
+        frameCount = 0;
+        lastFPS = now;
+    }
 
-    video.srcObject = stream;
-
-    await new Promise(resolve => {
-      video.onloadedmetadata = resolve;
-    });
-
-    await video.play();
-
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-
-    running = true;
-    lastDetection = 0;
-    frameCount = 0;
-    fpsStart = performance.now();
-
-    status.textContent = "Распознавание двух рук активно";
-
-    stopButton.disabled = false;
-
-    animationId = requestAnimationFrame(detectHands);
-
-  } catch(error) {
-
-    status.textContent =
-      "Ошибка: " + error.message;
-
-    console.error(error);
-
-    stopCamera();
-  }
+    requestAnimationFrame(processFrame);
 }
 
-function stopCamera() {
-
-  running = false;
-
-  if (animationId !== null) {
-    cancelAnimationFrame(animationId);
-    animationId = null;
-  }
-
-  if (stream) {
-    stream.getTracks().forEach(track => track.stop());
-    stream = null;
-  }
-
-  video.srcObject = null;
-
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  cursor1.style.display = "none";
-  cursor2.style.display = "none";
-
-  handsInfo.textContent = "Руки: 0 / 2";
-  gesture1.textContent = "Рука 1: —";
-  gesture2.textContent = "Рука 2: —";
-  fpsInfo.textContent = "FPS: —";
-
-  status.textContent = "Остановлено";
-
-  startButton.disabled = false;
-  stopButton.disabled = true;
-}
-
-startButton.addEventListener("click", startCamera);
-stopButton.addEventListener("click", stopCamera);
+document.getElementById("start").addEventListener("click", startCamera);
 
 </script>
 </body>
