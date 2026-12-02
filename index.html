@@ -306,6 +306,9 @@ function detectHands(now) {
       );
 
       const hands = result.landmarks || [];
+      if (hands[0] && isPinching(hands[0])) {
+    document.getElementById("testButton").click();
+}
 
       handsInfo.textContent =
         "Руки: " + hands.length + " / 2";
