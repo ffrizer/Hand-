@@ -11,30 +11,35 @@
 
 body {
     margin: 0;
-    padding: 15px;
-    background: #10131c;
+    padding: 12px;
+    background: #0d111b;
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
+    overflow-x: hidden;
 }
 
 h2 { margin: 10px; }
 
 button {
-    padding: 12px 16px;
-    margin: 5px;
-    border: none;
-    border-radius: 8px;
-    background: #2678ff;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 13px;
     color: white;
-    font-size: 15px;
+    background: #2678ff;
+    font-size: 14px;
+}
+
+#start {
+    padding: 12px 22px;
+    margin: 8px;
 }
 
 #stage {
     position: relative;
     width: 100%;
     max-width: 640px;
-    margin: 15px auto;
+    margin: 12px auto;
 }
 
 #camera {
@@ -54,64 +59,145 @@ button {
 }
 
 .status {
-    background: #20283a;
-    padding: 12px;
-    margin: 8px auto;
-    border-radius: 10px;
     max-width: 640px;
-}
-
-#windowControls {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 15px auto;
+    margin: 7px auto;
+    padding: 10px;
+    border-radius: 8px;
+    background: #20283a;
+    font-size: 13px;
 }
 
 #desktop {
     position: relative;
     width: 100%;
     max-width: 640px;
-    height: 400px;
+    height: 440px;
     margin: 15px auto;
-    background: #1a2233;
+    background: #151d2d;
     border: 1px solid #394761;
     border-radius: 12px;
     overflow: hidden;
 }
 
-.appWindow {
+#cursor {
     position: absolute;
-    width: 220px;
-    min-height: 140px;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #00ffae;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1000;
+    display: none;
+    box-shadow: 0 0 12px #00ffae;
+}
+
+#gestureMenu {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 170px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #202c42;
+    border: 1px solid #607da8;
+    z-index: 500;
+    display: none;
+    box-shadow: 0 8px 25px #0009;
+}
+
+#gestureMenu h3 {
+    margin: 5px;
+    font-size: 15px;
+}
+
+.menuItem {
+    display: block;
+    width: 100%;
+    margin: 7px 0;
     padding: 12px;
-    background: #29364e;
-    border: 2px solid #00bfff;
-    border-radius: 10px;
-    box-shadow: 0 5px 20px #0008;
+    background: #30415e;
     text-align: left;
 }
 
-.appWindow.active {
-    border-color: #00ff88;
+.menuItem.selected {
+    background: #087caa;
+    outline: 2px solid #00e5ff;
+}
+
+.appWindow {
+    position: absolute;
+    left: 150px;
+    top: 100px;
+    width: 260px;
+    height: 190px;
+    min-width: 160px;
+    min-height: 110px;
+    background: #26344b;
+    border: 2px solid #5283bd;
+    border-radius: 9px;
+    overflow: hidden;
+    resize: none;
     z-index: 10;
+    display: flex;
+    flex-direction: column;
+}
+
+.appWindow.active {
+    border-color: #00e6a0;
+    box-shadow: 0 0 12px #00e6a044;
 }
 
 .windowHeader {
+    height: 38px;
+    min-height: 38px;
+    background: #354968;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
+    padding: 4px 7px;
+    cursor: default;
+}
+
+.windowTitle {
+    font-size: 13px;
     font-weight: bold;
-    margin-bottom: 15px;
 }
 
-.windowHeader button {
-    padding: 5px 9px;
-    margin: 0;
-    background: #e74c3c;
+.windowButtons {
+    display: flex;
+    gap: 4px;
 }
 
+.windowButtons button {
+    padding: 5px 7px;
+    font-size: 12px;
+}
+
+.minBtn { background: #b58b24; }
+.maxBtn { background: #168a68; }
+.closeBtn { background: #d33d4b; }
+
+.windowContent {
+    padding: 12px;
+    flex: 1;
+    overflow: auto;
+    font-size: 13px;
+}
+
+.hiddenWindow {
+    display: none;
+}
+
+#desktopHint {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    width: 100%;
+    color: #73829b;
+    font-size: 11px;
+    pointer-events: none;
+}
 </style>
 </head>
 
@@ -126,18 +212,26 @@ button {
     <canvas id="overlay"></canvas>
 </div>
 
-<div class="status" id="hand1">Рука 1: ожидание</div>
-<div class="status" id="hand2">Рука 2: ожидание</div>
+<div class="status" id="handStatus">Ожидание рук</div>
+<div class="status" id="message">Камера выключена</div>
 <div class="status" id="fps">FPS: 0</div>
-<div class="status" id="message">Ожидание камеры</div>
 
-<div id="windowControls">
-    <button id="createBtn">＋ Создать окно</button>
-    <button id="closeBtn">✕ Закрыть окно</button>
-    <button id="nextBtn">⇄ Следующее окно</button>
+<div id="desktop">
+
+    <div id="gestureMenu">
+        <h3>Управление окнами</h3>
+        <button class="menuItem" data-action="create">＋ Создать</button>
+        <button class="menuItem" data-action="open">▣ Открыть</button>
+        <button class="menuItem" data-action="delete">✕ Удалить</button>
+    </div>
+
+    <div id="cursor"></div>
+
+    <div id="desktopHint">
+        Рабочая область
+    </div>
+
 </div>
-
-<div id="desktop"></div>
 
 <script type="module">
 
@@ -150,22 +244,36 @@ const video = document.getElementById("camera");
 const canvas = document.getElementById("overlay");
 const ctx = canvas.getContext("2d");
 
-const hand1Text = document.getElementById("hand1");
-const hand2Text = document.getElementById("hand2");
-const fpsText = document.getElementById("fps");
+const desktop = document.getElementById("desktop");
+const cursor = document.getElementById("cursor");
+const menu = document.getElementById("gestureMenu");
+
 const message = document.getElementById("message");
+const handStatus = document.getElementById("handStatus");
+const fpsText = document.getElementById("fps");
 
 let landmarker;
 let running = false;
+
 let lastDetection = 0;
 let frameCount = 0;
 let lastFPS = performance.now();
 
-let windowCounter = 0;
-let activeWindow = 0;
 let windows = [];
+let minimizedWindows = [];
+let windowCounter = 0;
+let activeWindow = null;
 
-const pinchStates = [false, false];
+let menuOpen = false;
+let wasPinching = false;
+let wasFist = false;
+
+let cursorX = 0;
+let cursorY = 0;
+let pointerVisible = false;
+
+let previousHandDistance = null;
+let scaleCooldown = 0;
 
 const connections = [
     [0,1],[1,2],[2,3],[3,4],
@@ -176,24 +284,55 @@ const connections = [
     [0,17]
 ];
 
+function distance(a, b) {
+    return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+// РАСПОЗНАВАНИЕ ЖЕСТОВ
+
 function isPinching(hand) {
-    const thumb = hand[4];
-    const index = hand[8];
+    return distance(hand[4], hand[8]) < 0.045;
+}
 
-    const dx = thumb.x - index.x;
-    const dy = thumb.y - index.y;
+function isFist(hand) {
+    const wrist = hand[0];
 
-    return Math.sqrt(dx * dx + dy * dy) < 0.045;
+    const fingers = [
+        [8,6],
+        [12,10],
+        [16,14],
+        [20,18]
+    ];
+
+    let curled = 0;
+
+    for (const [tip, joint] of fingers) {
+        if (
+            distance(hand[tip], wrist) <
+            distance(hand[joint], wrist) * 1.15
+        ) {
+            curled++;
+        }
+    }
+
+    return curled >= 4 &&
+        distance(hand[4], hand[5]) < 0.30;
 }
 
 function drawHand(hand, color) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 3;
 
-    for (const [a, b] of connections) {
+    for (const [a,b] of connections) {
         ctx.beginPath();
-        ctx.moveTo(hand[a].x * canvas.width, hand[a].y * canvas.height);
-        ctx.lineTo(hand[b].x * canvas.width, hand[b].y * canvas.height);
+        ctx.moveTo(
+            hand[a].x * canvas.width,
+            hand[a].y * canvas.height
+        );
+        ctx.lineTo(
+            hand[b].x * canvas.width,
+            hand[b].y * canvas.height
+        );
         ctx.stroke();
     }
 
@@ -202,21 +341,301 @@ function drawHand(hand, color) {
         ctx.arc(
             point.x * canvas.width,
             point.y * canvas.height,
-            5, 0, Math.PI * 2
+            4, 0, Math.PI * 2
         );
         ctx.fillStyle = color;
         ctx.fill();
     }
-
-    const pinching = isPinching(hand);
-
-    ctx.beginPath();
-    ctx.moveTo(hand[4].x * canvas.width, hand[4].y * canvas.height);
-    ctx.lineTo(hand[8].x * canvas.width, hand[8].y * canvas.height);
-    ctx.strokeStyle = pinching ? "#00ff66" : "#ffffff";
-    ctx.lineWidth = 5;
-    ctx.stroke();
 }
+
+// ОКНА
+
+function createWindow() {
+    windowCounter++;
+
+    const id = windowCounter;
+
+    const win = document.createElement("div");
+    win.className = "appWindow";
+    win.dataset.id = id;
+
+    win.style.left = (40 + (windows.length * 22) % 250) + "px";
+    win.style.top = (45 + (windows.length * 20) % 190) + "px";
+
+    const header = document.createElement("div");
+    header.className = "windowHeader";
+
+    const title = document.createElement("span");
+    title.className = "windowTitle";
+    title.textContent = "Окно " + id;
+
+    const buttons = document.createElement("div");
+    buttons.className = "windowButtons";
+
+    const min = document.createElement("button");
+    min.className = "minBtn";
+    min.textContent = "—";
+    min.title = "Свернуть";
+    min.addEventListener("click", e => {
+        e.stopPropagation();
+        minimizeWindow(id);
+    });
+
+    const max = document.createElement("button");
+    max.className = "maxBtn";
+    max.textContent = "□";
+    max.title = "Развернуть";
+    max.addEventListener("click", e => {
+        e.stopPropagation();
+        toggleMaximize(id);
+    });
+
+    const close = document.createElement("button");
+    close.className = "closeBtn";
+    close.textContent = "×";
+    close.title = "Закрыть";
+    close.addEventListener("click", e => {
+        e.stopPropagation();
+        deleteWindow(id);
+    });
+
+    buttons.append(min, max, close);
+    header.append(title, buttons);
+
+    const content = document.createElement("div");
+    content.className = "windowContent";
+    content.textContent = "Рабочее окно " + id;
+
+    win.append(header, content);
+
+    win.addEventListener("click", () => activateWindow(id));
+
+    desktop.appendChild(win);
+
+    windows.push(win);
+    activateWindow(id);
+
+    message.textContent = "Создано окно " + id;
+}
+
+function activateWindow(id) {
+    const win = windows.find(w => Number(w.dataset.id) === id);
+
+    if (!win) return;
+
+    activeWindow = win;
+
+    windows.forEach(w => w.classList.remove("active"));
+    win.classList.add("active");
+
+    win.style.zIndex = 100 + windows.length;
+}
+
+function deleteWindow(id) {
+    const win = windows.find(w => Number(w.dataset.id) === id);
+    if (!win) return;
+
+    win.remove();
+
+    windows = windows.filter(w => Number(w.dataset.id) !== id);
+    minimizedWindows = minimizedWindows.filter(w => Number(w.dataset.id) !== id);
+
+    activeWindow = null;
+
+    if (windows.length) {
+        activateWindow(Number(windows[windows.length - 1].dataset.id));
+    }
+
+    message.textContent = "Окно удалено";
+}
+
+function minimizeWindow(id) {
+    const win = windows.find(w => Number(w.dataset.id) === id);
+    if (!win) return;
+
+    win.classList.add("hiddenWindow");
+
+    if (!minimizedWindows.includes(win)) {
+        minimizedWindows.push(win);
+    }
+
+    activeWindow = null;
+    message.textContent = "Окно свёрнуто";
+}
+
+function toggleMaximize(id) {
+    const win = windows.find(w => Number(w.dataset.id) === id);
+    if (!win) return;
+
+    if (win.dataset.maximized === "true") {
+        win.style.left = win.dataset.oldLeft;
+        win.style.top = win.dataset.oldTop;
+        win.style.width = win.dataset.oldWidth;
+        win.style.height = win.dataset.oldHeight;
+        win.dataset.maximized = "false";
+    } else {
+        win.dataset.oldLeft = win.style.left;
+        win.dataset.oldTop = win.style.top;
+        win.dataset.oldWidth = win.style.width || "260px";
+        win.dataset.oldHeight = win.style.height || "190px";
+
+        win.style.left = "0px";
+        win.style.top = "0px";
+        win.style.width = "100%";
+        win.style.height = "100%";
+        win.dataset.maximized = "true";
+    }
+
+    activateWindow(id);
+}
+
+function openWindow() {
+    const win = minimizedWindows.pop();
+
+    if (!win) {
+        message.textContent = "Нет свёрнутых окон";
+        return;
+    }
+
+    win.classList.remove("hiddenWindow");
+    activateWindow(Number(win.dataset.id));
+    message.textContent = "Окно открыто";
+}
+
+function deleteActiveWindow() {
+    if (!activeWindow) {
+        message.textContent = "Нет активного окна";
+        return;
+    }
+
+    deleteWindow(Number(activeWindow.dataset.id));
+}
+
+// МЕНЮ
+
+function showMenu() {
+    menuOpen = true;
+    menu.style.display = "block";
+}
+
+function hideMenu() {
+    menuOpen = false;
+    menu.style.display = "none";
+}
+
+function performMenuAction(action) {
+    if (action === "create") createWindow();
+    if (action === "open") openWindow();
+    if (action === "delete") deleteActiveWindow();
+
+    hideMenu();
+}
+
+menu.querySelectorAll(".menuItem").forEach(button => {
+    button.addEventListener("click", () => {
+        performMenuAction(button.dataset.action);
+    });
+});
+
+// КУРСОР
+
+function updateCursor(hand) {
+    const point = hand[8];
+
+    cursorX = (1 - point.x) * desktop.clientWidth;
+    cursorY = point.y * desktop.clientHeight;
+
+    cursorX = Math.max(0, Math.min(desktop.clientWidth, cursorX));
+    cursorY = Math.max(0, Math.min(desktop.clientHeight, cursorY));
+
+    cursor.style.left = cursorX + "px";
+    cursor.style.top = cursorY + "px";
+    cursor.style.display = "block";
+
+    pointerVisible = true;
+}
+
+function hideCursor() {
+    cursor.style.display = "none";
+    pointerVisible = false;
+}
+
+// ВИРТУАЛЬНОЕ НАЖАТИЕ
+
+function clickAtCursor() {
+    if (!pointerVisible) return;
+
+    const element = document.elementFromPoint(
+        desktop.getBoundingClientRect().left + cursorX,
+        desktop.getBoundingClientRect().top + cursorY
+    );
+
+    if (!element || !desktop.contains(element)) return;
+
+    if (element.closest("#gestureMenu")) {
+        const button = element.closest(".menuItem");
+
+        if (button) {
+            performMenuAction(button.dataset.action);
+        }
+        return;
+    }
+
+    const win = element.closest(".appWindow");
+
+    if (win) {
+        activateWindow(Number(win.dataset.id));
+
+        const button = element.closest("button");
+        if (button) button.click();
+    }
+}
+
+// ИЗМЕНЕНИЕ РАЗМЕРА ДВУМЯ РУКАМИ
+
+function resizeWithTwoHands(hands, now) {
+    if (!activeWindow || hands.length < 2) {
+        previousHandDistance = null;
+        return;
+    }
+
+    const first = hands[0][0];
+    const second = hands[1][0];
+
+    const currentDistance = distance(first, second);
+
+    if (previousHandDistance !== null && now > scaleCooldown) {
+        const change = currentDistance - previousHandDistance;
+
+        if (Math.abs(change) > 0.018) {
+            const win = activeWindow;
+
+            if (win.dataset.maximized !== "true") {
+                const oldWidth = win.offsetWidth;
+                const oldHeight = win.offsetHeight;
+
+                const newWidth = Math.max(
+                    160,
+                    Math.min(560, oldWidth + change * 550)
+                );
+
+                const newHeight = Math.max(
+                    110,
+                    Math.min(380, oldHeight + change * 380)
+                );
+
+                win.style.width = newWidth + "px";
+                win.style.height = newHeight + "px";
+
+                scaleCooldown = now + 70;
+            }
+        }
+    }
+
+    previousHandDistance = currentDistance;
+}
+
+// ЗАГРУЗКА МОДЕЛИ
 
 async function loadModel() {
     const vision = await FilesetResolver.forVisionTasks(
@@ -244,93 +663,72 @@ async function loadModel() {
     }
 }
 
-// ОКНА
+// ОБРАБОТКА КАМЕРЫ
 
-function createWindow() {
-    windowCounter++;
+function processFrame(now) {
+    if (!running) return;
 
-    const id = windowCounter;
-    const win = document.createElement("div");
+    if (now - lastDetection >= 70 && video.readyState >= 2) {
+        lastDetection = now;
 
-    win.className = "appWindow";
-    win.dataset.id = id;
+        const results = landmarker.detectForVideo(video, now);
+        const hands = results.landmarks || [];
 
-    win.style.left = (15 + ((windows.length * 25) % 350)) + "px";
-    win.style.top = (15 + ((windows.length * 25) % 220)) + "px";
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const header = document.createElement("div");
-    header.className = "windowHeader";
+        const fistDetected = hands.some(isFist);
 
-    const title = document.createElement("span");
-    title.textContent = "Окно " + id;
+        if (fistDetected) {
+            showMenu();
+            wasFist = true;
+        } else {
+            hideMenu();
+            wasFist = false;
+        }
 
-    const close = document.createElement("button");
-    close.textContent = "✕";
-    close.addEventListener("click", (event) => {
-        event.stopPropagation();
-        removeWindow(id);
-    });
+        // Выбираем руку для курсора: не сжатую в кулак.
+        const cursorHand = hands.find(hand => !isFist(hand));
 
-    header.append(title, close);
+        if (cursorHand) {
+            updateCursor(cursorHand);
+        } else {
+            hideCursor();
+        }
 
-    const content = document.createElement("p");
-    content.textContent = "Виртуальное рабочее окно";
+        // Отображение рук
+        if (hands[0]) drawHand(hands[0], "#00bfff");
+        if (hands[1]) drawHand(hands[1], "#ff4da6");
 
-    win.append(header, content);
+        // Щипок — виртуальный щелчок
+        const pinching = cursorHand ? isPinching(cursorHand) : false;
 
-    win.addEventListener("click", () => activateWindow(id));
+        if (pinching && !wasPinching) {
+            clickAtCursor();
+        }
 
-    document.getElementById("desktop").appendChild(win);
+        wasPinching = pinching;
 
-    windows.push(id);
-    activateWindow(id);
+        // Масштабирование только при двух обнаруженных руках
+        resizeWithTwoHands(hands, now);
+
+        handStatus.textContent =
+            "Обнаружено рук: " + hands.length +
+            " | Кулак: " + (fistDetected ? "Да" : "Нет") +
+            " | Щипок: " + (pinching ? "Да" : "Нет");
+
+        frameCount++;
+    }
+
+    if (now - lastFPS >= 1000) {
+        fpsText.textContent = "FPS: " + frameCount;
+        frameCount = 0;
+        lastFPS = now;
+    }
+
+    requestAnimationFrame(processFrame);
 }
 
-function activateWindow(id) {
-    activeWindow = id;
-
-    document.querySelectorAll(".appWindow").forEach(win => {
-        win.classList.toggle(
-            "active",
-            Number(win.dataset.id) === id
-        );
-    });
-}
-
-function removeWindow(id) {
-    const win = document.querySelector(
-        '.appWindow[data-id="' + id + '"]'
-    );
-
-    if (win) win.remove();
-
-    windows = windows.filter(item => item !== id);
-
-    activeWindow = windows.length
-        ? windows[windows.length - 1]
-        : 0;
-
-    if (activeWindow) activateWindow(activeWindow);
-}
-
-function closeWindow() {
-    if (activeWindow) removeWindow(activeWindow);
-}
-
-function nextWindow() {
-    if (!windows.length) return;
-
-    let index = windows.indexOf(activeWindow);
-    index = (index + 1) % windows.length;
-
-    activateWindow(windows[index]);
-}
-
-document.getElementById("createBtn").addEventListener("click", createWindow);
-document.getElementById("closeBtn").addEventListener("click", closeWindow);
-document.getElementById("nextBtn").addEventListener("click", nextWindow);
-
-// КАМЕРА И РАСПОЗНАВАНИЕ
+// ЗАПУСК
 
 async function startCamera() {
     try {
@@ -355,62 +753,13 @@ async function startCamera() {
         canvas.height = 240;
 
         running = true;
-        message.textContent = "Распознавание активно";
+        message.textContent = "Камера работает";
 
         requestAnimationFrame(processFrame);
 
     } catch (error) {
         message.textContent = "Ошибка: " + error.message;
     }
-}
-
-function processFrame(now) {
-    if (!running) return;
-
-    if (now - lastDetection >= 70 && video.readyState >= 2) {
-        lastDetection = now;
-
-        const results = landmarker.detectForVideo(video, now);
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        const hands = results.landmarks || [];
-
-        hand1Text.textContent = hands[0]
-            ? "Рука 1: " + (isPinching(hands[0]) ? "ЩИПОК АКТИВЕН" : "Ожидание")
-            : "Рука 1: не обнаружена";
-
-        hand2Text.textContent = hands[1]
-            ? "Рука 2: " + (isPinching(hands[1]) ? "ЩИПОК АКТИВЕН" : "Ожидание")
-            : "Рука 2: не обнаружена";
-
-        if (hands[0]) drawHand(hands[0], "#00bfff");
-        if (hands[1]) drawHand(hands[1], "#ff4da6");
-
-        // Одно действие на один щипок первой обнаруженной руки
-        const currentPinch = hands[0] ? isPinching(hands[0]) : false;
-
-        if (currentPinch && !pinchStates[0]) {
-            createWindow();
-        }
-
-        pinchStates[0] = currentPinch;
-
-        if (!hands[0]) pinchStates[0] = false;
-
-        // Сброс состояния второй руки
-        pinchStates[1] = hands[1] ? isPinching(hands[1]) : false;
-
-        frameCount++;
-    }
-
-    if (now - lastFPS >= 1000) {
-        fpsText.textContent = "FPS: " + frameCount;
-        frameCount = 0;
-        lastFPS = now;
-    }
-
-    requestAnimationFrame(processFrame);
 }
 
 document.getElementById("start").addEventListener("click", startCamera);
