@@ -18,15 +18,21 @@ body {
     text-align: center;
 }
 
-h2 { margin: 10px; }
+button, input {
+    font-family: inherit;
+}
 
 button {
     border: 1px solid #168dbb;
     border-radius: 8px;
-    padding: 10px 13px;
+    padding: 9px 12px;
     color: white;
-    background: rgba(0,120,200,.35);
-    font-size: 14px;
+    background: rgba(0,120,200,.4);
+    font-size: 13px;
+}
+
+button:active {
+    background: #087caa;
 }
 
 #start {
@@ -51,18 +57,6 @@ button {
     transform: scaleX(-1);
 }
 
-#overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: scaleX(-1);
-    pointer-events: none;
-    z-index: 5;
-}
-
-/* ОКНА ПОВЕРХ КАМЕРЫ */
-
 #desktop {
     position: absolute;
     inset: 0;
@@ -71,17 +65,19 @@ button {
     overflow: hidden;
 }
 
+/* ОКНА */
+
 .appWindow {
     position: absolute;
-    left: 30px;
-    top: 35px;
-    width: 260px;
-    height: 190px;
-    min-width: 150px;
-    min-height: 100px;
-    background: rgba(25,40,62,.94);
+    left: 25px;
+    top: 30px;
+    width: 270px;
+    height: 230px;
+    min-width: 170px;
+    min-height: 130px;
+    background: rgba(15,28,48,.96);
     border: 2px solid #5283bd;
-    border-radius: 9px;
+    border-radius: 10px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -101,17 +97,19 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 7px;
+    padding: 4px 6px;
+    touch-action: none;
 }
 
 .windowTitle {
     font-size: 13px;
     font-weight: bold;
+    pointer-events: none;
 }
 
 .windowButtons {
     display: flex;
-    gap: 4px;
+    gap: 3px;
 }
 
 .windowButtons button {
@@ -124,15 +122,62 @@ button {
 .closeBtn { background: #d33d4b; }
 
 .windowContent {
-    padding: 12px;
+    padding: 9px;
     flex: 1;
     overflow: auto;
     font-size: 13px;
+    text-align: left;
 }
+
+.searchForm {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 9px;
+}
+
+.searchInput {
+    min-width: 0;
+    flex: 1;
+    padding: 9px;
+    border: 1px solid #52769e;
+    border-radius: 7px;
+    background: #101827;
+    color: white;
+    font-size: 13px;
+}
+
+.searchResults {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.searchResults a {
+    color: #45d6ff;
+}
+
+.searchResults .result {
+    margin: 8px 0;
+    padding: 8px;
+    background: #25354c;
+    border-radius: 7px;
+}
+
+.windowActions {
+    display: flex;
+    gap: 5px;
+    margin-top: 8px;
+}
+
+.windowActions button {
+    flex: 1;
+    font-size: 12px;
+}
+
+.saveWindowBtn { background: #087caa; }
 
 .hiddenWindow { display: none; }
 
-/* МЕНЮ НА КАМЕРЕ */
+/* МЕНЮ */
 
 #gestureMenu {
     position: absolute;
@@ -141,7 +186,7 @@ button {
     width: 190px;
     padding: 12px;
     border-radius: 14px;
-    background: rgba(5,17,35,.91);
+    background: rgba(5,17,35,.94);
     border: 1px solid #00d9ff;
     box-shadow: 0 0 15px #00bfff66;
     backdrop-filter: blur(12px);
@@ -149,6 +194,7 @@ button {
     z-index: 20;
     display: none;
     text-align: left;
+    pointer-events: auto;
 }
 
 #gestureMenu h3 {
@@ -161,27 +207,91 @@ button {
 .menuItem {
     display: block;
     width: 100%;
-    margin: 8px 0;
-    padding: 11px;
-    color: white;
-    background: rgba(0,160,255,.18);
-    border: 1px solid #168dbb;
+    margin: 7px 0;
+    padding: 10px;
     text-align: left;
 }
 
-/* КУРСОР */
+/* ПАНЕЛЬ СОХРАНЁННЫХ ОКОН */
 
-#cursor {
+#savedPanel, #exitPanel {
     position: absolute;
-    width: 20px;
-    height: 20px;
-    border: 3px solid #00ffae;
-    border-radius: 50%;
-    transform: translate(-50%,-50%);
-    pointer-events: none;
-    z-index: 30;
+    z-index: 25;
     display: none;
-    box-shadow: 0 0 14px #00ffae;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    width: min(88%, 360px);
+    max-height: 80%;
+    overflow: auto;
+    padding: 14px;
+    border: 1px solid #00d9ff;
+    border-radius: 13px;
+    background: rgba(5,17,35,.97);
+    box-shadow: 0 0 20px #00bfff55;
+    text-align: left;
+}
+
+#savedPanel h3, #exitPanel h3 {
+    text-align: center;
+    color: #00eaff;
+    margin-top: 3px;
+}
+
+.savedItem {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0;
+    padding: 7px;
+    background: #24364f;
+    border-radius: 7px;
+}
+
+.savedItem span {
+    flex: 1;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+.panelButtons {
+    display: flex;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.panelButtons button { flex: 1; }
+
+.danger { background: #a92f43; }
+.success { background: #087c65; }
+
+/* КНОПКИ УПРАВЛЕНИЯ */
+
+#topControls {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    z-index: 30;
+    display: flex;
+    gap: 5px;
+}
+
+#topControls button {
+    padding: 7px;
+    font-size: 11px;
+    background: rgba(5,17,35,.9);
+}
+
+/* СЛОЙ РУК — ПОВЕРХ ВСЕГО */
+
+#overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1);
+    pointer-events: none;
+    z-index: 40;
 }
 
 .status {
@@ -198,11 +308,12 @@ button {
 <body>
 
 <h2>Управление жестами</h2>
+
 <button id="start">Включить камеру</button>
 
 <div id="stage">
+
     <video id="camera" autoplay playsinline muted></video>
-    <canvas id="overlay"></canvas>
 
     <div id="desktop"></div>
 
@@ -214,7 +325,7 @@ button {
         </button>
 
         <button class="menuItem" data-action="open">
-            ▣ Открыть окно
+            ▣ Сохранённые окна
         </button>
 
         <button class="menuItem" data-action="delete">
@@ -222,7 +333,37 @@ button {
         </button>
     </div>
 
-    <div id="cursor"></div>
+    <div id="savedPanel">
+        <h3>СОХРАНЁННЫЕ ОКНА</h3>
+        <div id="savedList"></div>
+        <div class="panelButtons">
+            <button id="closeSaved">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="exitPanel">
+        <h3>ЗАВЕРШИТЬ РАБОТУ?</h3>
+        <p>Сохранить открытые окна перед выходом?</p>
+        <div class="panelButtons">
+            <button id="saveAndExit" class="success">
+                Сохранить
+            </button>
+            <button id="exitWithoutSave" class="danger">
+                Не сохранять
+            </button>
+        </div>
+        <div class="panelButtons">
+            <button id="cancelExit">Отмена</button>
+        </div>
+    </div>
+
+    <div id="topControls">
+        <button id="saveCurrent">Сохранить</button>
+        <button id="exitButton">Выход</button>
+    </div>
+
+    <canvas id="overlay"></canvas>
+
 </div>
 
 <div class="status" id="handStatus">Ожидание рук</div>
@@ -242,12 +383,18 @@ const ctx = canvas.getContext("2d");
 
 const stage = document.getElementById("stage");
 const desktop = document.getElementById("desktop");
-const cursor = document.getElementById("cursor");
 const menu = document.getElementById("gestureMenu");
+
+const savedPanel = document.getElementById("savedPanel");
+const savedList = document.getElementById("savedList");
+const exitPanel = document.getElementById("exitPanel");
 
 const message = document.getElementById("message");
 const handStatus = document.getElementById("handStatus");
 const fpsText = document.getElementById("fps");
+
+const STORAGE_KEY = "handControlSavedWindows";
+const MAX_SAVED = 5;
 
 let landmarker;
 let running = false;
@@ -261,18 +408,21 @@ let minimizedWindows = [];
 let windowCounter = 0;
 let activeWindow = null;
 
-let menuOpen = false;
 let wasPinching = false;
+let pointerVisible = false;
 let cursorX = 0;
 let cursorY = 0;
-let pointerVisible = false;
-
-/* Состояние масштабирования */
 
 let scaling = false;
 let scaleStartDistance = 0;
 let scaleStartWidth = 0;
 let scaleStartHeight = 0;
+
+let draggingWindow = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+let previousPinchCount = 0;
 
 const connections = [
     [0,1],[1,2],[2,3],[3,4],
@@ -311,6 +461,38 @@ function isFist(hand) {
         distance(hand[4],hand[5]) < 0.30;
 }
 
+/* КООРДИНАТЫ */
+
+function pointToScreen(point) {
+    const rect = stage.getBoundingClientRect();
+
+    return {
+        x: rect.left + (1-point.x)*stage.clientWidth,
+        y: rect.top + point.y*stage.clientHeight
+    };
+}
+
+function getPinchCenter(hand) {
+    return {
+        x: (hand[4].x+hand[8].x)/2,
+        y: (hand[4].y+hand[8].y)/2
+    };
+}
+
+function pointInsideWindow(point,win) {
+    const p = pointToScreen(point);
+    const r = win.getBoundingClientRect();
+
+    return (
+        p.x >= r.left &&
+        p.x <= r.right &&
+        p.y >= r.top &&
+        p.y <= r.bottom
+    );
+}
+
+/* РИСОВАНИЕ РУК И КРУГОВ */
+
 function drawHand(hand,color) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 3;
@@ -333,36 +515,75 @@ function drawHand(hand,color) {
         ctx.arc(
             point.x*canvas.width,
             point.y*canvas.height,
-            4,0,Math.PI*2
+            3,0,Math.PI*2
         );
         ctx.fillStyle = color;
         ctx.fill();
     }
+
+    // КРУГ НА КОНЧИКЕ УКАЗАТЕЛЬНОГО ПАЛЬЦА
+
+    const tip = hand[8];
+
+    ctx.beginPath();
+    ctx.arc(
+        tip.x*canvas.width,
+        tip.y*canvas.height,
+        11,0,Math.PI*2
+    );
+
+    ctx.strokeStyle = "#00ffae";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(
+        tip.x*canvas.width,
+        tip.y*canvas.height,
+        3,0,Math.PI*2
+    );
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
 }
 
-/* СОЗДАНИЕ ОКОН */
+/* ОКНА */
 
-function createWindow() {
+function activateWindow(id) {
+    const win = windows.find(
+        w => Number(w.dataset.id) === id
+    );
+
+    if (!win) return;
+
+    activeWindow = win;
+
+    windows.forEach(w => w.classList.remove("active"));
+
+    win.classList.add("active");
+    win.style.zIndex = 100 + windows.indexOf(win);
+}
+
+function createWindow(data = null) {
     windowCounter++;
 
     const id = windowCounter;
-    const win = document.createElement("div");
 
+    const win = document.createElement("div");
     win.className = "appWindow";
     win.dataset.id = id;
 
-    win.style.left =
-        (25 + (windows.length*22)%150) + "px";
-
-    win.style.top =
-        (30 + (windows.length*20)%120) + "px";
+    win.style.left = data?.left || "25px";
+    win.style.top = data?.top || "35px";
+    win.style.width = data?.width || "270px";
+    win.style.height = data?.height || "230px";
 
     const header = document.createElement("div");
     header.className = "windowHeader";
 
     const title = document.createElement("span");
     title.className = "windowTitle";
-    title.textContent = "Окно " + id;
+    title.textContent = data?.title || "Окно " + id;
 
     const buttons = document.createElement("div");
     buttons.className = "windowButtons";
@@ -396,8 +617,60 @@ function createWindow() {
 
     const content = document.createElement("div");
     content.className = "windowContent";
-    content.textContent = "Рабочее окно " + id;
 
+    const form = document.createElement("form");
+    form.className = "searchForm";
+
+    const input = document.createElement("input");
+    input.className = "searchInput";
+    input.type = "search";
+    input.placeholder = "Поиск в интернете...";
+    input.value = data?.query || "";
+
+    const searchButton = document.createElement("button");
+    searchButton.type = "submit";
+    searchButton.textContent = "Найти";
+
+    form.append(input,searchButton);
+
+    const results = document.createElement("div");
+    results.className = "searchResults";
+
+    if (data?.resultHTML) {
+        results.innerHTML = data.resultHTML;
+    } else {
+        results.textContent = "Введите запрос для поиска.";
+    }
+
+    form.addEventListener("submit",async e => {
+        e.preventDefault();
+        await searchInternet(input.value,results);
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "windowActions";
+
+    const save = document.createElement("button");
+    save.className = "saveWindowBtn";
+    save.textContent = "Сохранить";
+    save.addEventListener("click",() => saveWindow(win));
+
+    const openSearch = document.createElement("button");
+    openSearch.textContent = "Полный поиск";
+    openSearch.addEventListener("click",() => {
+        const query = input.value.trim();
+
+        if (!query) return;
+
+        window.open(
+            "https://duckduckgo.com/?q="+encodeURIComponent(query),
+            "_blank",
+            "noopener"
+        );
+    });
+
+    actions.append(save,openSearch);
+    content.append(form,results,actions);
     win.append(header,content);
 
     win.addEventListener("click",() => activateWindow(id));
@@ -407,22 +680,11 @@ function createWindow() {
 
     activateWindow(id);
 
+    if (data?.minimized) {
+        minimizeWindow(id);
+    }
+
     message.textContent = "Создано окно " + id;
-}
-
-function activateWindow(id) {
-    const win = windows.find(
-        w => Number(w.dataset.id) === id
-    );
-
-    if (!win) return;
-
-    activeWindow = win;
-
-    windows.forEach(w => w.classList.remove("active"));
-
-    win.classList.add("active");
-    win.style.zIndex = 100 + windows.length;
 }
 
 function deleteWindow(id) {
@@ -434,15 +696,10 @@ function deleteWindow(id) {
 
     win.remove();
 
-    windows = windows.filter(
-        w => Number(w.dataset.id) !== id
-    );
+    windows = windows.filter(w => w !== win);
+    minimizedWindows = minimizedWindows.filter(w => w !== win);
 
-    minimizedWindows = minimizedWindows.filter(
-        w => w !== win
-    );
-
-    activeWindow = null;
+    if (activeWindow === win) activeWindow = null;
 
     if (windows.length) {
         activateWindow(
@@ -466,7 +723,8 @@ function minimizeWindow(id) {
         minimizedWindows.push(win);
     }
 
-    activeWindow = null;
+    if (activeWindow === win) activeWindow = null;
+
     message.textContent = "Окно свёрнуто";
 }
 
@@ -486,8 +744,8 @@ function toggleMaximize(id) {
     } else {
         win.dataset.oldLeft = win.style.left;
         win.dataset.oldTop = win.style.top;
-        win.dataset.oldWidth = win.style.width || "260px";
-        win.dataset.oldHeight = win.style.height || "190px";
+        win.dataset.oldWidth = win.style.width;
+        win.dataset.oldHeight = win.style.height;
 
         win.style.left = "0px";
         win.style.top = "0px";
@@ -500,20 +758,6 @@ function toggleMaximize(id) {
     activateWindow(id);
 }
 
-function openWindow() {
-    const win = minimizedWindows.pop();
-
-    if (!win) {
-        message.textContent = "Нет свёрнутых окон";
-        return;
-    }
-
-    win.classList.remove("hiddenWindow");
-    activateWindow(Number(win.dataset.id));
-
-    message.textContent = "Окно открыто";
-}
-
 function deleteActiveWindow() {
     if (!activeWindow) {
         message.textContent = "Нет активного окна";
@@ -523,24 +767,301 @@ function deleteActiveWindow() {
     deleteWindow(Number(activeWindow.dataset.id));
 }
 
+/* ПОИСК DUCKDUCKGO */
+
+async function searchInternet(query,container) {
+    query = query.trim();
+
+    if (!query) {
+        container.textContent = "Введите поисковый запрос.";
+        return;
+    }
+
+    container.textContent = "Выполняется поиск...";
+
+    const fullSearch =
+        "https://duckduckgo.com/?q="+encodeURIComponent(query);
+
+    try {
+        const url =
+            "https://api.duckduckgo.com/?q="+
+            encodeURIComponent(query)+
+            "&format=json&no_html=1&skip_disambig=1";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Ошибка ответа");
+        }
+
+        const data = await response.json();
+
+        container.replaceChildren();
+
+        let found = false;
+
+        if (data.Answer) {
+            const answer = document.createElement("div");
+            answer.className = "result";
+            answer.textContent = data.Answer;
+            container.append(answer);
+            found = true;
+        }
+
+        if (data.AbstractText) {
+            const abstract = document.createElement("div");
+            abstract.className = "result";
+
+            const heading = document.createElement("strong");
+            heading.textContent = data.Heading || "Краткая информация";
+
+            const paragraph = document.createElement("p");
+            paragraph.textContent = data.AbstractText;
+
+            abstract.append(heading,paragraph);
+
+            if (data.AbstractURL) {
+                const link = document.createElement("a");
+                link.href = data.AbstractURL;
+                link.target = "_blank";
+                link.rel = "noopener";
+                link.textContent = "Источник";
+                abstract.append(link);
+            }
+
+            container.append(abstract);
+            found = true;
+        }
+
+        if (data.Definition) {
+            const definition = document.createElement("div");
+            definition.className = "result";
+            definition.textContent =
+                "Определение: "+data.Definition;
+
+            container.append(definition);
+            found = true;
+        }
+
+        function addTopics(topics) {
+            for (const item of topics || []) {
+                if (item.Topics) {
+                    addTopics(item.Topics);
+                    continue;
+                }
+
+                if (!item.Text) continue;
+
+                const block = document.createElement("div");
+                block.className = "result";
+
+                const text = document.createElement("p");
+                text.textContent = item.Text;
+                block.append(text);
+
+                if (item.FirstURL) {
+                    const link = document.createElement("a");
+                    link.href = item.FirstURL;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    link.textContent = "Открыть источник";
+                    block.append(link);
+                }
+
+                container.append(block);
+                found = true;
+            }
+        }
+
+        addTopics(data.RelatedTopics);
+
+        const attribution = document.createElement("p");
+        attribution.textContent = "Результаты Instant Answer от DuckDuckGo";
+        container.append(attribution);
+
+        if (!found) {
+            container.textContent =
+                "Краткий ответ не найден. Откройте полный поиск ниже.";
+        }
+
+    } catch(error) {
+        container.textContent =
+            "Не удалось получить краткий ответ. Используйте полный поиск.";
+    }
+
+    const fullLink = document.createElement("a");
+    fullLink.href = fullSearch;
+    fullLink.target = "_blank";
+    fullLink.rel = "noopener";
+    fullLink.textContent = "Открыть полный поиск DuckDuckGo";
+
+    container.append(fullLink);
+
+    message.textContent = "Поиск завершён";
+}
+
+/* СОХРАНЕНИЕ */
+
+function getSavedWindows() {
+    try {
+        const data = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        return Array.isArray(data) ? data : [];
+    } catch {
+        return [];
+    }
+}
+
+function getWindowData(win) {
+    return {
+        title: win.querySelector(".windowTitle").textContent,
+        query: win.querySelector(".searchInput").value,
+        resultHTML: win.querySelector(".searchResults").innerHTML,
+        left: win.style.left,
+        top: win.style.top,
+        width: win.style.width,
+        height: win.style.height,
+        minimized: win.classList.contains("hiddenWindow")
+    };
+}
+
+function saveWindow(win) {
+    if (!win) {
+        message.textContent = "Нет окна для сохранения";
+        return;
+    }
+
+    const saved = getSavedWindows();
+    const data = getWindowData(win);
+
+    const existing = saved.findIndex(
+        item => item.title === data.title &&
+        item.query === data.query
+    );
+
+    if (existing >= 0) {
+        saved[existing] = data;
+    } else {
+        if (saved.length >= MAX_SAVED) {
+            message.textContent =
+                "Лимит: 5 сохранённых окон. Удалите старое.";
+            return;
+        }
+
+        saved.push(data);
+    }
+
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+
+    message.textContent = "Окно сохранено";
+}
+
+function saveAllWindows() {
+    const saved = getSavedWindows();
+
+    for (const win of windows) {
+        const data = getWindowData(win);
+
+        const existing = saved.findIndex(
+            item => item.title === data.title &&
+            item.query === data.query
+        );
+
+        if (existing >= 0) {
+            saved[existing] = data;
+        } else if (saved.length < MAX_SAVED) {
+            saved.push(data);
+        } else {
+            break;
+        }
+    }
+
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
+}
+
+/* СПИСОК СОХРАНЁННЫХ ОКОН */
+
+function showSavedWindows() {
+    savedList.replaceChildren();
+
+    const saved = getSavedWindows();
+
+    if (!saved.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Нет сохранённых окон.";
+        savedList.append(empty);
+    }
+
+    saved.forEach((item,index) => {
+        const row = document.createElement("div");
+        row.className = "savedItem";
+
+        const label = document.createElement("span");
+        label.textContent =
+            item.title+" — "+(item.query || "Без поиска");
+
+        const open = document.createElement("button");
+        open.textContent = "Открыть";
+
+        open.addEventListener("click",() => {
+            createWindow(item);
+            savedPanel.style.display = "none";
+            hideMenu();
+        });
+
+        const remove = document.createElement("button");
+        remove.className = "danger";
+        remove.textContent = "×";
+
+        remove.addEventListener("click",() => {
+            const updated = getSavedWindows();
+            updated.splice(index,1);
+
+            localStorage.setItem(
+                STORAGE_KEY,JSON.stringify(updated)
+            );
+
+            showSavedWindows();
+        });
+
+        row.append(label,open,remove);
+        savedList.append(row);
+    });
+
+    savedPanel.style.display = "block";
+}
+
+function openSavedWindows() {
+    showSavedWindows();
+}
+
 /* МЕНЮ */
 
 function showMenu() {
-    menuOpen = true;
     menu.style.display = "block";
 }
 
 function hideMenu() {
-    menuOpen = false;
     menu.style.display = "none";
 }
 
 function performMenuAction(action) {
-    if (action === "create") createWindow();
-    if (action === "open") openWindow();
-    if (action === "delete") deleteActiveWindow();
+    if (action === "create") {
+        createWindow();
+        hideMenu();
+    }
 
-    hideMenu();
+    if (action === "open") {
+        openSavedWindows();
+        hideMenu();
+    }
+
+    if (action === "delete") {
+        deleteActiveWindow();
+        hideMenu();
+    }
 }
 
 menu.querySelectorAll(".menuItem").forEach(button => {
@@ -549,45 +1070,63 @@ menu.querySelectorAll(".menuItem").forEach(button => {
     });
 });
 
-/* КУРСОР */
+/* ВЫХОД */
 
-function updateCursor(hand) {
-    const point = hand[8];
+document.getElementById("exitButton").addEventListener("click",() => {
+    exitPanel.style.display = "block";
+});
 
-    cursorX = (1-point.x)*stage.clientWidth;
-    cursorY = point.y*stage.clientHeight;
+document.getElementById("cancelExit").addEventListener("click",() => {
+    exitPanel.style.display = "none";
+});
 
-    cursorX = Math.max(
-        0,Math.min(stage.clientWidth,cursorX)
-    );
+document.getElementById("saveAndExit").addEventListener("click",() => {
+    saveAllWindows();
+    closeAllWindows();
+    exitPanel.style.display = "none";
+    message.textContent = "Окна сохранены. Рабочая область очищена.";
+});
 
-    cursorY = Math.max(
-        0,Math.min(stage.clientHeight,cursorY)
-    );
+document.getElementById("exitWithoutSave").addEventListener("click",() => {
+    closeAllWindows();
+    exitPanel.style.display = "none";
+    message.textContent = "Рабочая область очищена без сохранения.";
+});
 
-    cursor.style.left = cursorX+"px";
-    cursor.style.top = cursorY+"px";
-    cursor.style.display = "block";
+function closeAllWindows() {
+    windows.forEach(win => win.remove());
 
-    pointerVisible = true;
+    windows = [];
+    minimizedWindows = [];
+    activeWindow = null;
+
+    scaling = false;
+    draggingWindow = null;
 }
 
-function hideCursor() {
-    cursor.style.display = "none";
-    pointerVisible = false;
-}
+document.getElementById("closeSaved").addEventListener("click",() => {
+    savedPanel.style.display = "none";
+});
 
-/* ВИРТУАЛЬНЫЙ КЛИК */
+document.getElementById("saveCurrent").addEventListener("click",() => {
+    saveWindow(activeWindow);
+});
 
-function clickAtCursor() {
-    if (!pointerVisible) return;
+/* УПРАВЛЕНИЕ ОКНАМИ ЖЕСТАМИ */
+
+function hitTest() {
+    if (!pointerVisible) return null;
 
     const rect = stage.getBoundingClientRect();
 
-    const element = document.elementFromPoint(
+    return document.elementFromPoint(
         rect.left+cursorX,
         rect.top+cursorY
     );
+}
+
+function beginDragOrClick() {
+    const element = hitTest();
 
     if (!element) return;
 
@@ -598,43 +1137,58 @@ function clickAtCursor() {
         return;
     }
 
-    const windowButton = element.closest(".windowButtons button");
-
-    if (windowButton) {
-        windowButton.click();
-        return;
-    }
+    if (
+        element.closest("#savedPanel") ||
+        element.closest("#exitPanel")
+    ) return;
 
     const win = element.closest(".appWindow");
 
-    if (win) {
-        activateWindow(Number(win.dataset.id));
+    if (!win) return;
+
+    activateWindow(Number(win.dataset.id));
+
+    const button = element.closest(".windowButtons button");
+
+    if (button) {
+        button.click();
+        return;
+    }
+
+    const header = element.closest(".windowHeader");
+
+    if (header) {
+        draggingWindow = win;
+
+        const rect = win.getBoundingClientRect();
+        const stageRect = stage.getBoundingClientRect();
+
+        dragOffsetX = cursorX-(rect.left-stageRect.left);
+        dragOffsetY = cursorY-(rect.top-stageRect.top);
+
+        return;
     }
 }
 
-/* МАСШТАБИРОВАНИЕ ДВУМЯ ЩИПКАМИ */
+function updateDrag() {
+    if (!draggingWindow || !pointerVisible) return;
 
-function getPinchCenter(hand) {
-    return {
-        x: (hand[4].x+hand[8].x)/2,
-        y: (hand[4].y+hand[8].y)/2
-    };
-}
+    const maxX = stage.clientWidth-draggingWindow.offsetWidth;
+    const maxY = stage.clientHeight-draggingWindow.offsetHeight;
 
-function isPointInsideWindow(point,win) {
-    const stageRect = stage.getBoundingClientRect();
-    const rect = win.getBoundingClientRect();
-
-    const x = stageRect.left+(1-point.x)*stage.clientWidth;
-    const y = stageRect.top+point.y*stage.clientHeight;
-
-    return (
-        x >= rect.left &&
-        x <= rect.right &&
-        y >= rect.top &&
-        y <= rect.bottom
+    const x = Math.max(
+        0,Math.min(maxX,cursorX-dragOffsetX)
     );
+
+    const y = Math.max(
+        0,Math.min(maxY,cursorY-dragOffsetY)
+    );
+
+    draggingWindow.style.left = x+"px";
+    draggingWindow.style.top = y+"px";
 }
+
+/* МАСШТАБИРОВАНИЕ ДВУМЯ ЩИПКАМИ */
 
 function resizeWithTwoHands(hands) {
     if (hands.length < 2 || !activeWindow) {
@@ -651,18 +1205,13 @@ function resizeWithTwoHands(hands) {
         return false;
     }
 
-    const firstCenter = getPinchCenter(hands[0]);
-    const secondCenter = getPinchCenter(hands[1]);
+    const p1 = getPinchCenter(hands[0]);
+    const p2 = getPinchCenter(hands[1]);
 
-    const firstInside = isPointInsideWindow(
-        firstCenter,activeWindow
-    );
-
-    const secondInside = isPointInsideWindow(
-        secondCenter,activeWindow
-    );
-
-    if (!firstInside || !secondInside) {
+    if (
+        !pointInsideWindow(p1,activeWindow) ||
+        !pointInsideWindow(p2,activeWindow)
+    ) {
         scaling = false;
         return true;
     }
@@ -671,38 +1220,30 @@ function resizeWithTwoHands(hands) {
         return true;
     }
 
-    const currentDistance = distance(
-        firstCenter,secondCenter
-    );
+    const currentDistance = distance(p1,p2);
 
     if (!scaling) {
         scaling = true;
 
-        scaleStartDistance = Math.max(
-            currentDistance,0.01
-        );
-
+        scaleStartDistance = Math.max(currentDistance,0.01);
         scaleStartWidth = activeWindow.offsetWidth;
         scaleStartHeight = activeWindow.offsetHeight;
 
-        message.textContent = "Масштабирование окна";
         return true;
     }
 
     const ratio = currentDistance/scaleStartDistance;
 
-    const newWidth = Math.max(
-        150,
-        Math.min(560,scaleStartWidth*ratio)
+    const width = Math.max(
+        170,Math.min(560,scaleStartWidth*ratio)
     );
 
-    const newHeight = Math.max(
-        100,
-        Math.min(400,scaleStartHeight*ratio)
+    const height = Math.max(
+        130,Math.min(430,scaleStartHeight*ratio)
     );
 
-    activeWindow.style.width = newWidth+"px";
-    activeWindow.style.height = newHeight+"px";
+    activeWindow.style.width = width+"px";
+    activeWindow.style.height = height+"px";
 
     return true;
 }
@@ -758,49 +1299,58 @@ function processFrame(now) {
 
         const fistDetected = hands.some(isFist);
 
-        if (fistDetected) {
-            showMenu();
-        } else {
-            hideMenu();
-        }
+        if (fistDetected) showMenu();
+        else hideMenu();
 
-        const cursorHand = hands.find(
-            hand => !isFist(hand)
-        );
-
-        if (cursorHand) {
-            updateCursor(cursorHand);
-        } else {
-            hideCursor();
-        }
+        // Рисуем руки поверх всех интерфейсных элементов.
 
         if (hands[0]) drawHand(hands[0],"#00bfff");
         if (hands[1]) drawHand(hands[1],"#ff4da6");
 
-        /* Сначала проверяем масштабирование */
+        const cursorHand = hands.find(hand => !isFist(hand));
 
-        const isScaling = resizeWithTwoHands(hands);
+        if (cursorHand) {
+            const tip = cursorHand[8];
 
-        /* Обычный щипок — клик одной рукой */
-
-        const pinching = cursorHand
-            ? isPinching(cursorHand)
-            : false;
-
-        if (
-            !isScaling &&
-            pinching &&
-            !wasPinching
-        ) {
-            clickAtCursor();
+            cursorX = (1-tip.x)*stage.clientWidth;
+            cursorY = tip.y*stage.clientHeight;
+            pointerVisible = true;
+        } else {
+            pointerVisible = false;
         }
 
-        wasPinching = pinching;
+        const pinchCount = hands.filter(isPinching).length;
+        const isTwoHandPinch = pinchCount >= 2;
+
+        // Две руки — масштабирование.
+        const isScaling = resizeWithTwoHands(hands);
+
+        // Одна рука — перемещение или клик.
+        if (!isTwoHandPinch && cursorHand) {
+            const pinching = isPinching(cursorHand);
+
+            if (pinching && !wasPinching) {
+                beginDragOrClick();
+            }
+
+            if (pinching && draggingWindow) {
+                updateDrag();
+            }
+
+            if (!pinching && wasPinching) {
+                draggingWindow = null;
+            }
+
+            wasPinching = pinching;
+        } else {
+            wasPinching = false;
+            draggingWindow = null;
+        }
 
         handStatus.textContent =
             "Рук: "+hands.length+
             " | Кулак: "+(fistDetected?"Да":"Нет")+
-            " | Щипок: "+(pinching?"Да":"Нет")+
+            " | Щипков: "+pinchCount+
             " | Масштаб: "+(isScaling?"Активен":"Нет");
 
         frameCount++;
@@ -815,7 +1365,7 @@ function processFrame(now) {
     requestAnimationFrame(processFrame);
 }
 
-/* ЗАПУСК КАМЕРЫ */
+/* ЗАПУСК */
 
 async function startCamera() {
     try {
@@ -849,9 +1399,9 @@ async function startCamera() {
     }
 }
 
-document
-    .getElementById("start")
-    .addEventListener("click",startCamera);
+document.getElementById("start").addEventListener(
+    "click",startCamera
+);
 
 </script>
 </body>
