@@ -121,10 +121,10 @@ button{
 .magicRune:after{inset:58px;border-style:solid;opacity:.7}
 
 .magicItem{
- position:absolute;width:78px;height:48px;
+ position:absolute;width:82px;height:48px;
  padding:4px;border:1px solid #00dfff;
  border-radius:10px;background:rgba(0,30,55,.95);
- color:#b9f5ff;font-size:10px;font-weight:bold;
+ color:#b9f5ff;font-size:9px;font-weight:bold;
  text-align:center;display:flex;align-items:center;
  justify-content:center;box-shadow:0 0 10px #00bfff66;
  pointer-events:none;transition:.15s
@@ -151,27 +151,22 @@ button{
  50%{opacity:1;transform:scale(1.035)}
 }
 
-/* 3D РИСОВАНИЕ */
+/* РИСОВАНИЕ */
 #drawingCanvas{
  position:absolute;inset:0;width:100%;height:100%;
  z-index:39;pointer-events:none
 }
-
-/* ПАУЗА */
-#pauseScreen{
- position:absolute;inset:0;z-index:90;
- display:none;align-items:center;justify-content:center;
- background:rgba(0,8,22,.78);
- backdrop-filter:blur(8px);
+#drawingIndicator{
+ position:absolute;z-index:46;left:50%;bottom:24px;
+ transform:translateX(-50%);
+ display:none;padding:8px 14px;
+ border:1px solid #00dfff;border-radius:20px;
+ background:rgba(0,25,50,.8);
+ color:#8af3ff;font-size:11px;
+ box-shadow:0 0 12px #00bfff66;
  pointer-events:none
 }
-#pauseScreen.active{display:flex}
-.pauseText{
- color:#5beaff;font-size:clamp(24px,7vw,48px);
- font-weight:bold;letter-spacing:5px;
- text-shadow:0 0 12px #00cfff,0 0 35px #008cff;
- animation:pulse 2s infinite
-}
+#drawingIndicator.active{display:block}
 
 /* ПАНЕЛИ */
 #savedPanel,#exitPanel{
@@ -262,9 +257,7 @@ button{
   <div class="panelButtons"><button id="cancelExit">Отмена</button></div>
  </div>
 
- <div id="pauseScreen">
-  <div class="pauseText">SYSTEM PAUSED</div>
- </div>
+ <div id="drawingIndicator">3D РИСОВАНИЕ АКТИВНО</div>
 
  <div id="stats">
   <div class="statLine">FPS: <span class="statValue" id="fps">0</span></div>
@@ -289,7 +282,7 @@ const stage=$("stage"),desktop=$("desktop"),menu=$("gestureMenu");
 const magicItems=$("magicItems"),magicStatus=$("magicStatus");
 const coreText=$("coreText"),savedPanel=$("savedPanel");
 const savedList=$("savedList"),exitPanel=$("exitPanel");
-const cursor=$("gestureCursor"),pauseScreen=$("pauseScreen");
+const cursor=$("gestureCursor"),drawingIndicator=$("drawingIndicator");
 
 const drawingCanvas=document.createElement("canvas");
 drawingCanvas.id="drawingCanvas";
@@ -297,9 +290,10 @@ stage.insertBefore(drawingCanvas,canvas);
 const drawCtx=drawingCanvas.getContext("2d");
 
 const STORAGE_KEY="handControlSavedWindows";
+const DRAWING_KEY="handControlDrawing";
 const MAX_SAVED=5;
 
-const ACTIONS=[
+const MAIN_ACTIONS=[
  {label:"СОЗДАТЬ ОКНО",action:"create"},
  {label:"СОХРАНЁННЫЕ",action:"saved"},
  {label:"ПОЛНЫЙ ЭКРАН",action:"fullscreen"},
@@ -308,9 +302,16 @@ const ACTIONS=[
  {label:"СКРЫТЬ ОКНА",action:"hide"},
  {label:"ВОССТАНОВИТЬ",action:"restore"},
  {label:"УДАЛИТЬ ОКНО",action:"delete"},
- {label:"3D РИСОВАНИЕ",action:"draw3d"},
- {label:"ОЧИСТИТЬ РИСУНОК",action:"clearDrawing"},
- {label:"ВЫХОД ИЗ РИСОВАНИЯ",action:"stopDrawing"}
+ {label:"3D РИСОВАНИЕ",action:"drawingMenu"}
+];
+
+const DRAW_ACTIONS=[
+ {label:"НАЧАТЬ РИСОВАНИЕ",action:"startDrawing"},
+ {label:"СОХРАНИТЬ PNG",action:"saveDrawing"},
+ {label:"ОЧИСТИТЬ",action:"clearDrawing"},
+ {label:"ОТМЕНИТЬ ЛИНИЮ",action:"undoDrawing"},
+ {label:"ВЫЙТИ ИЗ РИСОВАНИЯ",action:"stopDrawing"},
+ {label:"НАЗАД",action:"mainMenu"}
 ];
 
 let landmarker,running=false,starting=false;
@@ -318,22 +319,22 @@ let lastDetection=0,frameCount=0,lastFPS=performance.now();
 let detectionLatency=0,windows=[],minimizedWindows=[];
 let windowCounter=0,activeWindow=null;
 
-let menuOpen=false,selectedAction=-1,menuRotation=0;
-let wasMenuPinching=false;
+let menuOpen=false,selectedAction=-1;
 let menuCenter={x:150,y:150};
+let menuPage="main";
+let currentActions=MAIN_ACTIONS;
+let radialButtons=[];
 
+let wasMenuPinching=false;
 let wasPinching=false,pointerVisible=false;
 let cursorX=0,cursorY=0;
 let scaling=false,scaleStartDistance=0;
 let scaleStartWidth=0,scaleStartHeight=0,scaleWindow=null;
 let draggingWindow=null,dragOffsetX=0,dragOffsetY=0;
-let pinchClickLocked=false;
-let timerId=null;
+let pinchClickLocked=false,timerId=null;
 
 let drawingMode=false,drawingActive=false;
 let drawingLines=[],currentLine=null,lastDrawPoint=null;
-
-let paused=false,openPalmLocked=false,lastPauseToggle=0;
 
 const connections=[
  [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],
@@ -342,7 +343,6 @@ const connections=[
 ];
 
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-
 function isPinching(h){return distance(h[4],h[8])<.045}
 
 function isFist(h){
@@ -352,15 +352,6 @@ function isFist(h){
   if(distance(h[t],wrist)<distance(h[j],wrist)*1.15)curled++;
  }
  return curled>=4&&distance(h[4],h[5])<.30;
-}
-
-function isOpenPalm(h){
- const fingers=[[8,6],[12,10],[16,14],[20,18]];
- let extended=0;
- for(const[t,j]of fingers){
-  if(distance(h[t],h[0])>distance(h[j],h[0])*1.15)extended++;
- }
- return extended>=4&&distance(h[4],h[5])>.18;
 }
 
 function mapPoint(p){
@@ -387,7 +378,6 @@ function resizeCanvas(){
  canvas.height=stage.clientHeight;
  resizeDrawingCanvas();
 }
-
 window.addEventListener("resize",resizeCanvas);
 window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,300));
 
@@ -402,7 +392,8 @@ function drawHand(hand,color){
  }
  for(const point of hand){
   const p=mapPoint(point);
-  ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,2,0,Math.PI*2);
+  ctx.beginPath();
+  ctx.arc(p.x*canvas.width,p.y*canvas.height,2,0,Math.PI*2);
   ctx.fillStyle=color;ctx.fill();
  }
  const tip=mapPoint(hand[8]);
@@ -413,52 +404,67 @@ function drawHand(hand,color){
 
 /* КРУГОВОЕ МЕНЮ */
 
-const radialButtons=[];
-ACTIONS.forEach(item=>{
- const b=document.createElement("button");
- b.className="magicItem";
- b.textContent=item.label;
- magicItems.append(b);
- radialButtons.push(b);
-});
+function setMenuPage(page){
+ menuPage=page;
+ currentActions=page==="drawing"?DRAW_ACTIONS:MAIN_ACTIONS;
+ selectedAction=-1;
+ magicItems.replaceChildren();
+ radialButtons=[];
+
+ currentActions.forEach(item=>{
+  const b=document.createElement("button");
+  b.className="magicItem";
+  b.textContent=item.label;
+  magicItems.append(b);
+  radialButtons.push(b);
+ });
+
+ coreText.textContent=page==="drawing"?"РИСОВАНИЕ":"ГОТОВ К РАБОТЕ";
+ magicStatus.textContent=page==="drawing"?
+  "ВЫБЕРИТЕ ФУНКЦИЮ РИСОВАНИЯ":"ВЫБЕРИТЕ ФУНКЦИЮ";
+
+ updateRadialPositions();
+}
 
 function updateRadialPositions(){
  const radius=119;
- ACTIONS.forEach((item,index)=>{
-  const base=-90+index*(360/ACTIONS.length);
-  const angle=(base+menuRotation)*Math.PI/180;
+ const count=currentActions.length;
+
+ currentActions.forEach((item,index)=>{
+  const angle=(-90+index*(360/count))*Math.PI/180;
   const x=150+Math.cos(angle)*radius;
   const y=150+Math.sin(angle)*radius;
   const b=radialButtons[index];
+
   b.style.left=x+"px";
   b.style.top=y+"px";
   b.style.transform="translate(-50%,-50%)";
   b.classList.toggle("selected",index===selectedAction);
  });
- $("magicWheel").style.transform=`rotate(${menuRotation}deg)`;
+
+ $("magicWheel").style.transform="rotate(0deg)";
 }
 
 function showMenu(){
  if(menuOpen)return;
+
  menuOpen=true;
  menu.style.display="block";
  menu.classList.add("menuLocked");
- menuRotation=0;
- selectedAction=-1;
+
  menuCenter={x:stage.clientWidth/2,y:stage.clientHeight/2};
  menu.style.left=menuCenter.x+"px";
  menu.style.top=menuCenter.y+"px";
- coreText.textContent="ГОТОВ К РАБОТЕ";
- magicStatus.textContent="КУЛАК — ПЕРЕМЕЩЕНИЕ";
- updateRadialPositions();
+
+ setMenuPage("main");
 }
 
 function hideMenu(){
  menuOpen=false;
  menu.style.display="none";
- menu.classList.remove("menuLocked");
  selectedAction=-1;
  wasMenuPinching=false;
+ menu.classList.remove("menuLocked");
 }
 
 function moveMenuWithFist(hand){
@@ -476,55 +482,59 @@ function rotateMenuWithFinger(hand){
  const radius=Math.hypot(dx,dy);
 
  if(radius<48){
-  selectedAction=ACTIONS.length;
-  coreText.textContent="ЗАВЕРШИТЬ РАБОТУ";
-  magicStatus.textContent="ЦЕНТР — ЗАВЕРШЕНИЕ";
-  updateRadialPositions();
+  selectedAction=-2;
+  coreText.textContent=menuPage==="drawing"?"НАЗАД":"ЗАВЕРШИТЬ РАБОТУ";
+  magicStatus.textContent="ЦЕНТР — ВЫБОР";
+  radialButtons.forEach(b=>b.classList.remove("selected"));
   return;
  }
 
  if(radius<65||radius>180){
   selectedAction=-1;
-  coreText.textContent="ВЫБЕРИТЕ ФУНКЦИЮ";
+  coreText.textContent=menuPage==="drawing"?"РИСОВАНИЕ":"ВЫБЕРИТЕ ФУНКЦИЮ";
   magicStatus.textContent="НАВЕДИТЕ ПАЛЕЦ НА СЕКТОР";
   updateRadialPositions();
   return;
  }
 
  let best=-1,bestDistance=Infinity;
+ const count=currentActions.length;
 
- ACTIONS.forEach((item,index)=>{
-  const angle=(-90+index*(360/ACTIONS.length))*Math.PI/180;
+ currentActions.forEach((item,index)=>{
+  const angle=(-90+index*(360/count))*Math.PI/180;
   const ix=menuCenter.x+Math.cos(angle)*119;
   const iy=menuCenter.y+Math.sin(angle)*119;
   const d=Math.hypot(p.x-ix,p.y-iy);
-
-  if(d<bestDistance){
-   bestDistance=d;
-   best=index;
-  }
+  if(d<bestDistance){bestDistance=d;best=index}
  });
 
- selectedAction=bestDistance<55?best:-1;
+ selectedAction=bestDistance<58?best:-1;
 
  coreText.textContent=selectedAction>=0?
-  ACTIONS[selectedAction].label:"ВЫБЕРИТЕ ФУНКЦИЮ";
+  currentActions[selectedAction].label:
+  (menuPage==="drawing"?"РИСОВАНИЕ":"ВЫБЕРИТЕ ФУНКЦИЮ");
 
  magicStatus.textContent=selectedAction>=0?
-  "ЩИПОК — "+ACTIONS[selectedAction].label:
+  "ЩИПОК — "+currentActions[selectedAction].label:
   "ВЫБЕРИТЕ ФУНКЦИЮ";
 
  updateRadialPositions();
 }
 
 function activateSelectedAction(){
- if(selectedAction===ACTIONS.length){
-  exitPanel.style.display="block";
-  hideMenu();
+ if(selectedAction===-2){
+  if(menuPage==="drawing"){
+   setMenuPage("main");
+  }else{
+   exitPanel.style.display="block";
+   hideMenu();
+  }
   return;
  }
+
  if(selectedAction<0)return;
- performAction(ACTIONS[selectedAction].action);
+ const action=currentActions[selectedAction].action;
+ performAction(action);
 }
 
 /* ОКНА */
@@ -586,6 +596,7 @@ function createWindow(data=null){
    return existing;
   }
  }
+
  windowCounter++;
  const win=document.createElement("div");
  win.className="appWindow";
@@ -756,12 +767,10 @@ async function fullscreenMode(){
 
 function takeScreenshot(){
  if(!video.videoWidth){
-  $("message").textContent="Камера не готова";
-  return;
+  $("message").textContent="Камера не готова";return;
  }
  const c=document.createElement("canvas");
- c.width=video.videoWidth;
- c.height=video.videoHeight;
+ c.width=video.videoWidth;c.height=video.videoHeight;
  const cctx=c.getContext("2d");
  cctx.translate(c.width,0);
  cctx.scale(-1,1);
@@ -780,12 +789,10 @@ function timerFunction(){
  const seconds=Number(input);
 
  if(!Number.isFinite(seconds)||seconds<=0){
-  $("message").textContent="Неверное время";
-  return;
+  $("message").textContent="Неверное время";return;
  }
 
  if(timerId)clearTimeout(timerId);
-
  $("message").textContent="Таймер: "+seconds+" сек.";
 
  timerId=setTimeout(()=>{
@@ -802,7 +809,7 @@ function hideAllWindows(){
  $("message").textContent="Все окна скрыты";
 }
 
-/* 3D РИСОВАНИЕ */
+/* РИСОВАНИЕ */
 
 function resizeDrawingCanvas(){
  if(!drawingCanvas)return;
@@ -823,7 +830,8 @@ function startDrawingMode(){
  drawingActive=false;
  currentLine=null;
  lastDrawPoint=null;
- $("message").textContent="3D-рисование включено";
+ drawingIndicator.classList.add("active");
+ $("message").textContent="Рисование включено";
 }
 
 function stopDrawingMode(){
@@ -831,6 +839,7 @@ function stopDrawingMode(){
  drawingActive=false;
  currentLine=null;
  lastDrawPoint=null;
+ drawingIndicator.classList.remove("active");
  $("message").textContent="Режим рисования выключен";
  redrawDrawing();
 }
@@ -844,10 +853,19 @@ function clearDrawing(){
  $("message").textContent="Рисунок очищен";
 }
 
+function undoDrawing(){
+ if(drawingLines.length){
+  drawingLines.pop();
+  redrawDrawing();
+  $("message").textContent="Последняя линия отменена";
+ }else{
+  $("message").textContent="Нет линий для отмены";
+ }
+}
+
 function redrawDrawing(){
  if(!drawCtx)return;
  drawCtx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
-
  for(const line of drawingLines)drawLine(line);
  if(currentLine)drawLine(currentLine);
 }
@@ -898,7 +916,6 @@ function updateAirDrawing(hand){
   if(drawingActive&&currentLine&&currentLine.length>1){
    drawingLines.push(currentLine);
   }
-
   drawingActive=false;
   currentLine=null;
   lastDrawPoint=null;
@@ -906,7 +923,37 @@ function updateAirDrawing(hand){
  }
 }
 
-/* ДИСПЕТЧЕР ДЕЙСТВИЙ */
+function saveDrawing(){
+ if(drawingActive&&currentLine&&currentLine.length>1){
+  drawingLines.push(currentLine);
+  currentLine=null;
+  drawingActive=false;
+  lastDrawPoint=null;
+ }
+
+ redrawDrawing();
+
+ if(!drawingLines.length){
+  $("message").textContent="Нет рисунка для сохранения";
+  return;
+ }
+
+ const link=document.createElement("a");
+ link.download="hand-drawing-"+Date.now()+".png";
+ link.href=drawingCanvas.toDataURL("image/png");
+ link.click();
+
+ try{
+  localStorage.setItem(DRAWING_KEY,JSON.stringify(drawingLines));
+ }catch(e){
+  $("message").textContent="PNG сохранён; память заполнена";
+  return;
+ }
+
+ $("message").textContent="Рисунок сохранён";
+}
+
+/* ДЕЙСТВИЯ МЕНЮ */
 
 function performAction(action){
  switch(action){
@@ -926,16 +973,31 @@ function performAction(action){
    restoreWindow();hideMenu();break;
   case"delete":
    deleteWindow(activeWindow);hideMenu();break;
-  case"draw3d":
+
+  case"drawingMenu":
+   setMenuPage("drawing");break;
+
+  case"startDrawing":
    startDrawingMode();hideMenu();break;
+
+  case"saveDrawing":
+   saveDrawing();hideMenu();break;
+
   case"clearDrawing":
    clearDrawing();hideMenu();break;
+
+  case"undoDrawing":
+   undoDrawing();hideMenu();break;
+
   case"stopDrawing":
    stopDrawingMode();hideMenu();break;
+
+  case"mainMenu":
+   setMenuPage("main");break;
  }
 }
 
-/* КНОПКИ ПАНЕЛЕЙ */
+/* ПАНЕЛИ */
 
 $("closeSaved").onclick=()=>savedPanel.style.display="none";
 $("cancelExit").onclick=()=>exitPanel.style.display="none";
@@ -973,12 +1035,16 @@ function hitTest(){
 function beginGestureAction(){
  const el=hitTest();
  if(!el)return;
+
  const button=el.closest("button");
  if(button){button.click();return}
+
  const editor=el.closest("textarea");
  if(editor){editor.focus();return}
+
  const win=el.closest(".appWindow");
  if(!win)return;
+
  activateWindow(win);
 
  if(el.closest(".windowHeader")){
@@ -1007,9 +1073,7 @@ function pointInsideWindow(point,win){
 
 function resizeWithTwoHands(hands){
  if(hands.length<2||!isPinching(hands[0])||!isPinching(hands[1])){
-  scaling=false;
-  scaleWindow=null;
-  return false;
+  scaling=false;scaleWindow=null;return false;
  }
 
  if(!activeWindow)return true;
@@ -1024,9 +1088,7 @@ function resizeWithTwoHands(hands){
  };
 
  if(!pointInsideWindow(p1,activeWindow)||!pointInsideWindow(p2,activeWindow)){
-  scaling=false;
-  scaleWindow=null;
-  return true;
+  scaling=false;scaleWindow=null;return true;
  }
 
  if(activeWindow.dataset.maximized==="true")return true;
@@ -1034,8 +1096,7 @@ function resizeWithTwoHands(hands){
  const d=distance(p1,p2);
 
  if(!scaling||scaleWindow!==activeWindow){
-  scaling=true;
-  scaleWindow=activeWindow;
+  scaling=true;scaleWindow=activeWindow;
   scaleStartDistance=Math.max(d,.01);
   scaleStartWidth=activeWindow.offsetWidth;
   scaleStartHeight=activeWindow.offsetHeight;
@@ -1075,24 +1136,6 @@ async function loadModel(){
  }
 }
 
-function togglePause(){
- const now=performance.now();
- if(now-lastPauseToggle<1000)return;
-
- lastPauseToggle=now;
- paused=!paused;
- pauseScreen.classList.toggle("active",paused);
-
- if(paused){
-  hideMenu();
-  pointerVisible=false;
-  cursor.style.display="none";
-  $("message").textContent="Пауза";
- }else{
-  $("message").textContent="Активна";
- }
-}
-
 function processFrame(now){
  if(!running)return;
 
@@ -1106,55 +1149,71 @@ function processFrame(now){
   ctx.clearRect(0,0,canvas.width,canvas.height);
   hands.forEach((h,i)=>drawHand(h,i===0?"#00dfff":"#65aaff"));
 
-  /* ПАУЗА ПО ОТКРЫТОЙ ЛАДОНИ */
-  const openPalm=hands.some(isOpenPalm);
+  const fistIndex=hands.findIndex(isFist);
 
-  if(openPalm&&!openPalmLocked){
-   togglePause();
-   openPalmLocked=true;
-  }
+  if(fistIndex!==-1){
+   showMenu();
+   moveMenuWithFist(hands[fistIndex]);
 
-  if(!openPalm)openPalmLocked=false;
+   const control=hands[fistIndex===0?1:0];
 
-  if(paused){
-   $("handStatus").textContent=hands.length;
-   $("latency").textContent=Math.round(detectionLatency)+" ms";
+   if(control){
+    const tip=pointToScreen(control[8]);
+    cursorX=tip.x;cursorY=tip.y;
+    pointerVisible=true;
+    cursor.style.display="block";
+    cursor.style.left=cursorX+"px";
+    cursor.style.top=cursorY+"px";
+
+    rotateMenuWithFinger(control);
+
+    const pinch=isPinching(control);
+    if(pinch&&!wasMenuPinching&&selectedAction!==-1){
+     activateSelectedAction();
+    }
+    wasMenuPinching=pinch;
+
+   }else{
+    pointerVisible=false;
+    cursor.style.display="none";
+    selectedAction=-1;
+    wasMenuPinching=false;
+    magicStatus.textContent="ОЖИДАНИЕ ВТОРОЙ РУКИ";
+    coreText.textContent="ОЖИДАНИЕ";
+    updateRadialPositions();
+   }
+
+   wasPinching=false;
+   draggingWindow=null;
+   scaling=false;
+   scaleWindow=null;
+   pinchClickLocked=false;
+
   }else{
+   hideMenu();
+   const hand=hands[0];
 
-   const fistIndex=hands.findIndex(isFist);
+   if(hand){
+    const tip=pointToScreen(hand[8]);
+    cursorX=tip.x;cursorY=tip.y;
+    pointerVisible=true;
+    cursor.style.display="block";
+    cursor.style.left=cursorX+"px";
+    cursor.style.top=cursorY+"px";
+   }else{
+    pointerVisible=false;
+    cursor.style.display="none";
+   }
 
-   if(fistIndex!==-1){
-    showMenu();
-    moveMenuWithFist(hands[fistIndex]);
-
-    const control=hands[fistIndex===0?1:0];
-
-    if(control){
-     const tip=pointToScreen(control[8]);
-     cursorX=tip.x;
-     cursorY=tip.y;
-     pointerVisible=true;
-     cursor.style.display="block";
-     cursor.style.left=cursorX+"px";
-     cursor.style.top=cursorY+"px";
-
-     rotateMenuWithFinger(control);
-
-     const pinch=isPinching(control);
-
-     if(pinch&&!wasMenuPinching&&selectedAction!==-1){
-      activateSelectedAction();
-     }
-
-     wasMenuPinching=pinch;
-    }else{
-     pointerVisible=false;
-     cursor.style.display="none";
-     selectedAction=-1;
-     wasMenuPinching=false;
-     magicStatus.textContent="ОЖИДАНИЕ ВТОРОЙ РУКИ";
-     coreText.textContent="ОЖИДАНИЕ";
-     updateRadialPositions();
+   if(drawingMode){
+    if(hand){
+     updateAirDrawing(hand);
+    }else if(drawingActive){
+     if(currentLine&&currentLine.length>1)drawingLines.push(currentLine);
+     drawingActive=false;
+     currentLine=null;
+     lastDrawPoint=null;
+     redrawDrawing();
     }
 
     wasPinching=false;
@@ -1164,69 +1223,26 @@ function processFrame(now){
     pinchClickLocked=false;
 
    }else{
-    hideMenu();
+    const twoPinches=hands.length>=2&&hands.every(isPinching);
+    resizeWithTwoHands(hands);
 
-    const hand=hands[0];
+    if(twoPinches){
+     draggingWindow=null;
+     wasPinching=false;
+     pinchClickLocked=true;
+    }else if(hand){
+     const pinch=isPinching(hand);
 
-    if(hand){
-     const tip=pointToScreen(hand[8]);
-     cursorX=tip.x;
-     cursorY=tip.y;
-     pointerVisible=true;
-     cursor.style.display="block";
-     cursor.style.left=cursorX+"px";
-     cursor.style.top=cursorY+"px";
+     if(pinch&&!wasPinching&&!pinchClickLocked)beginGestureAction();
+     if(pinch&&draggingWindow)updateDrag();
+     if(!pinch&&wasPinching)draggingWindow=null;
+
+     wasPinching=pinch;
+     if(!pinch)pinchClickLocked=false;
     }else{
-     pointerVisible=false;
-     cursor.style.display="none";
-    }
-
-    /* РЕЖИМ РИСОВАНИЯ */
-    if(drawingMode){
-     if(hand){
-      updateAirDrawing(hand);
-     }else if(drawingActive){
-      if(currentLine&&currentLine.length>1){
-       drawingLines.push(currentLine);
-      }
-      drawingActive=false;
-      currentLine=null;
-      lastDrawPoint=null;
-      redrawDrawing();
-     }
-
      wasPinching=false;
      draggingWindow=null;
-     scaling=false;
-     scaleWindow=null;
      pinchClickLocked=false;
-
-    }else{
-     const twoPinches=hands.length>=2&&hands.every(isPinching);
-     resizeWithTwoHands(hands);
-
-     if(twoPinches){
-      draggingWindow=null;
-      wasPinching=false;
-      pinchClickLocked=true;
-     }else if(hand){
-      const pinch=isPinching(hand);
-
-      if(pinch&&!wasPinching&&!pinchClickLocked){
-       beginGestureAction();
-      }
-
-      if(pinch&&draggingWindow)updateDrag();
-
-      if(!pinch&&wasPinching)draggingWindow=null;
-
-      wasPinching=pinch;
-      if(!pinch)pinchClickLocked=false;
-     }else{
-      wasPinching=false;
-      draggingWindow=null;
-      pinchClickLocked=false;
-     }
     }
    }
   }
@@ -1236,7 +1252,6 @@ function processFrame(now){
  }
 
  frameCount++;
-
  if(now-lastFPS>=1000){
   $("fps").textContent=frameCount;
   frameCount=0;
@@ -1250,7 +1265,6 @@ function processFrame(now){
 
 async function startCamera(){
  if(running||starting)return;
-
  starting=true;
  $("retryCamera").style.display="none";
  $("message").textContent="Запуск...";
@@ -1272,7 +1286,6 @@ async function startCamera(){
 
   video.srcObject=stream;
   await video.play();
-
   resizeCanvas();
 
   $("message").textContent="Загрузка модели...";
@@ -1283,7 +1296,6 @@ async function startCamera(){
   lastDetection=0;
   lastFPS=performance.now();
   frameCount=0;
-
   requestAnimationFrame(processFrame);
 
  }catch(error){
