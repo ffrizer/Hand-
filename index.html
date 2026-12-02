@@ -63,6 +63,27 @@ button{
 .saveWindowBtn{background:#087c65}
 .hiddenWindow{display:none!important}
 
+/* ЧАСЫ */
+.clockContent{
+ flex:1;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ text-align:center;gap:12px;
+ background:radial-gradient(circle,rgba(0,100,160,.18),transparent 75%);
+}
+.clockTime{
+ color:#d4faff;font-size:clamp(35px,10vw,55px);
+ font-weight:300;letter-spacing:3px;
+ text-shadow:0 0 12px #00cfff,0 0 28px #008cff;
+ font-variant-numeric:tabular-nums;
+}
+.clockDate{
+ color:#65dfff;font-size:13px;
+ letter-spacing:1px;text-transform:capitalize;
+}
+.clockSeconds{
+ color:#4baacb;font-size:10px;letter-spacing:3px
+}
+
 /* КРУГОВОЕ МЕНЮ */
 #gestureMenu{
  position:absolute;z-index:50;display:none;
@@ -80,7 +101,6 @@ button{
 #gestureMenu:after{
  content:"";position:absolute;inset:-4px;border-radius:50%;
  border:1px dashed #00dfff99;
- animation:rotate 22s linear infinite
 }
 .magicWheel{position:absolute;inset:0;border-radius:50%}
 .magicRing{position:absolute;border-radius:50%;pointer-events:none}
@@ -88,10 +108,7 @@ button{
  inset:2px;border:2px solid #00cfff;
  box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55
 }
-.ringMiddle{
- inset:17px;border:1px dashed #36eaff;
- animation:rotate 28s linear infinite
-}
+.ringMiddle{inset:17px;border:1px dashed #36eaff}
 .ringInner{
  inset:43px;border:2px solid #00aaff;
  box-shadow:0 0 15px #00bfff,inset 0 0 12px #00bfff55
@@ -119,7 +136,6 @@ button{
  border-radius:50%;border:1px dashed #00bfff
 }
 .magicRune:after{inset:58px;border-style:solid;opacity:.7}
-
 .magicItem{
  position:absolute;width:82px;height:48px;
  padding:4px;border:1px solid #00dfff;
@@ -140,12 +156,7 @@ button{
  transform:translateX(-50%);color:#7defff;
  font-size:10px;white-space:nowrap;text-shadow:0 0 10px #00cfff
 }
-#gestureMenu.menuLocked:before,
-#gestureMenu.menuLocked:after,
-#gestureMenu.menuLocked .ringMiddle{
- animation-play-state:paused!important;
-}
-@keyframes rotate{to{transform:rotate(360deg)}}
+#gestureMenu.menuLocked:before{animation-play-state:paused!important}
 @keyframes pulse{
  0%,100%{opacity:.4;transform:scale(1)}
  50%{opacity:1;transform:scale(1.035)}
@@ -204,7 +215,6 @@ button{
 }
 .statLine{color:#e5f4ff;white-space:nowrap}
 .statValue{color:#54eaff;font-weight:bold}
-
 #overlay{
  position:absolute;inset:0;width:100%;height:100%;
  pointer-events:none;z-index:40
@@ -297,8 +307,7 @@ const MAIN_ACTIONS=[
  {label:"СОЗДАТЬ ОКНО",action:"create"},
  {label:"СОХРАНЁННЫЕ",action:"saved"},
  {label:"ПОЛНЫЙ ЭКРАН",action:"fullscreen"},
- {label:"СНИМОК КАМЕРЫ",action:"screenshot"},
- {label:"ЧАСЫ / ТАЙМЕР",action:"timer"},
+ {label:"ЧАСЫ",action:"clock"},
  {label:"СКРЫТЬ ОКНА",action:"hide"},
  {label:"ВОССТАНОВИТЬ",action:"restore"},
  {label:"УДАЛИТЬ ОКНО",action:"delete"},
@@ -331,7 +340,7 @@ let cursorX=0,cursorY=0;
 let scaling=false,scaleStartDistance=0;
 let scaleStartWidth=0,scaleStartHeight=0,scaleWindow=null;
 let draggingWindow=null,dragOffsetX=0,dragOffsetY=0;
-let pinchClickLocked=false,timerId=null;
+let pinchClickLocked=false;
 
 let drawingMode=false,drawingActive=false;
 let drawingLines=[],currentLine=null,lastDrawPoint=null;
@@ -537,7 +546,49 @@ function activateSelectedAction(){
  performAction(action);
 }
 
-/* ОКНА */
+/* ОБЩИЕ ЭЛЕМЕНТЫ ОКОН */
+
+function createWindowHeader(win,titleText){
+ const header=document.createElement("div");
+ header.className="windowHeader";
+
+ const title=document.createElement("span");
+ title.className="windowTitle";
+ title.textContent=titleText;
+
+ const controls=document.createElement("div");
+ controls.className="windowButtons";
+
+ const min=document.createElement("button");
+ min.className="minBtn";min.textContent="—";
+
+ const max=document.createElement("button");
+ max.className="maxBtn";max.textContent="□";
+
+ const close=document.createElement("button");
+ close.className="closeBtn";close.textContent="×";
+
+ controls.append(min,max,close);
+ header.append(title,controls);
+
+ min.addEventListener("click",()=>minimizeWindow(win));
+ max.addEventListener("click",()=>toggleMaximize(win));
+ close.addEventListener("click",()=>deleteWindow(win));
+
+ header.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button"))return;
+  activateWindow(win);
+  const r=win.getBoundingClientRect();
+  const sr=stage.getBoundingClientRect();
+  dragOffsetX=e.clientX-sr.left-(r.left-sr.left);
+  dragOffsetY=e.clientY-sr.top-(r.top-sr.top);
+  draggingWindow=win;
+ });
+
+ return header;
+}
+
+/* ОКНА И СОХРАНЕНИЕ */
 
 function getSaved(){
  try{
@@ -547,10 +598,11 @@ function getSaved(){
 }
 
 function getWindowData(win){
+ const editor=win.querySelector(".textEditor");
  return{
   id:win.dataset.id,
   title:win.querySelector(".windowTitle").textContent,
-  text:win.querySelector(".textEditor").value,
+  text:editor?editor.value:"",
   left:win.style.left,top:win.style.top,
   width:win.style.width,height:win.style.height
  };
@@ -558,11 +610,14 @@ function getWindowData(win){
 
 function saveWindow(win){
  if(!win)return;
+ if(win.dataset.type==="clock")return;
+
  const saved=getSaved(),data=getWindowData(win);
  const i=saved.findIndex(x=>x.id===data.id);
  if(i>=0)saved[i]=data;
  else if(saved.length<MAX_SAVED)saved.push(data);
  else{$("message").textContent="Лимит 5 окон";return}
+
  localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
  $("message").textContent="Сохранено";
 }
@@ -570,6 +625,7 @@ function saveWindow(win){
 function saveAll(){
  const saved=getSaved();
  for(const win of windows){
+  if(win.dataset.type==="clock")continue;
   const data=getWindowData(win);
   const i=saved.findIndex(x=>x.id===data.id);
   if(i>=0)saved[i]=data;
@@ -601,30 +657,16 @@ function createWindow(data=null){
  const win=document.createElement("div");
  win.className="appWindow";
  win.dataset.id=data?.id||"window_"+windowCounter;
+ win.dataset.type="text";
  win.style.left=data?.left||"25px";
  win.style.top=data?.top||"30px";
  win.style.width=data?.width||"270px";
  win.style.height=data?.height||"230px";
 
- const header=document.createElement("div");
- header.className="windowHeader";
- const title=document.createElement("span");
- title.className="windowTitle";
- title.textContent=data?.title||"Окно "+windowCounter;
-
- const controls=document.createElement("div");
- controls.className="windowButtons";
- const min=document.createElement("button");
- min.className="minBtn";min.textContent="—";
- const max=document.createElement("button");
- max.className="maxBtn";max.textContent="□";
- const close=document.createElement("button");
- close.className="closeBtn";close.textContent="×";
- controls.append(min,max,close);
- header.append(title,controls);
-
+ const header=createWindowHeader(win,data?.title||"Окно "+windowCounter);
  const content=document.createElement("div");
  content.className="windowContent";
+
  const editor=document.createElement("textarea");
  editor.className="textEditor";
  editor.placeholder="Напишите здесь текст...";
@@ -643,25 +685,94 @@ function createWindow(data=null){
  windows.push(win);
 
  win.addEventListener("pointerdown",()=>activateWindow(win));
- min.addEventListener("click",()=>minimizeWindow(win));
- max.addEventListener("click",()=>toggleMaximize(win));
- close.addEventListener("click",()=>deleteWindow(win));
  save.addEventListener("click",()=>saveWindow(win));
-
- header.addEventListener("pointerdown",e=>{
-  if(e.target.closest("button"))return;
-  activateWindow(win);
-  const r=win.getBoundingClientRect();
-  const sr=stage.getBoundingClientRect();
-  dragOffsetX=e.clientX-sr.left-(r.left-sr.left);
-  dragOffsetY=e.clientY-sr.top-(r.top-sr.top);
-  draggingWindow=win;
- });
 
  activateWindow(win);
  $("message").textContent="Окно создано";
  return win;
 }
+
+/* ОКНО ЧАСОВ */
+
+function updateClock(win){
+ if(!win||!win.isConnected)return;
+
+ const now=new Date();
+ const time=win.querySelector(".clockTime");
+ const date=win.querySelector(".clockDate");
+ const seconds=win.querySelector(".clockSeconds");
+
+ if(time){
+  time.textContent=now.toLocaleTimeString("ru-RU",{
+   hour:"2-digit",minute:"2-digit",second:"2-digit",
+   hour12:false
+  });
+ }
+ if(date){
+  date.textContent=now.toLocaleDateString("ru-RU",{
+   weekday:"long",day:"numeric",month:"long",year:"numeric"
+  });
+ }
+ if(seconds){
+  seconds.textContent="LOCAL TIME";
+ }
+}
+
+function createClockWindow(){
+ const existing=windows.find(w=>w.dataset.type==="clock");
+
+ if(existing){
+  existing.classList.remove("hiddenWindow");
+  minimizedWindows=minimizedWindows.filter(w=>w!==existing);
+  activateWindow(existing);
+  updateClock(existing);
+  $("message").textContent="Часы открыты";
+  return existing;
+ }
+
+ const win=document.createElement("div");
+ win.className="appWindow";
+ win.dataset.id="clock_"+Date.now();
+ win.dataset.type="clock";
+ win.style.left=Math.max(10,(stage.clientWidth-300)/2)+"px";
+ win.style.top=Math.max(40,(stage.clientHeight-190)/2)+"px";
+ win.style.width="300px";
+ win.style.height="190px";
+
+ const header=createWindowHeader(win,"ЧАСЫ");
+ const content=document.createElement("div");
+ content.className="clockContent";
+
+ const time=document.createElement("div");
+ time.className="clockTime";
+
+ const date=document.createElement("div");
+ date.className="clockDate";
+
+ const seconds=document.createElement("div");
+ seconds.className="clockSeconds";
+ seconds.textContent="LOCAL TIME";
+
+ content.append(time,date,seconds);
+ win.append(header,content);
+
+ desktop.append(win);
+ windows.push(win);
+
+ win.addEventListener("pointerdown",()=>activateWindow(win));
+
+ updateClock(win);
+ activateWindow(win);
+
+ $("message").textContent="Часы открыты";
+ return win;
+}
+
+setInterval(()=>{
+ windows.forEach(win=>{
+  if(win.dataset.type==="clock")updateClock(win);
+ });
+},1000);
 
 function deleteWindow(win){
  if(!win)return;
@@ -669,6 +780,7 @@ function deleteWindow(win){
  windows=windows.filter(w=>w!==win);
  minimizedWindows=minimizedWindows.filter(w=>w!==win);
  if(activeWindow===win)activeWindow=null;
+ if(draggingWindow===win)draggingWindow=null;
  $("message").textContent="Окно удалено";
 }
 
@@ -763,43 +875,6 @@ async function fullscreenMode(){
    $("message").textContent="Полный экран недоступен";
   }
  }catch{$("message").textContent="Полный экран недоступен"}
-}
-
-function takeScreenshot(){
- if(!video.videoWidth){
-  $("message").textContent="Камера не готова";return;
- }
- const c=document.createElement("canvas");
- c.width=video.videoWidth;c.height=video.videoHeight;
- const cctx=c.getContext("2d");
- cctx.translate(c.width,0);
- cctx.scale(-1,1);
- cctx.drawImage(video,0,0,c.width,c.height);
-
- const link=document.createElement("a");
- link.download="hand-control-"+Date.now()+".png";
- link.href=c.toDataURL("image/png");
- link.click();
- $("message").textContent="Снимок создан";
-}
-
-function timerFunction(){
- const input=prompt("Введите время таймера в секундах:");
- if(input===null)return;
- const seconds=Number(input);
-
- if(!Number.isFinite(seconds)||seconds<=0){
-  $("message").textContent="Неверное время";return;
- }
-
- if(timerId)clearTimeout(timerId);
- $("message").textContent="Таймер: "+seconds+" сек.";
-
- timerId=setTimeout(()=>{
-  $("message").textContent="ТАЙМЕР ЗАВЕРШЁН";
-  alert("Таймер завершён");
-  timerId=null;
- },Math.min(seconds,86400)*1000);
 }
 
 function hideAllWindows(){
@@ -963,10 +1038,8 @@ function performAction(action){
    showSaved();hideMenu();break;
   case"fullscreen":
    hideMenu();fullscreenMode();break;
-  case"screenshot":
-   takeScreenshot();hideMenu();break;
-  case"timer":
-   timerFunction();hideMenu();break;
+  case"clock":
+   createClockWindow();hideMenu();break;
   case"hide":
    hideAllWindows();hideMenu();break;
   case"restore":
@@ -981,16 +1054,16 @@ function performAction(action){
    startDrawingMode();hideMenu();break;
 
   case"saveDrawing":
-   saveDrawing();hideMenu();break;
+   saveDrawing();break;
 
   case"clearDrawing":
-   clearDrawing();hideMenu();break;
+   clearDrawing();break;
 
   case"undoDrawing":
-   undoDrawing();hideMenu();break;
+   undoDrawing();break;
 
   case"stopDrawing":
-   stopDrawingMode();hideMenu();break;
+   stopDrawingMode();setMenuPage("main");break;
 
   case"mainMenu":
    setMenuPage("main");break;
