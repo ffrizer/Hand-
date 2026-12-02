@@ -1,105 +1,200 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hand Control</title>
-<style>
-* { box-sizing: border-box; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131a">
+  <title>Hand Control</title>
 
-body {
-  margin: 0;
-  background: #10131a;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-h2 { margin: 18px; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #10131a;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
 
-.container {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  margin: auto;
-}
+    h1 {
+      font-size: 25px;
+    }
 
-video {
-  width: 100%;
-  display: block;
-  transform: scaleX(-1);
-  border-radius: 12px;
-}
+    .status {
+      background: #1c2432;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 15px auto;
+      max-width: 500px;
+      text-align: left;
+      line-height: 1.8;
+    }
 
-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: scaleX(-1);
-}
+    .camera {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      margin: 20px auto;
+      background: #080b10;
+      border-radius: 15px;
+      overflow: hidden;
+    }
 
-button {
-  margin: 10px;
-  padding: 14px 22px;
-  border: 0;
-  border-radius: 10px;
-  background: #2878ff;
-  color: white;
-  font-size: 16px;
-}
+    video {
+      width: 100%;
+      display: block;
+      transform: scaleX(-1);
+    }
 
-#status { color: #66e0a3; }
-</style>
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transform: scaleX(-1);
+    }
+
+    button {
+      background: #2878ff;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 22px;
+      font-size: 16px;
+      margin: 7px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #message {
+      color: #66e0a3;
+      margin-top: 15px;
+    }
+
+    .error {
+      color: #ff7777;
+    }
+  </style>
 </head>
 
 <body>
 
-<h2>Hand Control</h2>
+  <h1>Hand Control</h1>
 
-<div class="container">
-  <video id="video" autoplay playsinline muted></video>
-  <canvas id="canvas"></canvas>
-</div>
+  <div class="status">
+    <div>HTTPS: <span id="https">Проверка</span></div>
+    <div>MediaDevices: <span id="media">Проверка</span></div>
+    <div>getUserMedia: <span id="gum">Проверка</span></div>
+    <div>Камера: <span id="cameraStatus">Выключена</span></div>
+  </div>
 
-<p id="status">Камера выключена</p>
-<button id="start">Включить камеру</button>
+  <div class="camera">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
 
-<script>
-const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-const status = document.getElementById("status");
+  <button id="start">Включить камеру</button>
+  <button id="stop">Выключить камеру</button>
 
-document.getElementById("start").onclick = async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user" },
-      audio: false
-    });
+  <p id="message">Ожидание запуска</p>
 
-    video.srcObject = stream;
-    await video.play();
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const message = document.getElementById("message");
 
-    status.textContent = "Камера работает";
-  } catch (error) {
-    status.textContent = "Ошибка: " + error.message;
-  }
-};
-</script>
+    const https = document.getElementById("https");
+    const media = document.getElementById("media");
+    const gum = document.getElementById("gum");
+    const cameraStatus = document.getElementById("cameraStatus");
+
+    const mediaAvailable = !!navigator.mediaDevices;
+    const gumAvailable = !!(
+      navigator.mediaDevices &&
+      navigator.mediaDevices.getUserMedia
+    );
+
+    https.textContent =
+      window.isSecureContext ? "true" : "false";
+
+    media.textContent =
+      mediaAvailable ? "true" : "false";
+
+    gum.textContent =
+      gumAvailable ? "true" : "false";
+
+    if (!window.isSecureContext) {
+      message.textContent =
+        "Страница открыта в небезопасном контексте HTTPS.";
+      message.className = "error";
+    }
+
+    async function startCamera() {
+      try {
+        if (!gumAvailable) {
+          throw new Error(
+            "Браузер не предоставляет доступ к камере."
+          );
+        }
+
+        message.textContent = "Запрашиваем доступ к камере...";
+
+        const stream =
+          await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: "user",
+              width: { ideal: 640 },
+              height: { ideal: 480 }
+            }
+          });
+
+        video.srcObject = stream;
+        await video.play();
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        cameraStatus.textContent = "Работает";
+        message.textContent = "Камера успешно запущена";
+        message.className = "";
+
+      } catch (error) {
+        cameraStatus.textContent = "Ошибка";
+        message.textContent =
+          error.name + ": " + error.message;
+        message.className = "error";
+      }
+    }
+
+    function stopCamera() {
+      if (video.srcObject) {
+        video.srcObject.getTracks().forEach(track => {
+          track.stop();
+        });
+
+        video.srcObject = null;
+      }
+
+      cameraStatus.textContent = "Выключена";
+      message.textContent = "Камера остановлена";
+    }
+
+    document.getElementById("start")
+      .addEventListener("click", startCamera);
+
+    document.getElementById("stop")
+      .addEventListener("click", stopCamera);
+  </script>
 
 </body>
 </html>
-<button onclick="checkCamera()">Проверить</button>
-
-<script>
-function checkCamera() {
-  alert(
-    "HTTPS: " + window.isSecureContext +
-    "\nMediaDevices: " + !!navigator.mediaDevices +
-    "\ngetUserMedia: " +
-    !!(navigator.mediaDevices &&
-       navigator.mediaDevices.getUserMedia)
-  );
-}
-</script>
