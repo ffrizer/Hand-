@@ -8,227 +8,195 @@
 
 <style>
 *{box-sizing:border-box}
-html,body{
- margin:0;width:100%;height:100%;overflow:hidden;
- background:#000;color:white;font-family:Arial,sans-serif
-}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:white;font-family:Arial,sans-serif}
+button,input{font-family:Arial,sans-serif}
 button{
- border:1px solid #00bfff;border-radius:8px;
- padding:9px 12px;color:#c9f8ff;
- background:rgba(0,75,125,.75);font-size:12px
+ border:1px solid #00bfff;border-radius:8px;padding:9px 12px;
+ color:#c9f8ff;background:rgba(0,75,125,.75);font-size:12px;
+ cursor:pointer
+}
+button:active{background:#087da9}
+input{
+ width:100%;padding:10px;border:1px solid #087ca8;border-radius:7px;
+ background:rgba(0,15,35,.9);color:#c8f7ff;font-size:13px;outline:none
 }
 #stage{position:fixed;inset:0;overflow:hidden;background:#000}
-#camera{
- position:absolute;inset:0;width:100%;height:100%;
- object-fit:cover;transform:scaleX(-1)
-}
+#camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #desktop{position:absolute;inset:0;z-index:10;pointer-events:none}
 
 /* ОКНА */
 .appWindow{
- position:absolute;left:25px;top:30px;
- width:270px;height:230px;min-width:170px;min-height:130px;
- background:rgba(2,15,35,.95);
- border:1px solid #00bfff;border-radius:10px;
- overflow:hidden;display:flex;flex-direction:column;
- pointer-events:auto;touch-action:none;
- box-shadow:0 0 16px #007bff55;
- backdrop-filter:blur(12px)
+ position:absolute;left:25px;top:30px;width:290px;height:300px;
+ min-width:190px;min-height:150px;
+ background:rgba(2,15,35,.96);border:1px solid #00bfff;border-radius:10px;
+ overflow:hidden;display:flex;flex-direction:column;pointer-events:auto;
+ touch-action:none;box-shadow:0 0 16px #007bff55;backdrop-filter:blur(12px)
 }
 .appWindow.active{border-color:#00efff;box-shadow:0 0 20px #00cfff88}
 .windowHeader{
- height:38px;min-height:38px;
- background:linear-gradient(90deg,#06345b,#075c83);
- border-bottom:1px solid #00cfff;
- display:flex;align-items:center;justify-content:space-between;
- padding:4px 6px;touch-action:none;cursor:grab
+ height:38px;min-height:38px;background:linear-gradient(90deg,#06345b,#075c83);
+ border-bottom:1px solid #00cfff;display:flex;align-items:center;
+ justify-content:space-between;padding:4px 6px;touch-action:none;cursor:grab
 }
 .windowTitle{font-size:13px;font-weight:bold;color:#baf5ff}
 .windowButtons{display:flex;gap:3px}
 .windowButtons button{padding:4px 7px}
-.minBtn{background:#806b24}
-.maxBtn{background:#087c86}
-.closeBtn{background:#a92f43}
-.windowContent{
- padding:9px;flex:1;min-height:0;display:flex;flex-direction:column;gap:7px
-}
-.textEditor{
- width:100%;min-height:0;flex:1;resize:none;padding:10px;
- border:1px solid #087ca8;border-radius:7px;
- background:rgba(0,15,35,.9);color:#c8f7ff;
- font-size:14px;outline:none;touch-action:pan-y
-}
-.windowActions{display:flex;gap:5px}
-.windowActions button{flex:1}
-.saveWindowBtn{background:#087c65}
+.minBtn{background:#806b24}.maxBtn{background:#087c86}.closeBtn{background:#a92f43}
+.windowContent{padding:10px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .hiddenWindow{display:none!important}
 
 /* ЧАСЫ */
 .clockContent{
- flex:1;display:flex;flex-direction:column;
- align-items:center;justify-content:center;
- text-align:center;gap:12px;
- background:radial-gradient(circle,rgba(0,100,160,.18),transparent 75%);
+ flex:1;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;gap:12px;
+ background:radial-gradient(circle,rgba(0,100,160,.18),transparent 75%)
 }
 .clockTime{
- color:#d4faff;font-size:clamp(35px,10vw,55px);
- font-weight:300;letter-spacing:3px;
- text-shadow:0 0 12px #00cfff,0 0 28px #008cff;
- font-variant-numeric:tabular-nums;
+ color:#d4faff;font-size:clamp(35px,10vw,55px);font-weight:300;
+ letter-spacing:3px;text-shadow:0 0 12px #00cfff,0 0 28px #008cff;
+ font-variant-numeric:tabular-nums
 }
-.clockDate{
- color:#65dfff;font-size:13px;
- letter-spacing:1px;text-transform:capitalize;
+.clockDate{color:#65dfff;font-size:13px;letter-spacing:1px;text-transform:capitalize}
+.clockSeconds{color:#4baacb;font-size:10px;letter-spacing:3px}
+
+/* КАЛЬКУЛЯТОР */
+.calcDisplay{
+ min-height:65px;padding:10px;border:1px solid #087ca8;border-radius:8px;
+ background:rgba(0,10,25,.9);display:flex;flex-direction:column;
+ justify-content:center;align-items:flex-end;gap:5px;overflow:hidden
 }
-.clockSeconds{
- color:#4baacb;font-size:10px;letter-spacing:3px
+.calcExpression{color:#62cce8;font-size:13px;min-height:16px;word-break:break-all}
+.calcResult{color:#e0fbff;font-size:27px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.calcGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
+.calcGrid button{font-size:17px;min-height:35px;padding:5px}
+.calcGrid .operator{background:rgba(0,115,165,.85)}
+.calcGrid .clear{background:#8c3042}
+.calcGrid .equals{background:#087c65}
+.calcHistory{
+ max-height:65px;overflow:auto;border-top:1px solid #087ca8;
+ padding-top:5px;color:#80dff3;font-size:10px
 }
+.calcHistory div{padding:2px 0}
+
+/* ПЛАНИРОВЩИК */
+.plannerForm{display:flex;flex-direction:column;gap:6px}
+.plannerForm input{padding:8px;font-size:12px}
+.plannerAdd{background:#087c65}
+.taskList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.taskItem{
+ display:flex;align-items:center;gap:6px;padding:8px;
+ border:1px solid #126084;border-radius:8px;background:rgba(0,45,75,.65)
+}
+.taskItem.done{opacity:.55}
+.taskItem.done .taskName{text-decoration:line-through}
+.taskCheck{width:17px;height:17px;accent-color:#00cfff;flex-shrink:0}
+.taskInfo{flex:1;min-width:0}
+.taskName{font-size:12px;color:#d7faff;overflow-wrap:anywhere}
+.taskDate{font-size:10px;color:#63c9e5;margin-top:4px}
+.taskButtons{display:flex;gap:3px}
+.taskButtons button{padding:5px 7px;font-size:10px}
+.taskDelete{background:#922e42}
+.plannerFooter{font-size:10px;color:#65cce8;display:flex;justify-content:space-between}
 
 /* КРУГОВОЕ МЕНЮ */
 #gestureMenu{
- position:absolute;z-index:50;display:none;
- width:300px;height:300px;
- transform:translate(-50%,-50%);
- pointer-events:none;
+ position:absolute;z-index:50;display:none;width:300px;height:300px;
+ transform:translate(-50%,-50%);pointer-events:none;
  filter:drop-shadow(0 0 15px #00cfff)
 }
 #gestureMenu:before{
  content:"";position:absolute;inset:-10px;border-radius:50%;
- border:1px solid #00cfff66;
- box-shadow:0 0 20px #00cfff44;
+ border:1px solid #00cfff66;box-shadow:0 0 20px #00cfff44;
  animation:pulse 3s infinite
 }
-#gestureMenu:after{
- content:"";position:absolute;inset:-4px;border-radius:50%;
- border:1px dashed #00dfff99;
-}
+#gestureMenu:after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px dashed #00dfff99}
 .magicWheel{position:absolute;inset:0;border-radius:50%}
 .magicRing{position:absolute;border-radius:50%;pointer-events:none}
-.ringOuter{
- inset:2px;border:2px solid #00cfff;
- box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55
-}
+.ringOuter{inset:2px;border:2px solid #00cfff;box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55}
 .ringMiddle{inset:17px;border:1px dashed #36eaff}
-.ringInner{
- inset:43px;border:2px solid #00aaff;
- box-shadow:0 0 15px #00bfff,inset 0 0 12px #00bfff55
-}
+.ringInner{inset:43px;border:2px solid #00aaff;box-shadow:0 0 15px #00bfff,inset 0 0 12px #00bfff55}
 .ringCore{
- position:absolute;inset:103px;border-radius:50%;
- border:2px solid #50eaff;
+ position:absolute;inset:103px;border-radius:50%;border:2px solid #50eaff;
  background:radial-gradient(circle,rgba(0,220,255,.35),rgba(0,35,75,.85));
  box-shadow:0 0 25px #00bfff,inset 0 0 20px #00cfff
 }
 .coreText{
- position:absolute;inset:0;display:flex;
- align-items:center;justify-content:center;
- text-align:center;color:#baf6ff;
- font-size:10px;font-weight:bold;letter-spacing:1px;
- text-shadow:0 0 8px #00dfff;
- padding:8px;pointer-events:none
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ text-align:center;color:#baf6ff;font-size:10px;font-weight:bold;
+ letter-spacing:1px;text-shadow:0 0 8px #00dfff;padding:8px;pointer-events:none
 }
-.magicRune{
- position:absolute;inset:7px;border-radius:50%;
- border:1px dotted #00e1ff
-}
+.magicRune{position:absolute;inset:7px;border-radius:50%;border:1px dotted #00e1ff}
 .magicRune:before,.magicRune:after{
- content:"";position:absolute;inset:28px;
- border-radius:50%;border:1px dashed #00bfff
+ content:"";position:absolute;inset:28px;border-radius:50%;border:1px dashed #00bfff
 }
 .magicRune:after{inset:58px;border-style:solid;opacity:.7}
 .magicItem{
- position:absolute;width:82px;height:48px;
- padding:4px;border:1px solid #00dfff;
- border-radius:10px;background:rgba(0,30,55,.95);
- color:#b9f5ff;font-size:9px;font-weight:bold;
- text-align:center;display:flex;align-items:center;
- justify-content:center;box-shadow:0 0 10px #00bfff66;
+ position:absolute;width:82px;height:48px;padding:4px;border:1px solid #00dfff;
+ border-radius:10px;background:rgba(0,30,55,.95);color:#b9f5ff;
+ font-size:9px;font-weight:bold;text-align:center;display:flex;
+ align-items:center;justify-content:center;box-shadow:0 0 10px #00bfff66;
  pointer-events:none;transition:.15s
 }
 .magicItem.selected{
- background:rgba(0,160,220,.95);
- border:2px solid #d0fbff;color:white;
+ background:rgba(0,160,220,.95);border:2px solid #d0fbff;color:white;
  box-shadow:0 0 18px #00eaff,0 0 35px #00aaff;
  transform:translate(-50%,-50%) scale(1.12)!important
 }
 #magicStatus{
- position:absolute;left:50%;bottom:-23px;
- transform:translateX(-50%);color:#7defff;
- font-size:10px;white-space:nowrap;text-shadow:0 0 10px #00cfff
+ position:absolute;left:50%;bottom:-23px;transform:translateX(-50%);
+ color:#7defff;font-size:10px;white-space:nowrap;text-shadow:0 0 10px #00cfff
 }
 #gestureMenu.menuLocked:before{animation-play-state:paused!important}
-@keyframes pulse{
- 0%,100%{opacity:.4;transform:scale(1)}
- 50%{opacity:1;transform:scale(1.035)}
-}
+@keyframes pulse{0%,100%{opacity:.4;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
 
 /* РИСОВАНИЕ */
-#drawingCanvas{
- position:absolute;inset:0;width:100%;height:100%;
- z-index:39;pointer-events:none
-}
+#drawingCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:39;pointer-events:none}
 #drawingIndicator{
- position:absolute;z-index:46;left:50%;bottom:24px;
- transform:translateX(-50%);
- display:none;padding:8px 14px;
- border:1px solid #00dfff;border-radius:20px;
- background:rgba(0,25,50,.8);
- color:#8af3ff;font-size:11px;
- box-shadow:0 0 12px #00bfff66;
- pointer-events:none
+ position:absolute;z-index:46;left:50%;bottom:24px;transform:translateX(-50%);
+ display:none;padding:8px 14px;border:1px solid #00dfff;border-radius:20px;
+ background:rgba(0,25,50,.8);color:#8af3ff;font-size:11px;
+ box-shadow:0 0 12px #00bfff66;pointer-events:none
 }
 #drawingIndicator.active{display:block}
 
-/* ПАНЕЛИ */
-#savedPanel,#exitPanel{
- position:absolute;z-index:55;display:none;
- top:50%;left:50%;transform:translate(-50%,-50%);
- width:min(88%,360px);max-height:80%;overflow:auto;
- padding:14px;border:1px solid #00d9ff;border-radius:13px;
- background:rgba(2,15,35,.97);box-shadow:0 0 20px #00bfff55;
- text-align:left
+/* КОРЗИНА */
+#trashPanel{
+ position:absolute;z-index:55;display:none;top:50%;left:50%;
+ transform:translate(-50%,-50%);width:min(90%,380px);max-height:80%;
+ overflow:auto;padding:14px;border:1px solid #00d9ff;border-radius:13px;
+ background:rgba(2,15,35,.97);box-shadow:0 0 20px #00bfff55
 }
-#savedPanel h3,#exitPanel h3{text-align:center;color:#00eaff}
-.savedItem{
- display:flex;align-items:center;gap:6px;margin:8px 0;
- padding:7px;background:#12334f;border-radius:7px
+#trashPanel h3{text-align:center;color:#00eaff;margin:5px 0 12px}
+.trashItem{
+ display:flex;align-items:center;gap:6px;margin:7px 0;padding:8px;
+ background:#12334f;border-radius:7px
 }
-.savedItem span{flex:1;overflow-wrap:anywhere;font-size:12px}
-.savedItem button{padding:7px;font-size:11px}
+.trashItem span{flex:1;font-size:12px;overflow-wrap:anywhere}
+.trashItem button{padding:6px;font-size:10px}
 .panelButtons{display:flex;gap:7px;margin-top:12px}
 .panelButtons button{flex:1}
 .danger{background:#a92f43}
 .success{background:#087c65}
 
-/* ВЕРХНЯЯ ПАНЕЛЬ */
+/* СТАТУС И КУРСОР */
 #stats{
- position:absolute;z-index:60;
- top:calc(env(safe-area-inset-top) + 10px);
- right:calc(env(safe-area-inset-right) + 10px);
- min-width:115px;padding:8px 10px;
- border:1px solid #00bfff88;border-radius:10px;
- background:rgba(0,15,35,.72);
- box-shadow:0 0 12px #007bff33;
- backdrop-filter:blur(10px);
- font-size:11px;line-height:1.7;
- pointer-events:none
+ position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 10px);
+ right:calc(env(safe-area-inset-right) + 10px);min-width:115px;padding:8px 10px;
+ border:1px solid #00bfff88;border-radius:10px;background:rgba(0,15,35,.72);
+ box-shadow:0 0 12px #007bff33;backdrop-filter:blur(10px);
+ font-size:11px;line-height:1.7;pointer-events:none
 }
 .statLine{color:#e5f4ff;white-space:nowrap}
 .statValue{color:#54eaff;font-weight:bold}
-#overlay{
- position:absolute;inset:0;width:100%;height:100%;
- pointer-events:none;z-index:40
-}
+#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #gestureCursor{
- position:absolute;z-index:45;width:11px;height:11px;
- border:2px solid #00eaff;border-radius:50%;
- transform:translate(-50%,-50%);display:none;
+ position:absolute;z-index:45;width:11px;height:11px;border:2px solid #00eaff;
+ border-radius:50%;transform:translate(-50%,-50%);display:none;
  pointer-events:none;box-shadow:0 0 8px #00dfff,0 0 16px #008cff
 }
 #retryCamera{
- position:absolute;z-index:70;left:50%;top:50%;
- transform:translate(-50%,-50%);display:none;
- padding:13px 20px;pointer-events:auto
+ position:absolute;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);
+ display:none;padding:13px 20px;pointer-events:auto
 }
 </style>
 </head>
@@ -251,20 +219,13 @@ button{
   <div id="magicStatus">КУЛАК — ПЕРЕМЕЩЕНИЕ</div>
  </div>
 
- <div id="savedPanel">
-  <h3>СОХРАНЁННЫЕ ОКНА</h3>
-  <div id="savedList"></div>
-  <div class="panelButtons"><button id="closeSaved">Закрыть</button></div>
- </div>
-
- <div id="exitPanel">
-  <h3>ЗАВЕРШИТЬ РАБОТУ?</h3>
-  <p>Сохранить открытые окна перед выходом?</p>
+ <div id="trashPanel">
+  <h3>КОРЗИНА</h3>
+  <div id="trashList"></div>
   <div class="panelButtons">
-   <button id="saveAndExit" class="success">Сохранить</button>
-   <button id="exitWithoutSave" class="danger">Не сохранять</button>
+   <button id="emptyTrash" class="danger">Очистить корзину</button>
+   <button id="closeTrash">Закрыть</button>
   </div>
-  <div class="panelButtons"><button id="cancelExit">Отмена</button></div>
  </div>
 
  <div id="drawingIndicator">3D РИСОВАНИЕ АКТИВНО</div>
@@ -282,36 +243,32 @@ button{
 </div>
 
 <script type="module">
-import{
- FilesetResolver,HandLandmarker
-}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+import{FilesetResolver,HandLandmarker}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 
 const $=id=>document.getElementById(id);
 const video=$("camera"),canvas=$("overlay"),ctx=canvas.getContext("2d");
 const stage=$("stage"),desktop=$("desktop"),menu=$("gestureMenu");
 const magicItems=$("magicItems"),magicStatus=$("magicStatus");
-const coreText=$("coreText"),savedPanel=$("savedPanel");
-const savedList=$("savedList"),exitPanel=$("exitPanel");
-const cursor=$("gestureCursor"),drawingIndicator=$("drawingIndicator");
+const coreText=$("coreText"),trashPanel=$("trashPanel");
+const trashList=$("trashList"),cursor=$("gestureCursor");
+const drawingIndicator=$("drawingIndicator");
 
 const drawingCanvas=document.createElement("canvas");
 drawingCanvas.id="drawingCanvas";
 stage.insertBefore(drawingCanvas,canvas);
 const drawCtx=drawingCanvas.getContext("2d");
 
-const STORAGE_KEY="handControlSavedWindows";
+const TASKS_KEY="handControlTasks";
+const TRASH_KEY="handControlTrash";
 const DRAWING_KEY="handControlDrawing";
-const MAX_SAVED=5;
 
 const MAIN_ACTIONS=[
- {label:"СОЗДАТЬ ОКНО",action:"create"},
- {label:"СОХРАНЁННЫЕ",action:"saved"},
- {label:"ПОЛНЫЙ ЭКРАН",action:"fullscreen"},
+ {label:"РИСОВАНИЕ",action:"drawingMenu"},
  {label:"ЧАСЫ",action:"clock"},
- {label:"СКРЫТЬ ОКНА",action:"hide"},
- {label:"ВОССТАНОВИТЬ",action:"restore"},
- {label:"УДАЛИТЬ ОКНО",action:"delete"},
- {label:"3D РИСОВАНИЕ",action:"drawingMenu"}
+ {label:"КАЛЬКУЛЯТОР",action:"calculator"},
+ {label:"ПЛАНИРОВЩИК",action:"planner"},
+ {label:"ЗАВЕРШИТЬ РАБОТУ",action:"shutdown"},
+ {label:"КОРЗИНА",action:"trash"}
 ];
 
 const DRAW_ACTIONS=[
@@ -330,17 +287,12 @@ let windowCounter=0,activeWindow=null;
 
 let menuOpen=false,selectedAction=-1;
 let menuCenter={x:150,y:150};
-let menuPage="main";
-let currentActions=MAIN_ACTIONS;
-let radialButtons=[];
+let menuPage="main",currentActions=MAIN_ACTIONS,radialButtons=[];
 
-let wasMenuPinching=false;
-let wasPinching=false,pointerVisible=false;
-let cursorX=0,cursorY=0;
-let scaling=false,scaleStartDistance=0;
-let scaleStartWidth=0,scaleStartHeight=0,scaleWindow=null;
-let draggingWindow=null,dragOffsetX=0,dragOffsetY=0;
-let pinchClickLocked=false;
+let wasMenuPinching=false,wasPinching=false;
+let pointerVisible=false,cursorX=0,cursorY=0;
+let scaling=false,scaleStartDistance=0,scaleStartWidth=0,scaleStartHeight=0,scaleWindow=null;
+let draggingWindow=null,dragOffsetX=0,dragOffsetY=0,pinchClickLocked=false;
 
 let drawingMode=false,drawingActive=false;
 let drawingLines=[],currentLine=null,lastDrawPoint=null;
@@ -367,13 +319,8 @@ function mapPoint(p){
  const va=video.videoWidth/video.videoHeight||4/3;
  const sa=stage.clientWidth/stage.clientHeight;
  let x=p.x,y=p.y;
- if(va>sa){
-  const visible=sa/va;
-  x=(x-(1-visible)/2)/visible;
- }else{
-  const visible=va/sa;
-  y=(y-(1-visible)/2)/visible;
- }
+ if(va>sa){const visible=sa/va;x=(x-(1-visible)/2)/visible}
+ else{const visible=va/sa;y=(y-(1-visible)/2)/visible}
  return{x:1-x,y};
 }
 
@@ -394,95 +341,67 @@ function drawHand(hand,color){
  ctx.strokeStyle=color;ctx.lineWidth=1.8;
  for(const[a,b]of connections){
   const p=mapPoint(hand[a]),q=mapPoint(hand[b]);
-  ctx.beginPath();
-  ctx.moveTo(p.x*canvas.width,p.y*canvas.height);
-  ctx.lineTo(q.x*canvas.width,q.y*canvas.height);
-  ctx.stroke();
+  ctx.beginPath();ctx.moveTo(p.x*canvas.width,p.y*canvas.height);
+  ctx.lineTo(q.x*canvas.width,q.y*canvas.height);ctx.stroke();
  }
  for(const point of hand){
   const p=mapPoint(point);
-  ctx.beginPath();
-  ctx.arc(p.x*canvas.width,p.y*canvas.height,2,0,Math.PI*2);
+  ctx.beginPath();ctx.arc(p.x*canvas.width,p.y*canvas.height,2,0,Math.PI*2);
   ctx.fillStyle=color;ctx.fill();
  }
  const tip=mapPoint(hand[8]);
- ctx.beginPath();
- ctx.arc(tip.x*canvas.width,tip.y*canvas.height,4,0,Math.PI*2);
+ ctx.beginPath();ctx.arc(tip.x*canvas.width,tip.y*canvas.height,4,0,Math.PI*2);
  ctx.strokeStyle="#00eaff";ctx.lineWidth=1.5;ctx.stroke();
 }
 
 /* КРУГОВОЕ МЕНЮ */
-
 function setMenuPage(page){
  menuPage=page;
  currentActions=page==="drawing"?DRAW_ACTIONS:MAIN_ACTIONS;
  selectedAction=-1;
  magicItems.replaceChildren();
  radialButtons=[];
-
  currentActions.forEach(item=>{
   const b=document.createElement("button");
-  b.className="magicItem";
-  b.textContent=item.label;
-  magicItems.append(b);
-  radialButtons.push(b);
+  b.className="magicItem";b.textContent=item.label;
+  magicItems.append(b);radialButtons.push(b);
  });
-
  coreText.textContent=page==="drawing"?"РИСОВАНИЕ":"ГОТОВ К РАБОТЕ";
- magicStatus.textContent=page==="drawing"?
-  "ВЫБЕРИТЕ ФУНКЦИЮ РИСОВАНИЯ":"ВЫБЕРИТЕ ФУНКЦИЮ";
-
+ magicStatus.textContent=page==="drawing"?"ВЫБЕРИТЕ ФУНКЦИЮ":"ВЫБЕРИТЕ ФУНКЦИЮ";
  updateRadialPositions();
 }
 
 function updateRadialPositions(){
- const radius=119;
- const count=currentActions.length;
-
+ const radius=119,count=currentActions.length;
  currentActions.forEach((item,index)=>{
   const angle=(-90+index*(360/count))*Math.PI/180;
-  const x=150+Math.cos(angle)*radius;
-  const y=150+Math.sin(angle)*radius;
   const b=radialButtons[index];
-
-  b.style.left=x+"px";
-  b.style.top=y+"px";
+  b.style.left=(150+Math.cos(angle)*radius)+"px";
+  b.style.top=(150+Math.sin(angle)*radius)+"px";
   b.style.transform="translate(-50%,-50%)";
   b.classList.toggle("selected",index===selectedAction);
  });
-
  $("magicWheel").style.transform="rotate(0deg)";
 }
 
 function showMenu(){
  if(menuOpen)return;
-
- menuOpen=true;
- menu.style.display="block";
- menu.classList.add("menuLocked");
-
+ menuOpen=true;menu.style.display="block";menu.classList.add("menuLocked");
  menuCenter={x:stage.clientWidth/2,y:stage.clientHeight/2};
- menu.style.left=menuCenter.x+"px";
- menu.style.top=menuCenter.y+"px";
-
+ menu.style.left=menuCenter.x+"px";menu.style.top=menuCenter.y+"px";
  setMenuPage("main");
 }
 
 function hideMenu(){
- menuOpen=false;
- menu.style.display="none";
- selectedAction=-1;
- wasMenuPinching=false;
- menu.classList.remove("menuLocked");
+ menuOpen=false;menu.style.display="none";selectedAction=-1;
+ wasMenuPinching=false;menu.classList.remove("menuLocked");
 }
 
 function moveMenuWithFist(hand){
  const p=pointToScreen(hand[9]),half=155;
  const x=Math.max(half,Math.min(stage.clientWidth-half,p.x));
  const y=Math.max(half,Math.min(stage.clientHeight-half,p.y));
- menuCenter={x,y};
- menu.style.left=x+"px";
- menu.style.top=y+"px";
+ menuCenter={x,y};menu.style.left=x+"px";menu.style.top=y+"px";
 }
 
 function rotateMenuWithFinger(hand){
@@ -492,23 +411,20 @@ function rotateMenuWithFinger(hand){
 
  if(radius<48){
   selectedAction=-2;
-  coreText.textContent=menuPage==="drawing"?"НАЗАД":"ЗАВЕРШИТЬ РАБОТУ";
+  coreText.textContent=menuPage==="drawing"?"НАЗАД":"МЕНЮ";
   magicStatus.textContent="ЦЕНТР — ВЫБОР";
   radialButtons.forEach(b=>b.classList.remove("selected"));
   return;
  }
-
  if(radius<65||radius>180){
   selectedAction=-1;
   coreText.textContent=menuPage==="drawing"?"РИСОВАНИЕ":"ВЫБЕРИТЕ ФУНКЦИЮ";
   magicStatus.textContent="НАВЕДИТЕ ПАЛЕЦ НА СЕКТОР";
-  updateRadialPositions();
-  return;
+  updateRadialPositions();return;
  }
 
  let best=-1,bestDistance=Infinity;
  const count=currentActions.length;
-
  currentActions.forEach((item,index)=>{
   const angle=(-90+index*(360/count))*Math.PI/180;
   const ix=menuCenter.x+Math.cos(angle)*119;
@@ -516,60 +432,45 @@ function rotateMenuWithFinger(hand){
   const d=Math.hypot(p.x-ix,p.y-iy);
   if(d<bestDistance){bestDistance=d;best=index}
  });
-
  selectedAction=bestDistance<58?best:-1;
-
- coreText.textContent=selectedAction>=0?
-  currentActions[selectedAction].label:
+ coreText.textContent=selectedAction>=0?currentActions[selectedAction].label:
   (menuPage==="drawing"?"РИСОВАНИЕ":"ВЫБЕРИТЕ ФУНКЦИЮ");
-
- magicStatus.textContent=selectedAction>=0?
-  "ЩИПОК — "+currentActions[selectedAction].label:
+ magicStatus.textContent=selectedAction>=0?"ЩИПОК — "+currentActions[selectedAction].label:
   "ВЫБЕРИТЕ ФУНКЦИЮ";
-
  updateRadialPositions();
 }
 
 function activateSelectedAction(){
  if(selectedAction===-2){
-  if(menuPage==="drawing"){
-   setMenuPage("main");
-  }else{
-   exitPanel.style.display="block";
-   hideMenu();
-  }
+  if(menuPage==="drawing")setMenuPage("main");
   return;
  }
-
  if(selectedAction<0)return;
- const action=currentActions[selectedAction].action;
- performAction(action);
+ performAction(currentActions[selectedAction].action);
 }
 
-/* ОБЩИЕ ЭЛЕМЕНТЫ ОКОН */
+/* ХРАНИЛИЩА */
+function readStorage(key){
+ try{const a=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(a)?a:[]}
+ catch{return[]}
+}
+function saveStorage(key,data){localStorage.setItem(key,JSON.stringify(data))}
 
+function getTasks(){return readStorage(TASKS_KEY)}
+function setTasks(tasks){saveStorage(TASKS_KEY,tasks)}
+function getTrash(){return readStorage(TRASH_KEY)}
+function setTrash(items){saveStorage(TRASH_KEY,items)}
+
+/* ЗАГОЛОВКИ И ОКНА */
 function createWindowHeader(win,titleText){
- const header=document.createElement("div");
- header.className="windowHeader";
+ const header=document.createElement("div");header.className="windowHeader";
+ const title=document.createElement("span");title.className="windowTitle";title.textContent=titleText;
+ const controls=document.createElement("div");controls.className="windowButtons";
 
- const title=document.createElement("span");
- title.className="windowTitle";
- title.textContent=titleText;
-
- const controls=document.createElement("div");
- controls.className="windowButtons";
-
- const min=document.createElement("button");
- min.className="minBtn";min.textContent="—";
-
- const max=document.createElement("button");
- max.className="maxBtn";max.textContent="□";
-
- const close=document.createElement("button");
- close.className="closeBtn";close.textContent="×";
-
- controls.append(min,max,close);
- header.append(title,controls);
+ const min=document.createElement("button");min.className="minBtn";min.textContent="—";
+ const max=document.createElement("button");max.className="maxBtn";max.textContent="□";
+ const close=document.createElement("button");close.className="closeBtn";close.textContent="×";
+ controls.append(min,max,close);header.append(title,controls);
 
  min.addEventListener("click",()=>minimizeWindow(win));
  max.addEventListener("click",()=>toggleMaximize(win));
@@ -578,210 +479,43 @@ function createWindowHeader(win,titleText){
  header.addEventListener("pointerdown",e=>{
   if(e.target.closest("button"))return;
   activateWindow(win);
-  const r=win.getBoundingClientRect();
-  const sr=stage.getBoundingClientRect();
+  const r=win.getBoundingClientRect(),sr=stage.getBoundingClientRect();
   dragOffsetX=e.clientX-sr.left-(r.left-sr.left);
   dragOffsetY=e.clientY-sr.top-(r.top-sr.top);
   draggingWindow=win;
  });
-
  return header;
-}
-
-/* ОКНА И СОХРАНЕНИЕ */
-
-function getSaved(){
- try{
-  const a=JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
-  return Array.isArray(a)?a:[];
- }catch{return[]}
-}
-
-function getWindowData(win){
- const editor=win.querySelector(".textEditor");
- return{
-  id:win.dataset.id,
-  title:win.querySelector(".windowTitle").textContent,
-  text:editor?editor.value:"",
-  left:win.style.left,top:win.style.top,
-  width:win.style.width,height:win.style.height
- };
-}
-
-function saveWindow(win){
- if(!win)return;
- if(win.dataset.type==="clock")return;
-
- const saved=getSaved(),data=getWindowData(win);
- const i=saved.findIndex(x=>x.id===data.id);
- if(i>=0)saved[i]=data;
- else if(saved.length<MAX_SAVED)saved.push(data);
- else{$("message").textContent="Лимит 5 окон";return}
-
- localStorage.setItem(STORAGE_KEY,JSON.stringify(saved));
- $("message").textContent="Сохранено";
-}
-
-function saveAll(){
- const saved=getSaved();
- for(const win of windows){
-  if(win.dataset.type==="clock")continue;
-  const data=getWindowData(win);
-  const i=saved.findIndex(x=>x.id===data.id);
-  if(i>=0)saved[i]=data;
-  else if(saved.length<MAX_SAVED)saved.push(data);
- }
- localStorage.setItem(STORAGE_KEY,JSON.stringify(saved.slice(0,MAX_SAVED)));
 }
 
 function activateWindow(win){
  if(!win)return;
- activeWindow=win;
- windows.forEach(w=>w.classList.remove("active"));
- win.classList.add("active");
- win.style.zIndex=String(100+windows.indexOf(win));
+ activeWindow=win;windows.forEach(w=>w.classList.remove("active"));
+ win.classList.add("active");win.style.zIndex=String(100+windows.indexOf(win));
 }
 
-function createWindow(data=null){
- if(data?.id){
-  const existing=windows.find(w=>w.dataset.id===String(data.id));
-  if(existing){
-   existing.classList.remove("hiddenWindow");
-   minimizedWindows=minimizedWindows.filter(w=>w!==existing);
-   activateWindow(existing);
-   return existing;
-  }
- }
-
+function buildWindow(title,type,width=300,height=300){
  windowCounter++;
  const win=document.createElement("div");
- win.className="appWindow";
- win.dataset.id=data?.id||"window_"+windowCounter;
- win.dataset.type="text";
- win.style.left=data?.left||"25px";
- win.style.top=data?.top||"30px";
- win.style.width=data?.width||"270px";
- win.style.height=data?.height||"230px";
-
- const header=createWindowHeader(win,data?.title||"Окно "+windowCounter);
- const content=document.createElement("div");
- content.className="windowContent";
-
- const editor=document.createElement("textarea");
- editor.className="textEditor";
- editor.placeholder="Напишите здесь текст...";
- editor.value=data?.text||"";
-
- const actions=document.createElement("div");
- actions.className="windowActions";
- const save=document.createElement("button");
- save.className="saveWindowBtn";
- save.textContent="Сохранить";
- actions.append(save);
- content.append(editor,actions);
-
- win.append(header,content);
- desktop.append(win);
- windows.push(win);
-
+ win.className="appWindow";win.dataset.id=type+"_"+Date.now()+"_"+windowCounter;
+ win.dataset.type=type;
+ win.style.left=Math.max(8,(stage.clientWidth-width)/2)+"px";
+ win.style.top=Math.max(40,(stage.clientHeight-height)/2)+"px";
+ win.style.width=width+"px";win.style.height=height+"px";
+ const header=createWindowHeader(win,title);
+ const content=document.createElement("div");content.className="windowContent";
+ win.append(header,content);desktop.append(win);windows.push(win);
  win.addEventListener("pointerdown",()=>activateWindow(win));
- save.addEventListener("click",()=>saveWindow(win));
-
  activateWindow(win);
- $("message").textContent="Окно создано";
- return win;
+ return{win,content};
 }
-
-/* ОКНО ЧАСОВ */
-
-function updateClock(win){
- if(!win||!win.isConnected)return;
-
- const now=new Date();
- const time=win.querySelector(".clockTime");
- const date=win.querySelector(".clockDate");
- const seconds=win.querySelector(".clockSeconds");
-
- if(time){
-  time.textContent=now.toLocaleTimeString("ru-RU",{
-   hour:"2-digit",minute:"2-digit",second:"2-digit",
-   hour12:false
-  });
- }
- if(date){
-  date.textContent=now.toLocaleDateString("ru-RU",{
-   weekday:"long",day:"numeric",month:"long",year:"numeric"
-  });
- }
- if(seconds){
-  seconds.textContent="LOCAL TIME";
- }
-}
-
-function createClockWindow(){
- const existing=windows.find(w=>w.dataset.type==="clock");
-
- if(existing){
-  existing.classList.remove("hiddenWindow");
-  minimizedWindows=minimizedWindows.filter(w=>w!==existing);
-  activateWindow(existing);
-  updateClock(existing);
-  $("message").textContent="Часы открыты";
-  return existing;
- }
-
- const win=document.createElement("div");
- win.className="appWindow";
- win.dataset.id="clock_"+Date.now();
- win.dataset.type="clock";
- win.style.left=Math.max(10,(stage.clientWidth-300)/2)+"px";
- win.style.top=Math.max(40,(stage.clientHeight-190)/2)+"px";
- win.style.width="300px";
- win.style.height="190px";
-
- const header=createWindowHeader(win,"ЧАСЫ");
- const content=document.createElement("div");
- content.className="clockContent";
-
- const time=document.createElement("div");
- time.className="clockTime";
-
- const date=document.createElement("div");
- date.className="clockDate";
-
- const seconds=document.createElement("div");
- seconds.className="clockSeconds";
- seconds.textContent="LOCAL TIME";
-
- content.append(time,date,seconds);
- win.append(header,content);
-
- desktop.append(win);
- windows.push(win);
-
- win.addEventListener("pointerdown",()=>activateWindow(win));
-
- updateClock(win);
- activateWindow(win);
-
- $("message").textContent="Часы открыты";
- return win;
-}
-
-setInterval(()=>{
- windows.forEach(win=>{
-  if(win.dataset.type==="clock")updateClock(win);
- });
-},1000);
 
 function deleteWindow(win){
  if(!win)return;
- win.remove();
- windows=windows.filter(w=>w!==win);
+ win.remove();windows=windows.filter(w=>w!==win);
  minimizedWindows=minimizedWindows.filter(w=>w!==win);
  if(activeWindow===win)activeWindow=null;
  if(draggingWindow===win)draggingWindow=null;
- $("message").textContent="Окно удалено";
+ $("message").textContent="Окно закрыто";
 }
 
 function minimizeWindow(win){
@@ -789,15 +523,12 @@ function minimizeWindow(win){
  win.classList.add("hiddenWindow");
  if(!minimizedWindows.includes(win))minimizedWindows.push(win);
  if(activeWindow===win)activeWindow=null;
- $("message").textContent="Окно свёрнуто";
 }
 
 function restoreWindow(){
  const win=minimizedWindows.pop();
  if(!win){$("message").textContent="Нет свёрнутых окон";return}
- win.classList.remove("hiddenWindow");
- activateWindow(win);
- $("message").textContent="Окно восстановлено";
+ win.classList.remove("hiddenWindow");activateWindow(win);
 }
 
 function toggleMaximize(win){
@@ -805,300 +536,330 @@ function toggleMaximize(win){
  if(win.dataset.maximized==="true"){
   win.style.left=win.dataset.oldLeft||"25px";
   win.style.top=win.dataset.oldTop||"30px";
-  win.style.width=win.dataset.oldWidth||"270px";
-  win.style.height=win.dataset.oldHeight||"230px";
+  win.style.width=win.dataset.oldWidth||"290px";
+  win.style.height=win.dataset.oldHeight||"300px";
   win.dataset.maximized="false";
  }else{
-  win.dataset.oldLeft=win.style.left;
-  win.dataset.oldTop=win.style.top;
-  win.dataset.oldWidth=win.style.width;
-  win.dataset.oldHeight=win.style.height;
-  win.style.left="0";win.style.top="0";
-  win.style.width="100%";win.style.height="100%";
+  win.dataset.oldLeft=win.style.left;win.dataset.oldTop=win.style.top;
+  win.dataset.oldWidth=win.style.width;win.dataset.oldHeight=win.style.height;
+  win.style.left="0";win.style.top="0";win.style.width="100%";win.style.height="100%";
   win.dataset.maximized="true";
  }
  activateWindow(win);
 }
 
-/* СОХРАНЁННЫЕ ОКНА */
+/* ЧАСЫ */
+function updateClock(win){
+ if(!win||!win.isConnected)return;
+ const now=new Date();
+ const time=win.querySelector(".clockTime"),date=win.querySelector(".clockDate");
+ if(time)time.textContent=now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ if(date)date.textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+}
 
-function showSaved(){
- savedList.replaceChildren();
- const saved=getSaved();
+function createClockWindow(){
+ const existing=windows.find(w=>w.dataset.type==="clock");
+ if(existing){existing.classList.remove("hiddenWindow");activateWindow(existing);updateClock(existing);return}
+ const{win,content}=buildWindow("ЧАСЫ","clock",300,190);
+ content.className="clockContent";
+ const time=document.createElement("div");time.className="clockTime";
+ const date=document.createElement("div");date.className="clockDate";
+ const local=document.createElement("div");local.className="clockSeconds";local.textContent="LOCAL TIME";
+ content.append(time,date,local);updateClock(win);
+}
 
- if(!saved.length){
-  const p=document.createElement("p");
-  p.textContent="Нет сохранённых окон";
-  savedList.append(p);
+/* КАЛЬКУЛЯТОР */
+function createCalculator(){
+ const existing=windows.find(w=>w.dataset.type==="calculator");
+ if(existing){existing.classList.remove("hiddenWindow");activateWindow(existing);return}
+ const{content}=buildWindow("КАЛЬКУЛЯТОР","calculator",300,370);
+
+ const display=document.createElement("div");display.className="calcDisplay";
+ const expression=document.createElement("div");expression.className="calcExpression";
+ const result=document.createElement("div");result.className="calcResult";result.textContent="0";
+ display.append(expression,result);
+
+ const grid=document.createElement("div");grid.className="calcGrid";
+ const history=document.createElement("div");history.className="calcHistory";
+ const keys=[
+  ["AC","clear"],["⌫","back"],["%","operator"],["÷","operator"],
+  ["7","number"],["8","number"],["9","number"],["×","operator"],
+  ["4","number"],["5","number"],["6","number"],["−","operator"],
+  ["1","number"],["2","number"],["3","number"],["+","operator"],
+  ["±","sign"],["0","number"],[".","number"],["=","equals"]
+ ];
+ let current="",justCalculated=false;
+ function update(){expression.textContent=current;result.textContent=current||"0"}
+ function calculate(){
+  if(!current)return;
+  let exp=current.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,".");
+  if(!/^[0-9+\-*/().%\s]+$/.test(exp)){result.textContent="Ошибка";return}
+  try{
+   exp=exp.replace(/(\d+(?:\.\d+)?)%/g,"($1/100)");
+   const value=Function('"use strict";return ('+exp+')')();
+   if(!Number.isFinite(value))throw Error();
+   const formatted=Number(value.toPrecision(12)).toString();
+   history.insertAdjacentHTML("afterbegin","");
+   const line=document.createElement("div");line.textContent=current+" = "+formatted;
+   history.prepend(line);
+   while(history.children.length>8)history.lastChild.remove();
+   current=formatted;expression.textContent="Результат";result.textContent=formatted;
+   justCalculated=true;
+  }catch{result.textContent="Ошибка"}
  }
+ keys.forEach(([label,type])=>{
+  const b=document.createElement("button");b.textContent=label;
+  if(type==="operator")b.classList.add("operator");
+  if(type==="clear")b.classList.add("clear");
+  if(type==="equals")b.classList.add("equals");
+  b.addEventListener("click",()=>{
+   if(type==="clear"){current="";justCalculated=false;update();return}
+   if(type==="back"){current=current.slice(0,-1);update();return}
+   if(type==="equals"){calculate();return}
+   if(type==="sign"){
+    if(current.startsWith("-"))current=current.slice(1);else if(current)current="-"+current;
+    update();return;
+   }
+   if(justCalculated&&type==="number")current="";
+   justCalculated=false;
+   if(type==="operator"&&label!=="%"&&/[+\-×÷]$/.test(current))current=current.slice(0,-1);
+   current+=label;update();
+  });
+  grid.append(b);
+ });
+ content.append(display,grid,history);
+}
 
- saved.forEach(item=>{
-  const row=document.createElement("div");
-  row.className="savedItem";
-  const label=document.createElement("span");
-  label.textContent=item.title||"Окно";
+/* ПЛАНИРОВЩИК */
+function formatTaskDate(task){
+ if(!task.date&&!task.time)return"Без срока";
+ const d=task.date?new Date(task.date+"T"+(task.time||"00:00")):null;
+ if(!d||isNaN(d.getTime()))return(task.date||"")+" "+(task.time||"");
+ return d.toLocaleDateString("ru-RU",{day:"2-digit",month:"short",year:"numeric"})+
+  (task.time?" · "+task.time:"");
+}
 
-  const open=document.createElement("button");
-  open.textContent="Открыть";
-  open.onclick=()=>{
-   createWindow(item);
-   savedPanel.style.display="none";
-  };
+function moveTaskToTrash(task){
+ const tasks=getTasks().filter(t=>t.id!==task.id);setTasks(tasks);
+ const trash=getTrash();trash.push({...task,deletedAt:Date.now()});setTrash(trash);
+ refreshPlannerWindows();$("message").textContent="Задача перемещена в корзину";
+}
 
-  const remove=document.createElement("button");
-  remove.className="danger";
-  remove.textContent="×";
-  remove.onclick=()=>{
-   localStorage.setItem(STORAGE_KEY,JSON.stringify(
-    getSaved().filter(x=>x.id!==item.id)
-   ));
-   showSaved();
-  };
+function refreshPlannerWindows(){
+ windows.filter(w=>w.dataset.type==="planner").forEach(renderPlanner);
+}
 
-  row.append(label,open,remove);
-  savedList.append(row);
+function renderPlanner(win){
+ const content=win.querySelector(".windowContent");if(!content)return;
+ content.replaceChildren();
+
+ const form=document.createElement("div");form.className="plannerForm";
+ const name=document.createElement("input");name.placeholder="Название задачи";
+ name.maxLength=100;
+ const date=document.createElement("input");date.type="date";
+ const time=document.createElement("input");time.type="time";
+ const add=document.createElement("button");add.className="plannerAdd";add.textContent="＋ Добавить задачу";
+ form.append(name,date,time,add);
+
+ const list=document.createElement("div");list.className="taskList";
+ const footer=document.createElement("div");footer.className="plannerFooter";
+
+ add.onclick=()=>{
+  const title=name.value.trim();
+  if(!title){name.focus();return}
+  const tasks=getTasks();
+  tasks.push({id:"task_"+Date.now()+"_"+Math.random().toString(16).slice(2),title,date:date.value,time:time.value,done:false});
+  setTasks(tasks);name.value="";date.value="";time.value="";
+  renderPlanner(win);$("message").textContent="Задача добавлена";
+ };
+
+ const tasks=getTasks().sort((a,b)=>{
+  if(a.done!==b.done)return a.done?1:-1;
+  return ((a.date||"")+" "+(a.time||"")).localeCompare((b.date||"")+" "+(b.time||""));
  });
 
- savedPanel.style.display="block";
+ if(!tasks.length){
+  const empty=document.createElement("div");empty.style.cssText="text-align:center;color:#67cce8;font-size:12px;padding:20px";
+  empty.textContent="Пока нет задач";list.append(empty);
+ }
+
+ tasks.forEach(task=>{
+  const row=document.createElement("div");row.className="taskItem"+(task.done?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.className="taskCheck";check.checked=!!task.done;
+  check.onchange=()=>{
+   const all=getTasks(),item=all.find(t=>t.id===task.id);
+   if(item)item.done=check.checked;
+   setTasks(all);renderPlanner(win);
+  };
+  const info=document.createElement("div");info.className="taskInfo";
+  const title=document.createElement("div");title.className="taskName";title.textContent=task.title;
+  const due=document.createElement("div");due.className="taskDate";due.textContent=formatTaskDate(task);
+  info.append(title,due);
+
+  const buttons=document.createElement("div");buttons.className="taskButtons";
+  const edit=document.createElement("button");edit.textContent="✎";
+  edit.onclick=()=>{
+   const next=prompt("Изменить название задачи:",task.title);
+   if(next===null)return;
+   const clean=next.trim();if(!clean)return;
+   const all=getTasks(),item=all.find(t=>t.id===task.id);
+   if(item)item.title=clean;
+   setTasks(all);renderPlanner(win);
+  };
+  const del=document.createElement("button");del.textContent="×";del.className="taskDelete";
+  del.onclick=()=>moveTaskToTrash(task);
+  buttons.append(edit,del);row.append(check,info,buttons);list.append(row);
+ });
+
+ const completed=tasks.filter(t=>t.done).length;
+ footer.innerHTML="";
+ footer.textContent="Всего: "+tasks.length+" · Выполнено: "+completed;
+ content.append(form,list,footer);
 }
 
-/* ДОПОЛНИТЕЛЬНЫЕ ФУНКЦИИ */
-
-async function fullscreenMode(){
- try{
-  if(!document.fullscreenElement&&stage.requestFullscreen){
-   await stage.requestFullscreen();
-   $("message").textContent="Полный экран";
-  }else if(document.fullscreenElement){
-   await document.exitFullscreen();
-  }else{
-   $("message").textContent="Полный экран недоступен";
-  }
- }catch{$("message").textContent="Полный экран недоступен"}
+function createPlanner(){
+ const existing=windows.find(w=>w.dataset.type==="planner");
+ if(existing){existing.classList.remove("hiddenWindow");activateWindow(existing);renderPlanner(existing);return}
+ const{win}=buildWindow("ПЛАНИРОВЩИК","planner",320,440);
+ renderPlanner(win);
 }
 
-function hideAllWindows(){
- windows.forEach(w=>w.classList.add("hiddenWindow"));
- minimizedWindows=[...windows];
- activeWindow=null;
- $("message").textContent="Все окна скрыты";
+/* КОРЗИНА */
+function showTrash(){
+ trashList.replaceChildren();
+ const trash=getTrash();
+ if(!trash.length){
+  const p=document.createElement("p");p.textContent="Корзина пуста";
+  p.style.cssText="text-align:center;color:#7bdcf0;font-size:12px";
+  trashList.append(p);
+ }
+ trash.forEach(task=>{
+  const row=document.createElement("div");row.className="trashItem";
+  const label=document.createElement("span");label.textContent=task.title+" · "+formatTaskDate(task);
+  const restore=document.createElement("button");restore.textContent="Вернуть";
+  restore.onclick=()=>{
+   const items=getTrash().filter(t=>t.id!==task.id);setTrash(items);
+   const tasks=getTasks();tasks.push({...task,deletedAt:undefined});setTasks(tasks);
+   showTrash();refreshPlannerWindows();
+  };
+  const remove=document.createElement("button");remove.textContent="×";remove.className="danger";
+  remove.onclick=()=>{setTrash(getTrash().filter(t=>t.id!==task.id));showTrash()};
+  row.append(label,restore,remove);trashList.append(row);
+ });
+ trashPanel.style.display="block";
 }
+
+$("closeTrash").onclick=()=>trashPanel.style.display="none";
+$("emptyTrash").onclick=()=>{
+ if(!confirm("Окончательно удалить всё из корзины?"))return;
+ setTrash([]);showTrash();
+};
 
 /* РИСОВАНИЕ */
-
 function resizeDrawingCanvas(){
  if(!drawingCanvas)return;
- const oldWidth=drawingCanvas.width;
- const oldHeight=drawingCanvas.height;
- const newWidth=stage.clientWidth;
- const newHeight=stage.clientHeight;
-
+ const oldWidth=drawingCanvas.width,oldHeight=drawingCanvas.height;
+ const newWidth=stage.clientWidth,newHeight=stage.clientHeight;
  if(oldWidth===newWidth&&oldHeight===newHeight)return;
-
- drawingCanvas.width=newWidth;
- drawingCanvas.height=newHeight;
- redrawDrawing();
+ drawingCanvas.width=newWidth;drawingCanvas.height=newHeight;redrawDrawing();
 }
 
 function startDrawingMode(){
- drawingMode=true;
- drawingActive=false;
- currentLine=null;
- lastDrawPoint=null;
- drawingIndicator.classList.add("active");
- $("message").textContent="Рисование включено";
+ drawingMode=true;drawingActive=false;currentLine=null;lastDrawPoint=null;
+ drawingIndicator.classList.add("active");$("message").textContent="Рисование включено";
 }
-
 function stopDrawingMode(){
- drawingMode=false;
- drawingActive=false;
- currentLine=null;
- lastDrawPoint=null;
- drawingIndicator.classList.remove("active");
- $("message").textContent="Режим рисования выключен";
+ drawingMode=false;drawingActive=false;currentLine=null;lastDrawPoint=null;
+ drawingIndicator.classList.remove("active");$("message").textContent="Рисование выключено";
  redrawDrawing();
 }
-
 function clearDrawing(){
- drawingLines=[];
- currentLine=null;
- drawingActive=false;
- lastDrawPoint=null;
+ drawingLines=[];currentLine=null;drawingActive=false;lastDrawPoint=null;
  drawCtx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
  $("message").textContent="Рисунок очищен";
 }
-
 function undoDrawing(){
- if(drawingLines.length){
-  drawingLines.pop();
-  redrawDrawing();
-  $("message").textContent="Последняя линия отменена";
- }else{
-  $("message").textContent="Нет линий для отмены";
- }
+ if(drawingLines.length){drawingLines.pop();redrawDrawing();$("message").textContent="Линия отменена"}
+ else $("message").textContent="Нет линий для отмены";
 }
-
 function redrawDrawing(){
  if(!drawCtx)return;
  drawCtx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
  for(const line of drawingLines)drawLine(line);
  if(currentLine)drawLine(currentLine);
 }
-
 function drawLine(line){
  if(!line||line.length<2)return;
-
  for(let i=1;i<line.length;i++){
   const a=line[i-1],b=line[i];
   const depth=Math.max(0,Math.min(1,(a.z+b.z+1)/2));
-  const width=1.5+depth*3;
-
-  drawCtx.beginPath();
-  drawCtx.moveTo(a.x,a.y);
-  drawCtx.lineTo(b.x,b.y);
-  drawCtx.lineCap="round";
-  drawCtx.lineJoin="round";
-  drawCtx.lineWidth=width;
-  drawCtx.strokeStyle="#00eaff";
-  drawCtx.shadowColor="#00cfff";
-  drawCtx.shadowBlur=12+depth*15;
-  drawCtx.stroke();
+  drawCtx.beginPath();drawCtx.moveTo(a.x,a.y);drawCtx.lineTo(b.x,b.y);
+  drawCtx.lineCap="round";drawCtx.lineJoin="round";drawCtx.lineWidth=1.5+depth*3;
+  drawCtx.strokeStyle="#00eaff";drawCtx.shadowColor="#00cfff";
+  drawCtx.shadowBlur=12+depth*15;drawCtx.stroke();
  }
  drawCtx.shadowBlur=0;
 }
-
 function updateAirDrawing(hand){
- const p=pointToScreen(hand[8]);
- const z=Math.max(-.5,Math.min(.5,hand[8].z||0));
- const pinch=isPinching(hand);
-
- if(pinch){
-  if(!drawingActive){
-   currentLine=[];
-   drawingActive=true;
+ const p=pointToScreen(hand[8]),z=Math.max(-.5,Math.min(.5,hand[8].z||0));
+ if(isPinching(hand)){
+  if(!drawingActive){currentLine=[];drawingActive=true}
+  const point={x:p.x,y:p.y,z};
+  if(!lastDrawPoint||Math.hypot(point.x-lastDrawPoint.x,point.y-lastDrawPoint.y)>2){
+   currentLine.push(point);lastDrawPoint=point;
   }
-
-  const point={x:p.x,y:p.y,z:z};
-
-  if(!lastDrawPoint||
-     Math.hypot(point.x-lastDrawPoint.x,point.y-lastDrawPoint.y)>2){
-   currentLine.push(point);
-   lastDrawPoint=point;
-  }
-
   redrawDrawing();
  }else{
-  if(drawingActive&&currentLine&&currentLine.length>1){
-   drawingLines.push(currentLine);
-  }
-  drawingActive=false;
-  currentLine=null;
-  lastDrawPoint=null;
-  redrawDrawing();
+  if(drawingActive&&currentLine&&currentLine.length>1)drawingLines.push(currentLine);
+  drawingActive=false;currentLine=null;lastDrawPoint=null;redrawDrawing();
  }
 }
-
 function saveDrawing(){
  if(drawingActive&&currentLine&&currentLine.length>1){
-  drawingLines.push(currentLine);
-  currentLine=null;
-  drawingActive=false;
-  lastDrawPoint=null;
+  drawingLines.push(currentLine);currentLine=null;drawingActive=false;lastDrawPoint=null;
  }
-
  redrawDrawing();
-
- if(!drawingLines.length){
-  $("message").textContent="Нет рисунка для сохранения";
-  return;
- }
-
- const link=document.createElement("a");
- link.download="hand-drawing-"+Date.now()+".png";
- link.href=drawingCanvas.toDataURL("image/png");
- link.click();
-
- try{
-  localStorage.setItem(DRAWING_KEY,JSON.stringify(drawingLines));
- }catch(e){
-  $("message").textContent="PNG сохранён; память заполнена";
-  return;
- }
-
+ if(!drawingLines.length){$("message").textContent="Нет рисунка";return}
+ const link=document.createElement("a");link.download="hand-drawing-"+Date.now()+".png";
+ link.href=drawingCanvas.toDataURL("image/png");link.click();
+ try{localStorage.setItem(DRAWING_KEY,JSON.stringify(drawingLines))}
+ catch{$("message").textContent="PNG сохранён"}
  $("message").textContent="Рисунок сохранён";
 }
 
-/* ДЕЙСТВИЯ МЕНЮ */
+/* ЗАВЕРШЕНИЕ РАБОТЫ */
+function shutdown(){
+ hideMenu();
+ trashPanel.style.display="none";
+ windows.forEach(w=>w.remove());
+ windows=[];minimizedWindows=[];activeWindow=null;
+ draggingWindow=null;scaling=false;scaleWindow=null;
+ drawingMode=false;drawingActive=false;currentLine=null;lastDrawPoint=null;
+ drawingIndicator.classList.remove("active");
+ drawingLines=[];
+ drawCtx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
+ $("message").textContent="Рабочая сессия завершена";
+}
 
+/* ДЕЙСТВИЯ МЕНЮ */
 function performAction(action){
  switch(action){
-  case"create":
-   createWindow();hideMenu();break;
-  case"saved":
-   showSaved();hideMenu();break;
-  case"fullscreen":
-   hideMenu();fullscreenMode();break;
-  case"clock":
-   createClockWindow();hideMenu();break;
-  case"hide":
-   hideAllWindows();hideMenu();break;
-  case"restore":
-   restoreWindow();hideMenu();break;
-  case"delete":
-   deleteWindow(activeWindow);hideMenu();break;
-
-  case"drawingMenu":
-   setMenuPage("drawing");break;
-
-  case"startDrawing":
-   startDrawingMode();hideMenu();break;
-
-  case"saveDrawing":
-   saveDrawing();break;
-
-  case"clearDrawing":
-   clearDrawing();break;
-
-  case"undoDrawing":
-   undoDrawing();break;
-
-  case"stopDrawing":
-   stopDrawingMode();setMenuPage("main");break;
-
-  case"mainMenu":
-   setMenuPage("main");break;
+  case"drawingMenu":setMenuPage("drawing");break;
+  case"clock":createClockWindow();hideMenu();break;
+  case"calculator":createCalculator();hideMenu();break;
+  case"planner":createPlanner();hideMenu();break;
+  case"shutdown":shutdown();break;
+  case"trash":showTrash();hideMenu();break;
+  case"startDrawing":startDrawingMode();hideMenu();break;
+  case"saveDrawing":saveDrawing();break;
+  case"clearDrawing":clearDrawing();break;
+  case"undoDrawing":undoDrawing();break;
+  case"stopDrawing":stopDrawingMode();setMenuPage("main");break;
+  case"mainMenu":setMenuPage("main");break;
  }
 }
 
-/* ПАНЕЛИ */
-
-$("closeSaved").onclick=()=>savedPanel.style.display="none";
-$("cancelExit").onclick=()=>exitPanel.style.display="none";
-
-function closeAllWindows(){
- windows.forEach(w=>w.remove());
- windows=[];
- minimizedWindows=[];
- activeWindow=null;
- scaling=false;
- draggingWindow=null;
-}
-
-$("saveAndExit").onclick=()=>{
- saveAll();
- closeAllWindows();
- exitPanel.style.display="none";
- $("message").textContent="Рабочая область очищена";
-};
-
-$("exitWithoutSave").onclick=()=>{
- closeAllWindows();
- exitPanel.style.display="none";
- $("message").textContent="Рабочая область очищена";
-};
-
 /* ЖЕСТЫ */
-
 function hitTest(){
  if(!pointerVisible)return null;
  const r=stage.getBoundingClientRect();
@@ -1106,26 +867,16 @@ function hitTest(){
 }
 
 function beginGestureAction(){
- const el=hitTest();
- if(!el)return;
-
+ const el=hitTest();if(!el)return;
  const button=el.closest("button");
  if(button){button.click();return}
-
- const editor=el.closest("textarea");
- if(editor){editor.focus();return}
-
- const win=el.closest(".appWindow");
- if(!win)return;
-
+ const input=el.closest("input");
+ if(input){input.focus();return}
+ const win=el.closest(".appWindow");if(!win)return;
  activateWindow(win);
-
  if(el.closest(".windowHeader")){
-  draggingWindow=win;
-  const r=win.getBoundingClientRect();
-  const sr=stage.getBoundingClientRect();
-  dragOffsetX=cursorX-(r.left-sr.left);
-  dragOffsetY=cursorY-(r.top-sr.top);
+  draggingWindow=win;const r=win.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+  dragOffsetX=cursorX-(r.left-sr.left);dragOffsetY=cursorY-(r.top-sr.top);
  }
 }
 
@@ -1138,250 +889,144 @@ function updateDrag(){
 }
 
 function pointInsideWindow(point,win){
- const p=pointToScreen(point),r=win.getBoundingClientRect();
- const sr=stage.getBoundingClientRect();
- return p.x+sr.left>=r.left&&p.x+sr.left<=r.right&&
- p.y+sr.top>=r.top&&p.y+sr.top<=r.bottom;
+ const p=pointToScreen(point),r=win.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+ return p.x+sr.left>=r.left&&p.x+sr.left<=r.right&&p.y+sr.top>=r.top&&p.y+sr.top<=r.bottom;
 }
 
 function resizeWithTwoHands(hands){
  if(hands.length<2||!isPinching(hands[0])||!isPinching(hands[1])){
   scaling=false;scaleWindow=null;return false;
  }
-
  if(!activeWindow)return true;
-
- const p1={
-  x:(hands[0][4].x+hands[0][8].x)/2,
-  y:(hands[0][4].y+hands[0][8].y)/2
- };
- const p2={
-  x:(hands[1][4].x+hands[1][8].x)/2,
-  y:(hands[1][4].y+hands[1][8].y)/2
- };
-
+ const p1={x:(hands[0][4].x+hands[0][8].x)/2,y:(hands[0][4].y+hands[0][8].y)/2};
+ const p2={x:(hands[1][4].x+hands[1][8].x)/2,y:(hands[1][4].y+hands[1][8].y)/2};
  if(!pointInsideWindow(p1,activeWindow)||!pointInsideWindow(p2,activeWindow)){
   scaling=false;scaleWindow=null;return true;
  }
-
  if(activeWindow.dataset.maximized==="true")return true;
-
  const d=distance(p1,p2);
-
  if(!scaling||scaleWindow!==activeWindow){
-  scaling=true;scaleWindow=activeWindow;
-  scaleStartDistance=Math.max(d,.01);
-  scaleStartWidth=activeWindow.offsetWidth;
-  scaleStartHeight=activeWindow.offsetHeight;
-  return true;
+  scaling=true;scaleWindow=activeWindow;scaleStartDistance=Math.max(d,.01);
+  scaleStartWidth=activeWindow.offsetWidth;scaleStartHeight=activeWindow.offsetHeight;return true;
  }
-
  const ratio=d/scaleStartDistance;
- activeWindow.style.width=Math.max(170,Math.min(560,scaleStartWidth*ratio))+"px";
- activeWindow.style.height=Math.max(130,Math.min(430,scaleStartHeight*ratio))+"px";
+ activeWindow.style.width=Math.max(190,Math.min(560,scaleStartWidth*ratio))+"px";
+ activeWindow.style.height=Math.max(150,Math.min(600,scaleStartHeight*ratio))+"px";
  return true;
 }
 
 /* MEDIAPIPE */
-
 async function loadModel(){
  const vision=await FilesetResolver.forVisionTasks(
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
  );
-
  const options={
   baseOptions:{
    modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
    delegate:"GPU"
   },
-  runningMode:"VIDEO",
-  numHands:2,
-  minHandDetectionConfidence:.5,
-  minHandPresenceConfidence:.5,
-  minTrackingConfidence:.5
+  runningMode:"VIDEO",numHands:2,
+  minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5
  };
-
- try{
-  return await HandLandmarker.createFromOptions(vision,options);
- }catch{
-  options.baseOptions.delegate="CPU";
-  return await HandLandmarker.createFromOptions(vision,options);
- }
+ try{return await HandLandmarker.createFromOptions(vision,options)}
+ catch{options.baseOptions.delegate="CPU";return await HandLandmarker.createFromOptions(vision,options)}
 }
 
 function processFrame(now){
  if(!running)return;
-
  if(now-lastDetection>=70&&video.readyState>=2){
   lastDetection=now;
   const start=performance.now();
   const results=landmarker.detectForVideo(video,now);
   detectionLatency=performance.now()-start;
   const hands=results.landmarks||[];
-
   ctx.clearRect(0,0,canvas.width,canvas.height);
   hands.forEach((h,i)=>drawHand(h,i===0?"#00dfff":"#65aaff"));
 
   const fistIndex=hands.findIndex(isFist);
-
   if(fistIndex!==-1){
-   showMenu();
-   moveMenuWithFist(hands[fistIndex]);
-
+   showMenu();moveMenuWithFist(hands[fistIndex]);
    const control=hands[fistIndex===0?1:0];
-
    if(control){
     const tip=pointToScreen(control[8]);
-    cursorX=tip.x;cursorY=tip.y;
-    pointerVisible=true;
-    cursor.style.display="block";
-    cursor.style.left=cursorX+"px";
-    cursor.style.top=cursorY+"px";
-
+    cursorX=tip.x;cursorY=tip.y;pointerVisible=true;
+    cursor.style.display="block";cursor.style.left=cursorX+"px";cursor.style.top=cursorY+"px";
     rotateMenuWithFinger(control);
-
     const pinch=isPinching(control);
-    if(pinch&&!wasMenuPinching&&selectedAction!==-1){
-     activateSelectedAction();
-    }
+    if(pinch&&!wasMenuPinching&&selectedAction!==-1)activateSelectedAction();
     wasMenuPinching=pinch;
-
    }else{
-    pointerVisible=false;
-    cursor.style.display="none";
-    selectedAction=-1;
-    wasMenuPinching=false;
-    magicStatus.textContent="ОЖИДАНИЕ ВТОРОЙ РУКИ";
-    coreText.textContent="ОЖИДАНИЕ";
+    pointerVisible=false;cursor.style.display="none";selectedAction=-1;wasMenuPinching=false;
+    magicStatus.textContent="ОЖИДАНИЕ ВТОРОЙ РУКИ";coreText.textContent="ОЖИДАНИЕ";
     updateRadialPositions();
    }
-
-   wasPinching=false;
-   draggingWindow=null;
-   scaling=false;
-   scaleWindow=null;
-   pinchClickLocked=false;
-
+   wasPinching=false;draggingWindow=null;scaling=false;scaleWindow=null;pinchClickLocked=false;
   }else{
    hideMenu();
    const hand=hands[0];
-
    if(hand){
     const tip=pointToScreen(hand[8]);
-    cursorX=tip.x;cursorY=tip.y;
-    pointerVisible=true;
-    cursor.style.display="block";
-    cursor.style.left=cursorX+"px";
-    cursor.style.top=cursorY+"px";
-   }else{
-    pointerVisible=false;
-    cursor.style.display="none";
-   }
+    cursorX=tip.x;cursorY=tip.y;pointerVisible=true;
+    cursor.style.display="block";cursor.style.left=cursorX+"px";cursor.style.top=cursorY+"px";
+   }else{pointerVisible=false;cursor.style.display="none"}
 
    if(drawingMode){
-    if(hand){
-     updateAirDrawing(hand);
-    }else if(drawingActive){
+    if(hand)updateAirDrawing(hand);
+    else if(drawingActive){
      if(currentLine&&currentLine.length>1)drawingLines.push(currentLine);
-     drawingActive=false;
-     currentLine=null;
-     lastDrawPoint=null;
-     redrawDrawing();
+     drawingActive=false;currentLine=null;lastDrawPoint=null;redrawDrawing();
     }
-
-    wasPinching=false;
-    draggingWindow=null;
-    scaling=false;
-    scaleWindow=null;
-    pinchClickLocked=false;
-
+    wasPinching=false;draggingWindow=null;scaling=false;scaleWindow=null;pinchClickLocked=false;
    }else{
     const twoPinches=hands.length>=2&&hands.every(isPinching);
     resizeWithTwoHands(hands);
-
-    if(twoPinches){
-     draggingWindow=null;
-     wasPinching=false;
-     pinchClickLocked=true;
-    }else if(hand){
+    if(twoPinches){draggingWindow=null;wasPinching=false;pinchClickLocked=true}
+    else if(hand){
      const pinch=isPinching(hand);
-
      if(pinch&&!wasPinching&&!pinchClickLocked)beginGestureAction();
      if(pinch&&draggingWindow)updateDrag();
      if(!pinch&&wasPinching)draggingWindow=null;
-
-     wasPinching=pinch;
-     if(!pinch)pinchClickLocked=false;
+     wasPinching=pinch;if(!pinch)pinchClickLocked=false;
     }else{
-     wasPinching=false;
-     draggingWindow=null;
-     pinchClickLocked=false;
+     wasPinching=false;draggingWindow=null;pinchClickLocked=false;
     }
    }
   }
-
   $("handStatus").textContent=hands.length;
   $("latency").textContent=Math.round(detectionLatency)+" ms";
  }
-
  frameCount++;
- if(now-lastFPS>=1000){
-  $("fps").textContent=frameCount;
-  frameCount=0;
-  lastFPS=now;
- }
-
+ if(now-lastFPS>=1000){$("fps").textContent=frameCount;frameCount=0;lastFPS=now}
  requestAnimationFrame(processFrame);
 }
 
 /* КАМЕРА */
-
 async function startCamera(){
  if(running||starting)return;
- starting=true;
- $("retryCamera").style.display="none";
- $("message").textContent="Запуск...";
-
+ starting=true;$("retryCamera").style.display="none";$("message").textContent="Запуск...";
  try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Камера недоступна. Откройте сайт через HTTPS.");
-  }
-
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Камера недоступна. Откройте сайт через HTTPS.");
   const stream=await navigator.mediaDevices.getUserMedia({
-   video:{
-    facingMode:"user",
-    width:{ideal:640},
-    height:{ideal:480},
-    frameRate:{ideal:24}
-   },
+   video:{facingMode:"user",width:{ideal:640},height:{ideal:480},frameRate:{ideal:24}},
    audio:false
   });
-
-  video.srcObject=stream;
-  await video.play();
-  resizeCanvas();
-
+  video.srcObject=stream;await video.play();resizeCanvas();
   $("message").textContent="Загрузка модели...";
   landmarker=await loadModel();
-
-  running=true;
-  $("message").textContent="Активна";
-  lastDetection=0;
-  lastFPS=performance.now();
-  frameCount=0;
+  running=true;$("message").textContent="Активна";
+  lastDetection=0;lastFPS=performance.now();frameCount=0;
   requestAnimationFrame(processFrame);
-
  }catch(error){
-  $("message").textContent="Ошибка запуска";
-  $("retryCamera").style.display="block";
+  $("message").textContent="Ошибка запуска";$("retryCamera").style.display="block";
   console.error(error);
- }finally{
-  starting=false;
- }
+ }finally{starting=false}
 }
 
-$("retryCamera").addEventListener("click",startCamera);
+setInterval(()=>{
+ windows.forEach(win=>{if(win.dataset.type==="clock")updateClock(win)});
+},1000);
 
+$("retryCamera").addEventListener("click",startCamera);
 resizeCanvas();
 startCamera();
 </script>
