@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand Control</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #10131a;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h2 { margin: 18px; }
+
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+}
+
+video {
+  width: 100%;
+  display: block;
+  transform: scaleX(-1);
+  border-radius: 12px;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+
+button {
+  margin: 10px;
+  padding: 14px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #2878ff;
+  color: white;
+  font-size: 16px;
+}
+
+#status { color: #66e0a3; }
+</style>
+</head>
+
+<body>
+
+<h2>Hand Control</h2>
+
+<div class="container">
+  <video id="video" autoplay playsinline muted></video>
+  <canvas id="canvas"></canvas>
+</div>
+
+<p id="status">Камера выключена</p>
+<button id="start">Включить камеру</button>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+const status = document.getElementById("status");
+
+document.getElementById("start").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user" },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    status.textContent = "Камера работает";
+  } catch (error) {
+    status.textContent = "Ошибка: " + error.message;
+  }
+};
+</script>
+
+</body>
+</html>
+<button onclick="checkCamera()">Проверить</button>
+
+<script>
+function checkCamera() {
+  alert(
+    "HTTPS: " + window.isSecureContext +
+    "\nMediaDevices: " + !!navigator.mediaDevices +
+    "\ngetUserMedia: " +
+    !!(navigator.mediaDevices &&
+       navigator.mediaDevices.getUserMedia)
+  );
+}
+</script>
