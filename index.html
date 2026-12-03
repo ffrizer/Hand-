@@ -15,25 +15,25 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 #camera{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #desktop{position:absolute;inset:0;pointer-events:none;z-index:10}
 
-/* АНИМАЦИИ ОКОН */
-@keyframes windowAppear{
- from{opacity:0;transform:scale(.78) translateY(15px);filter:blur(8px)}
- to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
-}
-@keyframes windowDisappear{
- from{opacity:1;transform:scale(1);filter:blur(0)}
- to{opacity:0;transform:scale(.78);filter:blur(8px)}
-}
+@keyframes windowAppear{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes windowDisappear{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.94)}}
+
 .appWindow{
  position:absolute;left:25px;top:40px;width:290px;height:300px;
  min-width:190px;min-height:150px;display:flex;flex-direction:column;
  overflow:hidden;background:rgba(2,15,35,.96);
  border:1px solid #00cfff;border-radius:10px;
- box-shadow:0 0 18px #007bff55;pointer-events:auto;touch-action:none;
- animation:windowAppear .3s cubic-bezier(.2,.8,.2,1) both;
+ box-shadow:0 0 12px #007bff44;pointer-events:auto;touch-action:none;
+ animation:windowAppear .16s ease-out both;
 }
-.appWindow.closing{animation:windowDisappear .22s ease forwards;pointer-events:none}
-.appWindow.activeWindow{border-color:#a4f6ff;box-shadow:0 0 23px #00cfff88}
+.appWindow.closing{animation:windowDisappear .12s ease forwards;pointer-events:none}
+.appWindow.activeWindow{border-color:#a4f6ff;box-shadow:0 0 15px #00cfff66}
+.appWindow.throwing{
+ animation:none!important;
+ transition:transform .18s ease-out,opacity .18s ease-out;
+ transform:translate(var(--throw-x),var(--throw-y)) scale(.86);
+ opacity:0;pointer-events:none;
+}
 .windowHeader{
  height:38px;min-height:38px;background:linear-gradient(90deg,#06345b,#075c83);
  border-bottom:1px solid #00cfff;display:flex;align-items:center;
@@ -46,12 +46,10 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .windowContent{padding:10px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .hiddenWindow{display:none!important}
 
-/* ЧАСЫ */
 .clockContent{align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,rgba(0,100,160,.2),transparent 75%)}
-.clockTime{font-size:clamp(35px,10vw,55px);letter-spacing:3px;text-shadow:0 0 15px #00cfff;font-variant-numeric:tabular-nums}
+.clockTime{font-size:clamp(35px,10vw,55px);letter-spacing:3px;text-shadow:0 0 10px #00cfff;font-variant-numeric:tabular-nums}
 .clockDate{font-size:12px;color:#65dfff;text-transform:capitalize}
 
-/* КАЛЬКУЛЯТОР */
 .calcDisplay{padding:10px;background:#001326;border:1px solid #087ca8;border-radius:7px;text-align:right}
 .calcExpression{font-size:12px;color:#62cce8;min-height:16px}
 .calcResult{font-size:27px;overflow:hidden}
@@ -62,7 +60,6 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .calcGrid .equals{background:#087c65}
 .calcHistory{max-height:50px;overflow:auto;font-size:10px;color:#80dff3}
 
-/* ПЛАНИРОВЩИК */
 .plannerForm{display:flex;flex-direction:column;gap:6px}
 .plannerForm input{width:100%;padding:8px;background:#001326;color:white;border:1px solid #087ca8;border-radius:6px}
 .taskList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
@@ -76,34 +73,23 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .taskItem input{width:16px}
 .taskFooter{font-size:10px;color:#65cce8}
 
-/* КРУГОВОЕ МЕНЮ */
 #gestureMenu{
  position:absolute;z-index:50;display:none;width:300px;height:300px;
- transform:translate(-50%,-50%);pointer-events:none;
- filter:drop-shadow(0 0 14px #00cfff);
- opacity:0;
+ transform:translate(-50%,-50%);pointer-events:none;opacity:0;
 }
-@keyframes menuAppear{
- 0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-45deg);filter:drop-shadow(0 0 35px #00eaff) blur(5px)}
- 65%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(5deg)}
- 100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
-}
-@keyframes menuDisappear{
- from{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);filter:drop-shadow(0 0 15px #00cfff)}
- to{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(45deg);filter:drop-shadow(0 0 35px #00eaff) blur(5px)}
-}
-#gestureMenu.opening{animation:menuAppear .38s cubic-bezier(.2,.8,.2,1) forwards}
-#gestureMenu.closing{animation:menuDisappear .25s ease-in forwards}
-
+@keyframes menuAppear{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes menuDisappear{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(.82)}}
+#gestureMenu.opening{animation:menuAppear .16s ease-out forwards}
+#gestureMenu.closing{animation:menuDisappear .12s ease-in forwards}
 .magicWheel{position:absolute;inset:0;border-radius:50%}
 .magicRing{position:absolute;border-radius:50%;pointer-events:none}
-.ringOuter{inset:2px;border:2px solid #00cfff;box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55}
+.ringOuter{inset:2px;border:2px solid #00cfff;box-shadow:0 0 8px #00cfff}
 .ringMiddle{inset:18px;border:1px dashed #36eaff}
 .ringInner{inset:43px;border:2px solid #00aaff}
 .ringCore{
  position:absolute;inset:103px;border-radius:50%;border:2px solid #50eaff;
  background:radial-gradient(circle,rgba(0,220,255,.35),rgba(0,35,75,.85));
- box-shadow:0 0 25px #00bfff
+ box-shadow:0 0 14px #00bfff
 }
 .coreText{
  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -115,97 +101,66 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
  color:#b9f5ff;font-size:9px;font-weight:bold;display:flex;
  align-items:center;justify-content:center;text-align:center;pointer-events:none
 }
-.magicItem.selected{
- background:#008fbd;border:2px solid white;
- box-shadow:0 0 18px #00eaff;
- transform:translate(-50%,-50%) scale(1.1)!important
-}
-#magicStatus{
- position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
- font-size:10px;white-space:nowrap;color:#7defff
-}
+.magicItem.selected{background:#008fbd;border:2px solid white;box-shadow:0 0 10px #00eaff;transform:translate(-50%,-50%) scale(1.06)!important}
+#magicStatus{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:#7defff}
 
-/* РИСОВАНИЕ */
 #drawingCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:39;pointer-events:none}
 #drawingIndicator{
  position:absolute;z-index:46;left:50%;bottom:85px;transform:translateX(-50%);
  display:none;padding:8px 14px;border:1px solid #00dfff;border-radius:20px;
  background:rgba(0,20,40,.8);color:#8af3ff;font-size:11px;
- box-shadow:0 0 12px #00bfff66
 }
 #drawingIndicator.active{display:block}
 
-/* КОРЗИНА */
 #trashPanel{
  position:absolute;z-index:55;display:none;top:50%;left:50%;
  transform:translate(-50%,-50%);width:min(90%,380px);max-height:80%;
  overflow:auto;padding:14px;border:1px solid #00d9ff;border-radius:13px;
- background:rgba(2,15,35,.98);box-shadow:0 0 20px #00bfff55
+ background:rgba(2,15,35,.98);box-shadow:0 0 14px #00bfff44
 }
 #trashPanel h3{text-align:center;color:#00eaff}
 .trashItem{display:flex;align-items:center;gap:6px;margin:7px 0;padding:8px;background:#12334f;border-radius:7px}
 .trashItem span{flex:1;font-size:11px;overflow-wrap:anywhere}
 .trashItem button{font-size:10px;padding:5px}
 
-/* СТАТИСТИКА */
 #stats{
- position:absolute;z-index:60;
- top:calc(env(safe-area-inset-top) + 12px);
- right:calc(env(safe-area-inset-right) + 12px);
- width:135px;padding:10px 12px;
- display:flex;flex-direction:column;gap:5px;
- background:rgba(0,15,35,.12);
- border:1px solid rgba(0,220,255,.55);
- border-radius:12px;
- backdrop-filter:blur(2px);
- -webkit-backdrop-filter:blur(2px);
- box-shadow:0 0 8px rgba(0,210,255,.25),inset 0 0 12px rgba(0,210,255,.08);
- font-size:10px;pointer-events:none
+ position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 12px);
+ right:calc(env(safe-area-inset-right) + 12px);width:135px;padding:10px 12px;
+ display:flex;flex-direction:column;gap:5px;background:rgba(0,15,35,.22);
+ border:1px solid rgba(0,220,255,.55);border-radius:12px;
+ box-shadow:0 0 7px rgba(0,210,255,.2);font-size:10px;pointer-events:none
 }
-.statLine{display:flex;justify-content:space-between;align-items:center;color:#8beaff;white-space:nowrap;text-shadow:0 0 6px #00bfff}
-.statValue{color:#e0fbff;font-weight:bold;text-shadow:0 0 8px #00dfff;font-variant-numeric:tabular-nums}
+.statLine{display:flex;justify-content:space-between;align-items:center;color:#8beaff;white-space:nowrap;text-shadow:0 0 5px #00bfff}
+.statValue{color:#e0fbff;font-weight:bold;text-shadow:0 0 5px #00dfff;font-variant-numeric:tabular-nums}
 
-/* ПАНЕЛЬ ЗАДАЧ */
 #taskbar{
  position:absolute;z-index:65;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);
- transform:translateX(-50%) translateY(100px);
- min-height:54px;max-width:calc(100% - 24px);
- display:flex;align-items:center;justify-content:center;gap:8px;
- padding:7px 11px;border:1px solid rgba(0,220,255,.65);
- border-radius:15px;background:rgba(0,18,38,.35);
- backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
- box-shadow:0 0 14px #00bfff33,inset 0 0 12px #00bfff12;
- opacity:0;pointer-events:none;
- transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1);
+ transform:translateX(-50%) translateY(70px);min-height:54px;max-width:calc(100% - 24px);
+ display:flex;align-items:center;justify-content:center;gap:8px;padding:7px 11px;
+ border:1px solid rgba(0,220,255,.65);border-radius:15px;
+ background:rgba(0,18,38,.65);box-shadow:0 0 10px #00bfff22;
+ opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;
 }
 #taskbar.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 #taskbarItems{display:flex;align-items:center;justify-content:center;gap:7px;overflow-x:auto;max-width:100%}
 .taskbarButton{
- position:relative;flex:0 0 auto;min-width:43px;height:38px;
- padding:5px 9px;border:1px solid #087fa9;border-radius:9px;
- background:rgba(0,54,85,.65);color:#8cecff;font-size:10px;
- display:flex;align-items:center;justify-content:center;gap:5px;
- transition:background .2s,box-shadow .2s,transform .2s;
+ position:relative;flex:0 0 auto;min-width:43px;height:38px;padding:5px 9px;
+ border:1px solid #087fa9;border-radius:9px;background:rgba(0,54,85,.75);
+ color:#8cecff;font-size:10px;display:flex;align-items:center;justify-content:center;gap:5px;
 }
-.taskbarButton:active{transform:scale(.92)}
-.taskbarButton.current{
- background:rgba(0,150,195,.55);border-color:#a9f7ff;
- box-shadow:0 0 12px #00dfff88
-}
-.taskbarButton.minimized{opacity:.5}
+.taskbarButton.current{background:rgba(0,150,195,.55);border-color:#a9f7ff}
+.taskbarButton.minimized{opacity:.55}
 .taskbarButton.current:after{
  content:"";position:absolute;bottom:-4px;left:30%;width:40%;height:2px;
- border-radius:3px;background:#7ef5ff;box-shadow:0 0 7px #00dfff
+ border-radius:3px;background:#7ef5ff
 }
 .taskbarEmpty{font-size:10px;color:#5fbdd5;white-space:nowrap}
 .taskbarIcon{font-size:15px}
 
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #gestureCursor{
- position:absolute;z-index:45;width:10px;height:10px;
- border:2px solid #00eaff;border-radius:50%;
- transform:translate(-50%,-50%);display:none;pointer-events:none;
- box-shadow:0 0 8px #00dfff
+ position:absolute;z-index:45;width:10px;height:10px;border:2px solid #00eaff;
+ border-radius:50%;transform:translate(-50%,-50%);display:none;pointer-events:none
 }
 #retryCamera{position:absolute;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
 
@@ -252,12 +207,7 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
  <div class="statLine">КАМЕРА <span class="statValue" id="message">Запуск...</span></div>
 </div>
 
-<div id="taskbar">
- <div id="taskbarItems">
-  <span class="taskbarEmpty">Окна не открыты</span>
- </div>
-</div>
-
+<div id="taskbar"><div id="taskbarItems"><span class="taskbarEmpty">Окна не открыты</span></div></div>
 <button id="retryCamera">Повторить запуск камеры</button>
 <canvas id="overlay"></canvas>
 <div id="gestureCursor"></div>
@@ -285,6 +235,12 @@ let menuCenter={x:150,y:150},actions=[],buttons=[];
 let wasPinching=false,wasMenuPinching=false;
 let windows=[],activeWindow=null,draggingWindow=null;
 let dragOffsetX=0,dragOffsetY=0,cursorX=0,cursorY=0;
+
+/* ДАННЫЕ ДЛЯ БРОСКА */
+let dragLastX=0,dragLastY=0,dragLastTime=0;
+let dragStartX=0,dragStartY=0;
+let dragVelocityX=0,dragVelocityY=0;
+
 let drawingMode=false,drawingActive=false,drawingLines=[],currentLine=null,lastDrawPoint=null;
 
 const TASKS_KEY="handControlTasks",TRASH_KEY="handControlTrash";
@@ -412,17 +368,12 @@ function selectMenu(hand){
  const r=Math.hypot(dx,dy);
  let best=-1,bestD=Infinity;
 
- if(r<48){
-  selectedAction=-2;
- }else if(r<65||r>180){
-  selectedAction=-1;
- }else{
+ if(r<48)selectedAction=-2;
+ else if(r<65||r>180)selectedAction=-1;
+ else{
   actions.forEach((a,i)=>{
    const angle=(-90+i*360/actions.length)*Math.PI/180;
-   const d=Math.hypot(
-    p.x-menuCenter.x-Math.cos(angle)*119,
-    p.y-menuCenter.y-Math.sin(angle)*119
-   );
+   const d=Math.hypot(p.x-menuCenter.x-Math.cos(angle)*119,p.y-menuCenter.y-Math.sin(angle)*119);
    if(d<bestD){bestD=d;best=i}
   });
   selectedAction=bestD<58?best:-1;
@@ -450,14 +401,11 @@ function trash(){return read(TRASH_KEY)}
 
 /* ПАНЕЛЬ ЗАДАЧ */
 function getWindowIcon(type){
- return{
-  clock:"◷",calculator:"▦",planner:"☷"
- }[type]||"▣";
+ return{clock:"◷",calculator:"▦",planner:"☷"}[type]||"▣";
 }
 
 function updateTaskbar(){
  taskbarItems.replaceChildren();
-
  const visibleWindows=windows.filter(w=>w.isConnected);
 
  if(!visibleWindows.length){
@@ -483,11 +431,14 @@ function updateTaskbar(){
 
   const label=document.createElement("span");
   label.textContent=w.dataset.title||"Окно";
-
   b.append(icon,label);
+
   b.onclick=()=>{
    if(w.classList.contains("hiddenWindow")){
-    w.classList.remove("hiddenWindow");
+    w.classList.remove("hiddenWindow","throwing");
+    w.style.transform="";
+    w.style.opacity="";
+    w.style.transition="";
     w.style.animation="none";
     void w.offsetWidth;
     w.style.animation="";
@@ -495,9 +446,7 @@ function updateTaskbar(){
    }else if(activeWindow===w){
     w.classList.add("hiddenWindow");
     activeWindow=null;
-   }else{
-    activateWindow(w);
-   }
+   }else activateWindow(w);
    updateTaskbar();
   };
   taskbarItems.append(b);
@@ -520,7 +469,105 @@ function closeWindow(w){
   if(activeWindow===w)activeWindow=windows.filter(x=>!x.classList.contains("hiddenWindow")).at(-1)||null;
   if(activeWindow)activateWindow(activeWindow);
   else updateTaskbar();
- },230);
+ },140);
+}
+
+/* ЗАХВАТ ОКНА */
+function beginWindowDrag(w){
+ if(!w||w.classList.contains("hiddenWindow"))return;
+
+ draggingWindow=w;
+ dragStartX=cursorX;
+ dragStartY=cursorY;
+ dragLastX=cursorX;
+ dragLastY=cursorY;
+ dragLastTime=performance.now();
+ dragVelocityX=0;
+ dragVelocityY=0;
+
+ let r=w.getBoundingClientRect();
+ let s=stage.getBoundingClientRect();
+ dragOffsetX=cursorX-(r.left-s.left);
+ dragOffsetY=cursorY-(r.top-s.top);
+}
+
+/* ПЕРЕМЕЩЕНИЕ БЕЗ ОГРАНИЧЕНИЙ ПО КРАЯМ */
+function updateDrag(now){
+ if(!draggingWindow)return;
+
+ let x=cursorX-dragOffsetX;
+ let y=cursorY-dragOffsetY;
+
+ /* Убраны ограничения Math.max/Math.min.
+    Окно теперь может уходить за края экрана. */
+ draggingWindow.style.left=x+"px";
+ draggingWindow.style.top=y+"px";
+
+ let dt=Math.max(1,now-dragLastTime);
+ let vx=(cursorX-dragLastX)/dt*1000;
+ let vy=(cursorY-dragLastY)/dt*1000;
+
+ dragVelocityX=dragVelocityX*.35+vx*.65;
+ dragVelocityY=dragVelocityY*.35+vy*.65;
+
+ dragLastX=cursorX;
+ dragLastY=cursorY;
+ dragLastTime=now;
+}
+
+/* БРОСОК ОКНА */
+function throwWindow(w){
+ if(!w||!w.isConnected)return;
+
+ const speed=Math.hypot(dragVelocityX,dragVelocityY);
+ const moved=Math.hypot(cursorX-dragStartX,cursorY-dragStartY);
+
+ if(speed<350||moved<30)return;
+
+ let dx=dragVelocityX;
+ let dy=dragVelocityY;
+ let length=Math.hypot(dx,dy);
+ if(length<1)return;
+
+ dx/=length;
+ dy/=length;
+
+ const distance=Math.max(stage.clientWidth,stage.clientHeight)+Math.max(w.offsetWidth,w.offsetHeight)+100;
+
+ w.style.setProperty("--throw-x",(dx*distance)+"px");
+ w.style.setProperty("--throw-y",(dy*distance)+"px");
+ w.style.animation="none";
+ void w.offsetWidth;
+ w.classList.add("throwing");
+
+ if(activeWindow===w)activeWindow=null;
+
+ setTimeout(()=>{
+  if(!w.isConnected)return;
+
+  w.classList.remove("throwing");
+  w.classList.add("hiddenWindow");
+
+  w.style.removeProperty("--throw-x");
+  w.style.removeProperty("--throw-y");
+  w.style.transform="";
+  w.style.opacity="";
+  w.style.transition="";
+  w.style.animation="";
+
+  if(!activeWindow){
+   activeWindow=windows.filter(x=>x.isConnected&&!x.classList.contains("hiddenWindow")).at(-1)||null;
+  }
+  if(activeWindow)activateWindow(activeWindow);
+  else updateTaskbar();
+ },200);
+}
+
+function finishWindowDrag(){
+ if(!draggingWindow)return;
+ const w=draggingWindow;
+ draggingWindow=null;
+ throwWindow(w);
 }
 
 function createWindow(title,type,width=300,height=300){
@@ -546,11 +593,13 @@ function createWindow(title,type,width=300,height=300){
   let b=document.createElement("button");
   b.textContent=text;b.className=cls;b.onclick=fn;controls.append(b);
  };
+
  control("—","minBtn",()=>{
   w.classList.add("hiddenWindow");
   if(activeWindow===w)activeWindow=null;
   updateTaskbar();
  });
+
  control("□","maxBtn",()=>{
   if(w.dataset.max==="1"){
    w.style.cssText=w.dataset.old;
@@ -561,6 +610,7 @@ function createWindow(title,type,width=300,height=300){
    w.dataset.max="1";
   }
  });
+
  control("×","closeBtn",()=>closeWindow(w));
 
  head.append(name,controls);
@@ -570,16 +620,7 @@ function createWindow(title,type,width=300,height=300){
  desktop.append(w);
  windows.push(w);
  activateWindow(w);
-
- head.addEventListener("pointerdown",e=>{
-  if(e.target.closest("button"))return;
-  draggingWindow=w;
-  let r=w.getBoundingClientRect(),s=stage.getBoundingClientRect();
-  dragOffsetX=e.clientX-r.left;
-  dragOffsetY=e.clientY-r.top;
- });
  w.addEventListener("pointerdown",()=>activateWindow(w));
-
  updateTaskbar();
  return{win:w,content};
 }
@@ -804,7 +845,7 @@ function redraw(){
   dctx.lineWidth=3;
   dctx.lineCap="round";
   dctx.shadowColor="#00cfff";
-  dctx.shadowBlur=12;
+  dctx.shadowBlur=6;
   dctx.stroke();
  });
  dctx.shadowBlur=0;
@@ -823,10 +864,7 @@ function updateDrawing(hand){
   currentLine=null;lastDrawPoint=null;drawingActive=false;redraw();
  }
 }
-function startDrawing(){
- drawingMode=true;
- drawIndicator.classList.add("active");
-}
+function startDrawing(){drawingMode=true;drawIndicator.classList.add("active")}
 function stopDrawing(){
  drawingMode=false;drawingActive=false;currentLine=null;lastDrawPoint=null;
  drawIndicator.classList.remove("active");
@@ -841,9 +879,7 @@ function saveDrawing(){
  a.href=drawingCanvas.toDataURL();
  a.click();
 }
-function clearDrawing(){
- drawingLines=[];currentLine=null;drawingActive=false;lastDrawPoint=null;redraw();
-}
+function clearDrawing(){drawingLines=[];currentLine=null;drawingActive=false;lastDrawPoint=null;redraw()}
 function undoDrawing(){drawingLines.pop();redraw()}
 
 /* ЗАВЕРШЕНИЕ РАБОТЫ */
@@ -854,7 +890,7 @@ function shutdown(){
  setTimeout(()=>{
   menu.style.display="none";
   menu.classList.remove("closing");
- },250);
+ },140);
 
  windows.forEach(w=>w.remove());
  windows=[];activeWindow=null;draggingWindow=null;
@@ -884,18 +920,12 @@ function runAction(action){
  }
 }
 
-/* УПРАВЛЕНИЕ ОКНАМИ */
+/* ПОИСК ЭЛЕМЕНТА ПОД КУРСОРОМ */
 function elementAtCursor(){
  return document.elementFromPoint(
   cursorX+stage.getBoundingClientRect().left,
   cursorY+stage.getBoundingClientRect().top
  );
-}
-function updateDrag(){
- if(!draggingWindow)return;
- let x=cursorX-dragOffsetX,y=cursorY-dragOffsetY;
- draggingWindow.style.left=Math.max(0,Math.min(stage.clientWidth-draggingWindow.offsetWidth,x))+"px";
- draggingWindow.style.top=Math.max(0,Math.min(stage.clientHeight-draggingWindow.offsetHeight,y))+"px";
 }
 
 /* РАСПОЗНАВАНИЕ ЖЕСТОВ */
@@ -946,9 +976,7 @@ function processFrame(now){
     cursorX=p.x;cursorY=p.y;
     cursor.style.display="block";
     cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
-   }else{
-    cursor.style.display="none";
-   }
+   }else cursor.style.display="none";
 
    if(drawingMode){
     if(hand)updateDrawing(hand);
@@ -957,8 +985,10 @@ function processFrame(now){
      currentLine=null;drawingActive=false;lastDrawPoint=null;redraw();
     }
     wasPinching=false;
+    draggingWindow=null;
    }else if(hand){
     let pin=pinch(hand);
+
     if(pin&&!wasPinching){
      let el=elementAtCursor();
      let b=el?.closest("button");
@@ -970,19 +1000,19 @@ function processFrame(now){
      else if(w){
       activateWindow(w);
       let head=el.closest(".windowHeader");
-      if(head){
-       draggingWindow=w;
-       let r=w.getBoundingClientRect();
-       dragOffsetX=cursorX-(r.left-stage.getBoundingClientRect().left);
-       dragOffsetY=cursorY-(r.top-stage.getBoundingClientRect().top);
-      }
+      if(head&&!el.closest(".windowButtons"))beginWindowDrag(w);
      }
     }
-    if(pin&&draggingWindow)updateDrag();
-    if(!pin&&wasPinching)draggingWindow=null;
+
+    if(pin&&draggingWindow)updateDrag(now);
+
+    if(!pin&&wasPinching&&draggingWindow)finishWindowDrag();
+
     wasPinching=pin;
    }else{
-    wasPinching=false;draggingWindow=null;
+    if(wasPinching&&draggingWindow)finishWindowDrag();
+    wasPinching=false;
+    draggingWindow=null;
    }
   }
 
@@ -1040,9 +1070,7 @@ async function startCamera(){
   $("message").textContent="ОШИБКА";
   $("retryCamera").style.display="block";
   console.error(e);
- }finally{
-  starting=false;
- }
+ }finally{starting=false}
 }
 
 $("retryCamera").onclick=()=>{
