@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hand Control</title>
+
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#dffaff;font-family:Arial,sans-serif}
@@ -14,14 +15,25 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 #camera{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #desktop{position:absolute;inset:0;pointer-events:none;z-index:10}
 
-/* ОКНА */
+/* АНИМАЦИИ ОКОН */
+@keyframes windowAppear{
+ from{opacity:0;transform:scale(.78) translateY(15px);filter:blur(8px)}
+ to{opacity:1;transform:scale(1) translateY(0);filter:blur(0)}
+}
+@keyframes windowDisappear{
+ from{opacity:1;transform:scale(1);filter:blur(0)}
+ to{opacity:0;transform:scale(.78);filter:blur(8px)}
+}
 .appWindow{
  position:absolute;left:25px;top:40px;width:290px;height:300px;
  min-width:190px;min-height:150px;display:flex;flex-direction:column;
  overflow:hidden;background:rgba(2,15,35,.96);
  border:1px solid #00cfff;border-radius:10px;
- box-shadow:0 0 18px #007bff55;pointer-events:auto;touch-action:none
+ box-shadow:0 0 18px #007bff55;pointer-events:auto;touch-action:none;
+ animation:windowAppear .3s cubic-bezier(.2,.8,.2,1) both;
 }
+.appWindow.closing{animation:windowDisappear .22s ease forwards;pointer-events:none}
+.appWindow.activeWindow{border-color:#a4f6ff;box-shadow:0 0 23px #00cfff88}
 .windowHeader{
  height:38px;min-height:38px;background:linear-gradient(90deg,#06345b,#075c83);
  border-bottom:1px solid #00cfff;display:flex;align-items:center;
@@ -68,8 +80,21 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 #gestureMenu{
  position:absolute;z-index:50;display:none;width:300px;height:300px;
  transform:translate(-50%,-50%);pointer-events:none;
- filter:drop-shadow(0 0 14px #00cfff)
+ filter:drop-shadow(0 0 14px #00cfff);
+ opacity:0;
 }
+@keyframes menuAppear{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(-45deg);filter:drop-shadow(0 0 35px #00eaff) blur(5px)}
+ 65%{opacity:1;transform:translate(-50%,-50%) scale(1.08) rotate(5deg)}
+ 100%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+}
+@keyframes menuDisappear{
+ from{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);filter:drop-shadow(0 0 15px #00cfff)}
+ to{opacity:0;transform:translate(-50%,-50%) scale(.15) rotate(45deg);filter:drop-shadow(0 0 35px #00eaff) blur(5px)}
+}
+#gestureMenu.opening{animation:menuAppear .38s cubic-bezier(.2,.8,.2,1) forwards}
+#gestureMenu.closing{animation:menuDisappear .25s ease-in forwards}
+
 .magicWheel{position:absolute;inset:0;border-radius:50%}
 .magicRing{position:absolute;border-radius:50%;pointer-events:none}
 .ringOuter{inset:2px;border:2px solid #00cfff;box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55}
@@ -103,7 +128,7 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 /* РИСОВАНИЕ */
 #drawingCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:39;pointer-events:none}
 #drawingIndicator{
- position:absolute;z-index:46;left:50%;bottom:24px;transform:translateX(-50%);
+ position:absolute;z-index:46;left:50%;bottom:85px;transform:translateX(-50%);
  display:none;padding:8px 14px;border:1px solid #00dfff;border-radius:20px;
  background:rgba(0,20,40,.8);color:#8af3ff;font-size:11px;
  box-shadow:0 0 12px #00bfff66
@@ -122,7 +147,7 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .trashItem span{flex:1;font-size:11px;overflow-wrap:anywhere}
 .trashItem button{font-size:10px;padding:5px}
 
-/* ПРОЗРАЧНАЯ СТАТИСТИКА */
+/* СТАТИСТИКА */
 #stats{
  position:absolute;z-index:60;
  top:calc(env(safe-area-inset-top) + 12px);
@@ -137,11 +162,43 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
  box-shadow:0 0 8px rgba(0,210,255,.25),inset 0 0 12px rgba(0,210,255,.08);
  font-size:10px;pointer-events:none
 }
-.statLine{
- display:flex;justify-content:space-between;align-items:center;
- color:#8beaff;white-space:nowrap;text-shadow:0 0 6px #00bfff
-}
+.statLine{display:flex;justify-content:space-between;align-items:center;color:#8beaff;white-space:nowrap;text-shadow:0 0 6px #00bfff}
 .statValue{color:#e0fbff;font-weight:bold;text-shadow:0 0 8px #00dfff;font-variant-numeric:tabular-nums}
+
+/* ПАНЕЛЬ ЗАДАЧ */
+#taskbar{
+ position:absolute;z-index:65;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);
+ transform:translateX(-50%) translateY(100px);
+ min-height:54px;max-width:calc(100% - 24px);
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ padding:7px 11px;border:1px solid rgba(0,220,255,.65);
+ border-radius:15px;background:rgba(0,18,38,.35);
+ backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ box-shadow:0 0 14px #00bfff33,inset 0 0 12px #00bfff12;
+ opacity:0;pointer-events:none;
+ transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1);
+}
+#taskbar.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+#taskbarItems{display:flex;align-items:center;justify-content:center;gap:7px;overflow-x:auto;max-width:100%}
+.taskbarButton{
+ position:relative;flex:0 0 auto;min-width:43px;height:38px;
+ padding:5px 9px;border:1px solid #087fa9;border-radius:9px;
+ background:rgba(0,54,85,.65);color:#8cecff;font-size:10px;
+ display:flex;align-items:center;justify-content:center;gap:5px;
+ transition:background .2s,box-shadow .2s,transform .2s;
+}
+.taskbarButton:active{transform:scale(.92)}
+.taskbarButton.current{
+ background:rgba(0,150,195,.55);border-color:#a9f7ff;
+ box-shadow:0 0 12px #00dfff88
+}
+.taskbarButton.minimized{opacity:.5}
+.taskbarButton.current:after{
+ content:"";position:absolute;bottom:-4px;left:30%;width:40%;height:2px;
+ border-radius:3px;background:#7ef5ff;box-shadow:0 0 7px #00dfff
+}
+.taskbarEmpty{font-size:10px;color:#5fbdd5;white-space:nowrap}
+.taskbarIcon{font-size:15px}
 
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #gestureCursor{
@@ -150,12 +207,18 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
  transform:translate(-50%,-50%);display:none;pointer-events:none;
  box-shadow:0 0 8px #00dfff
 }
-#retryCamera{
- position:absolute;z-index:70;left:50%;top:50%;
- transform:translate(-50%,-50%);display:none
+#retryCamera{position:absolute;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+
+@media(max-width:500px){
+ .appWindow{max-width:calc(100vw - 12px);max-height:calc(100vh - 100px)}
+ #gestureMenu{width:270px;height:270px}
+ .magicItem{width:79px;height:43px;font-size:8px}
+ .ringCore{inset:92px}
+ .taskbarButton{min-width:38px;padding:4px 7px}
 }
 </style>
 </head>
+
 <body>
 <div id="stage">
 <video id="camera" autoplay playsinline muted></video>
@@ -189,6 +252,12 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
  <div class="statLine">КАМЕРА <span class="statValue" id="message">Запуск...</span></div>
 </div>
 
+<div id="taskbar">
+ <div id="taskbarItems">
+  <span class="taskbarEmpty">Окна не открыты</span>
+ </div>
+</div>
+
 <button id="retryCamera">Повторить запуск камеры</button>
 <canvas id="overlay"></canvas>
 <div id="gestureCursor"></div>
@@ -202,6 +271,7 @@ const video=$("camera"),stage=$("stage"),canvas=$("overlay"),ctx=canvas.getConte
 const desktop=$("desktop"),menu=$("gestureMenu"),magicItems=$("magicItems");
 const cursor=$("gestureCursor"),drawIndicator=$("drawingIndicator");
 const trashPanel=$("trashPanel"),trashList=$("trashList");
+const taskbar=$("taskbar"),taskbarItems=$("taskbarItems");
 
 const drawingCanvas=document.createElement("canvas");
 drawingCanvas.id="drawingCanvas";
@@ -214,7 +284,7 @@ let menuOpen=false,menuPage="main",selectedAction=-1;
 let menuCenter={x:150,y:150},actions=[],buttons=[];
 let wasPinching=false,wasMenuPinching=false;
 let windows=[],activeWindow=null,draggingWindow=null;
-let dragOffsetX=0,dragOffsetY=0,pointerVisible=false,cursorX=0,cursorY=0;
+let dragOffsetX=0,dragOffsetY=0,cursorX=0,cursorY=0;
 let drawingMode=false,drawingActive=false,drawingLines=[],currentLine=null,lastDrawPoint=null;
 
 const TASKS_KEY="handControlTasks",TRASH_KEY="handControlTrash";
@@ -270,7 +340,7 @@ function drawHand(h,color){
  }
 }
 
-/* КРУГОВОЕ МЕНЮ */
+/* МЕНЮ */
 function setMenuPage(page){
  menuPage=page;
  actions=page==="drawing"?DRAW:MAIN;
@@ -302,23 +372,33 @@ function updateRadial(){
 function showMenu(){
  if(menuOpen)return;
  menuOpen=true;
+ menu.classList.remove("closing");
  menu.style.display="block";
  menuCenter={x:stage.clientWidth/2,y:stage.clientHeight/2};
  menu.style.left=menuCenter.x+"px";
  menu.style.top=menuCenter.y+"px";
  setMenuPage("main");
+ requestAnimationFrame(()=>menu.classList.add("opening"));
 }
 
 function hideMenu(){
+ if(!menuOpen)return;
  menuOpen=false;
- menu.style.display="none";
- selectedAction=-1;
+ menu.classList.remove("opening");
+ menu.classList.add("closing");
  wasMenuPinching=false;
+ const finish=()=>{
+  if(!menuOpen){
+   menu.style.display="none";
+   menu.classList.remove("closing");
+  }
+ };
+ menu.addEventListener("animationend",finish,{once:true});
 }
 
 function moveMenuWithFist(hand){
  const p=screenPoint(hand[9]);
- const half=155;
+ const half=145;
  const x=Math.max(half,Math.min(stage.clientWidth-half,p.x));
  const y=Math.max(half,Math.min(stage.clientHeight-half,p.y));
  menuCenter={x,y};
@@ -368,17 +448,86 @@ function write(key,v){localStorage.setItem(key,JSON.stringify(v))}
 function tasks(){return read(TASKS_KEY)}
 function trash(){return read(TRASH_KEY)}
 
+/* ПАНЕЛЬ ЗАДАЧ */
+function getWindowIcon(type){
+ return{
+  clock:"◷",calculator:"▦",planner:"☷"
+ }[type]||"▣";
+}
+
+function updateTaskbar(){
+ taskbarItems.replaceChildren();
+
+ const visibleWindows=windows.filter(w=>w.isConnected);
+
+ if(!visibleWindows.length){
+  let empty=document.createElement("span");
+  empty.className="taskbarEmpty";
+  empty.textContent="Окна не открыты";
+  taskbarItems.append(empty);
+  taskbar.classList.remove("visible");
+  return;
+ }
+
+ taskbar.classList.add("visible");
+
+ visibleWindows.forEach(w=>{
+  const b=document.createElement("button");
+  b.className="taskbarButton";
+  if(w===activeWindow&&!w.classList.contains("hiddenWindow"))b.classList.add("current");
+  if(w.classList.contains("hiddenWindow"))b.classList.add("minimized");
+
+  const icon=document.createElement("span");
+  icon.className="taskbarIcon";
+  icon.textContent=getWindowIcon(w.dataset.type);
+
+  const label=document.createElement("span");
+  label.textContent=w.dataset.title||"Окно";
+
+  b.append(icon,label);
+  b.onclick=()=>{
+   if(w.classList.contains("hiddenWindow")){
+    w.classList.remove("hiddenWindow");
+    w.style.animation="none";
+    void w.offsetWidth;
+    w.style.animation="";
+    activateWindow(w);
+   }else if(activeWindow===w){
+    w.classList.add("hiddenWindow");
+    activeWindow=null;
+   }else{
+    activateWindow(w);
+   }
+   updateTaskbar();
+  };
+  taskbarItems.append(b);
+ });
+}
+
 /* ОКНА */
 function activateWindow(w){
  activeWindow=w;
- windows.forEach(x=>x.style.borderColor="#00cfff");
- if(w)w.style.borderColor="#bafaff";
+ windows.forEach(x=>x.classList.toggle("activeWindow",x===w));
+ updateTaskbar();
+}
+
+function closeWindow(w){
+ if(!w||w.classList.contains("closing"))return;
+ w.classList.add("closing");
+ setTimeout(()=>{
+  w.remove();
+  windows=windows.filter(x=>x!==w);
+  if(activeWindow===w)activeWindow=windows.filter(x=>!x.classList.contains("hiddenWindow")).at(-1)||null;
+  if(activeWindow)activateWindow(activeWindow);
+  else updateTaskbar();
+ },230);
 }
 
 function createWindow(title,type,width=300,height=300){
  let w=document.createElement("div");
  w.className="appWindow";
  w.dataset.type=type;
+ w.dataset.title=title;
  w.style.width=width+"px";
  w.style.height=height+"px";
  w.style.left=Math.max(5,(stage.clientWidth-width)/2)+"px";
@@ -397,7 +546,11 @@ function createWindow(title,type,width=300,height=300){
   let b=document.createElement("button");
   b.textContent=text;b.className=cls;b.onclick=fn;controls.append(b);
  };
- control("—","minBtn",()=>w.classList.add("hiddenWindow"));
+ control("—","minBtn",()=>{
+  w.classList.add("hiddenWindow");
+  if(activeWindow===w)activeWindow=null;
+  updateTaskbar();
+ });
  control("□","maxBtn",()=>{
   if(w.dataset.max==="1"){
    w.style.cssText=w.dataset.old;
@@ -408,12 +561,9 @@ function createWindow(title,type,width=300,height=300){
    w.dataset.max="1";
   }
  });
- control("×","closeBtn",()=>{
-  w.remove();windows=windows.filter(x=>x!==w);
-  if(activeWindow===w)activeWindow=null;
- });
- head.append(name,controls);
+ control("×","closeBtn",()=>closeWindow(w));
 
+ head.append(name,controls);
  let content=document.createElement("div");
  content.className="windowContent";
  w.append(head,content);
@@ -429,13 +579,19 @@ function createWindow(title,type,width=300,height=300){
   dragOffsetY=e.clientY-r.top;
  });
  w.addEventListener("pointerdown",()=>activateWindow(w));
+
+ updateTaskbar();
  return{win:w,content};
 }
 
 /* ЧАСЫ */
 function createClock(){
  let old=windows.find(w=>w.dataset.type==="clock");
- if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
+ if(old){
+  old.classList.remove("hiddenWindow");
+  activateWindow(old);
+  return;
+ }
  let{content}=createWindow("ЧАСЫ","clock",300,190);
  content.classList.add("clockContent");
  let time=document.createElement("div");
@@ -459,7 +615,11 @@ function createClock(){
 /* КАЛЬКУЛЯТОР */
 function createCalculator(){
  let old=windows.find(w=>w.dataset.type==="calculator");
- if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
+ if(old){
+  old.classList.remove("hiddenWindow");
+  activateWindow(old);
+  return;
+ }
 
  let{content}=createWindow("КАЛЬКУЛЯТОР","calculator",300,370);
  let display=document.createElement("div");
@@ -582,7 +742,12 @@ function renderPlanner(win){
 
 function createPlanner(){
  let old=windows.find(w=>w.dataset.type==="planner");
- if(old){old.classList.remove("hiddenWindow");activateWindow(old);renderPlanner(old);return}
+ if(old){
+  old.classList.remove("hiddenWindow");
+  activateWindow(old);
+  renderPlanner(old);
+  return;
+ }
  let{win}=createWindow("ПЛАНИРОВЩИК","planner",320,430);
  renderPlanner(win);
 }
@@ -684,7 +849,13 @@ function undoDrawing(){drawingLines.pop();redraw()}
 /* ЗАВЕРШЕНИЕ РАБОТЫ */
 function shutdown(){
  menuOpen=false;
- menu.style.display="none";
+ menu.classList.remove("opening");
+ menu.classList.add("closing");
+ setTimeout(()=>{
+  menu.style.display="none";
+  menu.classList.remove("closing");
+ },250);
+
  windows.forEach(w=>w.remove());
  windows=[];activeWindow=null;draggingWindow=null;
  drawingMode=false;drawingActive=false;
@@ -692,6 +863,7 @@ function shutdown(){
  drawIndicator.classList.remove("active");
  trashPanel.style.display="none";
  redraw();
+ updateTaskbar();
 }
 
 /* ДЕЙСТВИЯ МЕНЮ */
@@ -726,7 +898,7 @@ function updateDrag(){
  draggingWindow.style.top=Math.max(0,Math.min(stage.clientHeight-draggingWindow.offsetHeight,y))+"px";
 }
 
-/* ОБРАБОТКА КАДРА */
+/* РАСПОЗНАВАНИЕ ЖЕСТОВ */
 function processFrame(now){
  if(!running)return;
 
@@ -749,7 +921,7 @@ function processFrame(now){
    const other=hands.find((h,i)=>i!==fi);
    if(other){
     let p=screenPoint(other[8]);
-    cursorX=p.x;cursorY=p.y;pointerVisible=true;
+    cursorX=p.x;cursorY=p.y;
     cursor.style.display="block";
     cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
 
@@ -758,7 +930,7 @@ function processFrame(now){
     if(pin&&!wasMenuPinching)activateMenu();
     wasMenuPinching=pin;
    }else{
-    pointerVisible=false;cursor.style.display="none";
+    cursor.style.display="none";
     wasMenuPinching=false;
     $("magicStatus").textContent="КУЛАК — ПЕРЕМЕЩЕНИЕ";
    }
@@ -771,11 +943,11 @@ function processFrame(now){
    const hand=hands[0];
    if(hand){
     let p=screenPoint(hand[8]);
-    cursorX=p.x;cursorY=p.y;pointerVisible=true;
+    cursorX=p.x;cursorY=p.y;
     cursor.style.display="block";
     cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
    }else{
-    pointerVisible=false;cursor.style.display="none";
+    cursor.style.display="none";
    }
 
    if(drawingMode){
@@ -826,7 +998,7 @@ function processFrame(now){
  requestAnimationFrame(processFrame);
 }
 
-/* МОДЕЛЬ И КАМЕРА */
+/* КАМЕРА И МОДЕЛЬ */
 async function loadModel(){
  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
  const options={
@@ -879,6 +1051,7 @@ $("retryCamera").onclick=()=>{
 };
 
 resize();
+updateTaskbar();
 startCamera();
 </script>
 </body>
