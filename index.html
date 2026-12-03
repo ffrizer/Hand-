@@ -15,17 +15,16 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 #camera{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #desktop{position:absolute;inset:0;pointer-events:none;z-index:10}
 
-@keyframes windowAppear{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
-@keyframes windowDisappear{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.94)}}
-
 .appWindow{
- position:absolute;left:25px;top:40px;width:290px;height:300px;
+ position:absolute;left:25px;top:40px;width:300px;height:300px;
  min-width:190px;min-height:150px;display:flex;flex-direction:column;
  overflow:hidden;background:rgba(2,15,35,.96);
  border:1px solid #00cfff;border-radius:10px;
  box-shadow:0 0 12px #007bff44;pointer-events:auto;touch-action:none;
  animation:windowAppear .16s ease-out both;
 }
+@keyframes windowAppear{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes windowDisappear{from{opacity:1}to{opacity:0;transform:scale(.94)}}
 .appWindow.closing{animation:windowDisappear .12s ease forwards;pointer-events:none}
 .appWindow.activeWindow{border-color:#a4f6ff;box-shadow:0 0 15px #00cfff66}
 .appWindow.throwing{
@@ -46,7 +45,7 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .windowContent{padding:10px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .hiddenWindow{display:none!important}
 
-.clockContent{align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,rgba(0,100,160,.2),transparent 75%)}
+.clockContent{align-items:center;justify-content:center;text-align:center}
 .clockTime{font-size:clamp(35px,10vw,55px);letter-spacing:3px;text-shadow:0 0 10px #00cfff;font-variant-numeric:tabular-nums}
 .clockDate{font-size:12px;color:#65dfff;text-transform:capitalize}
 
@@ -73,6 +72,24 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .taskItem input{width:16px}
 .taskFooter{font-size:10px;color:#65cce8}
 
+/* 3D ЗЕМЛЯ */
+.earthContent{
+ position:relative;padding:0!important;overflow:hidden;
+ background:radial-gradient(circle,#06274a,#000814 75%);
+}
+.earthCanvas{width:100%;height:100%;display:block;touch-action:none}
+.earthHint{
+ position:absolute;left:0;right:0;bottom:8px;text-align:center;
+ color:#75eaff;font-size:10px;pointer-events:none;
+ text-shadow:0 0 7px #00cfff;
+}
+.earthLoading{
+ position:absolute;inset:0;display:flex;align-items:center;
+ justify-content:center;color:#7defff;font-size:12px;
+ pointer-events:none;
+}
+.earthContent.ready .earthLoading{display:none}
+
 #gestureMenu{
  position:absolute;z-index:50;display:none;width:300px;height:300px;
  transform:translate(-50%,-50%);pointer-events:none;opacity:0;
@@ -81,7 +98,6 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 @keyframes menuDisappear{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(.82)}}
 #gestureMenu.opening{animation:menuAppear .16s ease-out forwards}
 #gestureMenu.closing{animation:menuDisappear .12s ease-in forwards}
-.magicWheel{position:absolute;inset:0;border-radius:50%}
 .magicRing{position:absolute;border-radius:50%;pointer-events:none}
 .ringOuter{inset:2px;border:2px solid #00cfff;box-shadow:0 0 8px #00cfff}
 .ringMiddle{inset:18px;border:1px dashed #36eaff}
@@ -150,12 +166,7 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 }
 .taskbarButton.current{background:rgba(0,150,195,.55);border-color:#a9f7ff}
 .taskbarButton.minimized{opacity:.55}
-.taskbarButton.current:after{
- content:"";position:absolute;bottom:-4px;left:30%;width:40%;height:2px;
- border-radius:3px;background:#7ef5ff
-}
 .taskbarEmpty{font-size:10px;color:#5fbdd5;white-space:nowrap}
-.taskbarIcon{font-size:15px}
 
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 #gestureCursor{
@@ -180,13 +191,11 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 <div id="desktop"></div>
 
 <div id="gestureMenu">
- <div class="magicWheel">
-  <div class="magicRing ringOuter"></div>
-  <div class="magicRing ringMiddle"></div>
-  <div class="magicRing ringInner"></div>
-  <div class="magicRing ringCore"></div>
-  <div class="coreText" id="coreText">ГОТОВ К РАБОТЕ</div>
- </div>
+ <div class="magicRing ringOuter"></div>
+ <div class="magicRing ringMiddle"></div>
+ <div class="magicRing ringInner"></div>
+ <div class="magicRing ringCore"></div>
+ <div class="coreText" id="coreText">ГОТОВ К РАБОТЕ</div>
  <div id="magicItems"></div>
  <div id="magicStatus">КУЛАК — ПЕРЕМЕЩЕНИЕ</div>
 </div>
@@ -215,6 +224,7 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 
 <script type="module">
 import{FilesetResolver,HandLandmarker}from"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+import*as THREE from"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 const $=id=>document.getElementById(id);
 const video=$("camera"),stage=$("stage"),canvas=$("overlay"),ctx=canvas.getContext("2d");
@@ -236,17 +246,26 @@ let wasPinching=false,wasMenuPinching=false;
 let windows=[],activeWindow=null,draggingWindow=null;
 let dragOffsetX=0,dragOffsetY=0,cursorX=0,cursorY=0;
 
-/* ДАННЫЕ ДЛЯ БРОСКА */
+/* ПЕРЕМЕЩЕНИЕ И БРОСОК */
 let dragLastX=0,dragLastY=0,dragLastTime=0;
 let dragStartX=0,dragStartY=0;
 let dragVelocityX=0,dragVelocityY=0;
+
+/* МАСШТАБИРОВАНИЕ ДВУМЯ РУКАМИ */
+let resizingWindow=null;
+let resizeStartDistance=0,resizeStartWidth=0,resizeStartHeight=0;
+let resizeStartCenterX=0,resizeStartCenterY=0;
+let wasTwoPinching=false;
+
+/* ВРАЩЕНИЕ ЗЕМЛИ */
+let earthGesture=false,earthLastX=0,earthWindow=null;
 
 let drawingMode=false,drawingActive=false,drawingLines=[],currentLine=null,lastDrawPoint=null;
 
 const TASKS_KEY="handControlTasks",TRASH_KEY="handControlTrash";
 const MAIN=[
  ["РИСОВАНИЕ","drawingMenu"],["ЧАСЫ","clock"],["КАЛЬКУЛЯТОР","calculator"],
- ["ПЛАНИРОВЩИК","planner"],["ЗАВЕРШИТЬ РАБОТУ","shutdown"],["КОРЗИНА","trash"]
+ ["ПЛАНИРОВЩИК","planner"],["ЗЕМЛЯ 3D","earth"],["ЗАВЕРШИТЬ РАБОТУ","shutdown"],["КОРЗИНА","trash"]
 ];
 const DRAW=[
  ["НАЧАТЬ РИСОВАНИЕ","startDrawing"],["СОХРАНИТЬ PNG","saveDrawing"],
@@ -273,7 +292,7 @@ function screenPoint(p){
  return{x:(1-x)*stage.clientWidth,y:y*stage.clientHeight};
 }
 
-function resize(){
+function resizeCanvas(){
  canvas.width=stage.clientWidth;
  canvas.height=stage.clientHeight;
  const old=drawingCanvas.width;
@@ -281,8 +300,8 @@ function resize(){
  drawingCanvas.height=stage.clientHeight;
  if(old)redraw();
 }
-window.addEventListener("resize",resize);
-window.addEventListener("orientationchange",()=>setTimeout(resize,300));
+window.addEventListener("resize",resizeCanvas);
+window.addEventListener("orientationchange",()=>setTimeout(resizeCanvas,300));
 
 function drawHand(h,color){
  ctx.strokeStyle=color;ctx.lineWidth=1.6;
@@ -310,7 +329,6 @@ function setMenuPage(page){
   magicItems.append(b);
   buttons.push(b);
  });
- $("coreText").textContent=page==="drawing"?"РИСОВАНИЕ":"ГОТОВ К РАБОТЕ";
  updateRadial();
 }
 
@@ -344,10 +362,7 @@ function hideMenu(){
  menu.classList.add("closing");
  wasMenuPinching=false;
  const finish=()=>{
-  if(!menuOpen){
-   menu.style.display="none";
-   menu.classList.remove("closing");
-  }
+  if(!menuOpen){menu.style.display="none";menu.classList.remove("closing")}
  };
  menu.addEventListener("animationend",finish,{once:true});
 }
@@ -358,8 +373,7 @@ function moveMenuWithFist(hand){
  const x=Math.max(half,Math.min(stage.clientWidth-half,p.x));
  const y=Math.max(half,Math.min(stage.clientHeight-half,p.y));
  menuCenter={x,y};
- menu.style.left=x+"px";
- menu.style.top=y+"px";
+ menu.style.left=x+"px";menu.style.top=y+"px";
 }
 
 function selectMenu(hand){
@@ -391,61 +405,41 @@ function activateMenu(){
 }
 
 /* ХРАНИЛИЩЕ */
-function read(key){
- try{return JSON.parse(localStorage.getItem(key)||"[]")}
- catch{return[]}
-}
+function read(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}}
 function write(key,v){localStorage.setItem(key,JSON.stringify(v))}
 function tasks(){return read(TASKS_KEY)}
 function trash(){return read(TRASH_KEY)}
 
 /* ПАНЕЛЬ ЗАДАЧ */
 function getWindowIcon(type){
- return{clock:"◷",calculator:"▦",planner:"☷"}[type]||"▣";
+ return{clock:"◷",calculator:"▦",planner:"☷",earth:"🌍"}[type]||"▣";
 }
 
 function updateTaskbar(){
  taskbarItems.replaceChildren();
  const visibleWindows=windows.filter(w=>w.isConnected);
-
  if(!visibleWindows.length){
   let empty=document.createElement("span");
-  empty.className="taskbarEmpty";
-  empty.textContent="Окна не открыты";
-  taskbarItems.append(empty);
-  taskbar.classList.remove("visible");
-  return;
+  empty.className="taskbarEmpty";empty.textContent="Окна не открыты";
+  taskbarItems.append(empty);taskbar.classList.remove("visible");return;
  }
-
  taskbar.classList.add("visible");
-
  visibleWindows.forEach(w=>{
   const b=document.createElement("button");
   b.className="taskbarButton";
   if(w===activeWindow&&!w.classList.contains("hiddenWindow"))b.classList.add("current");
   if(w.classList.contains("hiddenWindow"))b.classList.add("minimized");
-
-  const icon=document.createElement("span");
-  icon.className="taskbarIcon";
-  icon.textContent=getWindowIcon(w.dataset.type);
-
-  const label=document.createElement("span");
-  label.textContent=w.dataset.title||"Окно";
+  const icon=document.createElement("span");icon.textContent=getWindowIcon(w.dataset.type);
+  const label=document.createElement("span");label.textContent=w.dataset.title||"Окно";
   b.append(icon,label);
-
   b.onclick=()=>{
    if(w.classList.contains("hiddenWindow")){
     w.classList.remove("hiddenWindow","throwing");
-    w.style.transform="";
-    w.style.opacity="";
-    w.style.transition="";
-    w.style.animation="none";
-    void w.offsetWidth;
-    w.style.animation="";
+    w.style.transform="";w.style.opacity="";w.style.transition="";
+    w.style.animation="none";void w.offsetWidth;w.style.animation="";
     activateWindow(w);
    }else if(activeWindow===w){
-    w.classList.add("hiddenWindow");
-    activeWindow=null;
+    w.classList.add("hiddenWindow");activeWindow=null;
    }else activateWindow(w);
    updateTaskbar();
   };
@@ -464,229 +458,180 @@ function closeWindow(w){
  if(!w||w.classList.contains("closing"))return;
  w.classList.add("closing");
  setTimeout(()=>{
-  w.remove();
-  windows=windows.filter(x=>x!==w);
+  if(w._earthCleanup)w._earthCleanup();
+  w.remove();windows=windows.filter(x=>x!==w);
   if(activeWindow===w)activeWindow=windows.filter(x=>!x.classList.contains("hiddenWindow")).at(-1)||null;
-  if(activeWindow)activateWindow(activeWindow);
-  else updateTaskbar();
+  if(activeWindow)activateWindow(activeWindow);else updateTaskbar();
  },140);
-}
-
-/* ЗАХВАТ ОКНА */
-function beginWindowDrag(w){
- if(!w||w.classList.contains("hiddenWindow"))return;
-
- draggingWindow=w;
- dragStartX=cursorX;
- dragStartY=cursorY;
- dragLastX=cursorX;
- dragLastY=cursorY;
- dragLastTime=performance.now();
- dragVelocityX=0;
- dragVelocityY=0;
-
- let r=w.getBoundingClientRect();
- let s=stage.getBoundingClientRect();
- dragOffsetX=cursorX-(r.left-s.left);
- dragOffsetY=cursorY-(r.top-s.top);
-}
-
-/* ПЕРЕМЕЩЕНИЕ БЕЗ ОГРАНИЧЕНИЙ ПО КРАЯМ */
-function updateDrag(now){
- if(!draggingWindow)return;
-
- let x=cursorX-dragOffsetX;
- let y=cursorY-dragOffsetY;
-
- /* Убраны ограничения Math.max/Math.min.
-    Окно теперь может уходить за края экрана. */
- draggingWindow.style.left=x+"px";
- draggingWindow.style.top=y+"px";
-
- let dt=Math.max(1,now-dragLastTime);
- let vx=(cursorX-dragLastX)/dt*1000;
- let vy=(cursorY-dragLastY)/dt*1000;
-
- dragVelocityX=dragVelocityX*.35+vx*.65;
- dragVelocityY=dragVelocityY*.35+vy*.65;
-
- dragLastX=cursorX;
- dragLastY=cursorY;
- dragLastTime=now;
-}
-
-/* БРОСОК ОКНА */
-function throwWindow(w){
- if(!w||!w.isConnected)return;
-
- const speed=Math.hypot(dragVelocityX,dragVelocityY);
- const moved=Math.hypot(cursorX-dragStartX,cursorY-dragStartY);
-
- if(speed<350||moved<30)return;
-
- let dx=dragVelocityX;
- let dy=dragVelocityY;
- let length=Math.hypot(dx,dy);
- if(length<1)return;
-
- dx/=length;
- dy/=length;
-
- const distance=Math.max(stage.clientWidth,stage.clientHeight)+Math.max(w.offsetWidth,w.offsetHeight)+100;
-
- w.style.setProperty("--throw-x",(dx*distance)+"px");
- w.style.setProperty("--throw-y",(dy*distance)+"px");
- w.style.animation="none";
- void w.offsetWidth;
- w.classList.add("throwing");
-
- if(activeWindow===w)activeWindow=null;
-
- setTimeout(()=>{
-  if(!w.isConnected)return;
-
-  w.classList.remove("throwing");
-  w.classList.add("hiddenWindow");
-
-  w.style.removeProperty("--throw-x");
-  w.style.removeProperty("--throw-y");
-  w.style.transform="";
-  w.style.opacity="";
-  w.style.transition="";
-  w.style.animation="";
-
-  if(!activeWindow){
-   activeWindow=windows.filter(x=>x.isConnected&&!x.classList.contains("hiddenWindow")).at(-1)||null;
-  }
-  if(activeWindow)activateWindow(activeWindow);
-  else updateTaskbar();
- },200);
-}
-
-function finishWindowDrag(){
- if(!draggingWindow)return;
- const w=draggingWindow;
- draggingWindow=null;
- throwWindow(w);
 }
 
 function createWindow(title,type,width=300,height=300){
  let w=document.createElement("div");
- w.className="appWindow";
- w.dataset.type=type;
- w.dataset.title=title;
- w.style.width=width+"px";
- w.style.height=height+"px";
+ w.className="appWindow";w.dataset.type=type;w.dataset.title=title;
+ w.style.width=width+"px";w.style.height=height+"px";
  w.style.left=Math.max(5,(stage.clientWidth-width)/2)+"px";
  w.style.top=Math.max(35,(stage.clientHeight-height)/2)+"px";
 
- let head=document.createElement("div");
- head.className="windowHeader";
- let name=document.createElement("span");
- name.className="windowTitle";
- name.textContent=title;
-
- let controls=document.createElement("div");
- controls.className="windowButtons";
+ let head=document.createElement("div");head.className="windowHeader";
+ let name=document.createElement("span");name.className="windowTitle";name.textContent=title;
+ let controls=document.createElement("div");controls.className="windowButtons";
 
  const control=(text,cls,fn)=>{
-  let b=document.createElement("button");
-  b.textContent=text;b.className=cls;b.onclick=fn;controls.append(b);
+  let b=document.createElement("button");b.textContent=text;b.className=cls;b.onclick=fn;controls.append(b);
  };
-
  control("—","minBtn",()=>{
   w.classList.add("hiddenWindow");
   if(activeWindow===w)activeWindow=null;
   updateTaskbar();
  });
-
  control("□","maxBtn",()=>{
   if(w.dataset.max==="1"){
-   w.style.cssText=w.dataset.old;
-   w.dataset.max="0";
+   w.style.cssText=w.dataset.old;w.dataset.max="0";
   }else{
    w.dataset.old=`left:${w.style.left};top:${w.style.top};width:${w.style.width};height:${w.style.height}`;
-   w.style.left="0";w.style.top="0";w.style.width="100%";w.style.height="100%";
-   w.dataset.max="1";
+   w.style.left="0";w.style.top="0";w.style.width="100%";w.style.height="100%";w.dataset.max="1";
   }
+  if(w._earthResize)w._earthResize();
  });
-
  control("×","closeBtn",()=>closeWindow(w));
-
  head.append(name,controls);
- let content=document.createElement("div");
- content.className="windowContent";
- w.append(head,content);
- desktop.append(w);
- windows.push(w);
- activateWindow(w);
+ let content=document.createElement("div");content.className="windowContent";
+ w.append(head,content);desktop.append(w);windows.push(w);activateWindow(w);
  w.addEventListener("pointerdown",()=>activateWindow(w));
- updateTaskbar();
- return{win:w,content};
+ return{win:w,content,head};
+}
+
+/* ПЕРЕМЕЩЕНИЕ И БРОСОК */
+function beginWindowDrag(w){
+ if(!w||w.classList.contains("hiddenWindow"))return;
+ draggingWindow=w;
+ dragStartX=cursorX;dragStartY=cursorY;
+ dragLastX=cursorX;dragLastY=cursorY;
+ dragLastTime=performance.now();
+ dragVelocityX=0;dragVelocityY=0;
+ let r=w.getBoundingClientRect(),s=stage.getBoundingClientRect();
+ dragOffsetX=cursorX-(r.left-s.left);
+ dragOffsetY=cursorY-(r.top-s.top);
+}
+
+function updateDrag(now){
+ if(!draggingWindow)return;
+ draggingWindow.style.left=(cursorX-dragOffsetX)+"px";
+ draggingWindow.style.top=(cursorY-dragOffsetY)+"px";
+
+ let dt=Math.max(1,now-dragLastTime);
+ let vx=(cursorX-dragLastX)/dt*1000;
+ let vy=(cursorY-dragLastY)/dt*1000;
+ dragVelocityX=dragVelocityX*.35+vx*.65;
+ dragVelocityY=dragVelocityY*.35+vy*.65;
+ dragLastX=cursorX;dragLastY=cursorY;dragLastTime=now;
+}
+
+function throwWindow(w){
+ if(!w||!w.isConnected)return;
+ const speed=Math.hypot(dragVelocityX,dragVelocityY);
+ const moved=Math.hypot(cursorX-dragStartX,cursorY-dragStartY);
+ if(speed<350||moved<30)return;
+ let length=Math.hypot(dragVelocityX,dragVelocityY);
+ if(length<1)return;
+ let dx=dragVelocityX/length,dy=dragVelocityY/length;
+ let distance=Math.max(stage.clientWidth,stage.clientHeight)+Math.max(w.offsetWidth,w.offsetHeight)+100;
+ w.style.setProperty("--throw-x",dx*distance+"px");
+ w.style.setProperty("--throw-y",dy*distance+"px");
+ w.style.animation="none";void w.offsetWidth;w.classList.add("throwing");
+ if(activeWindow===w)activeWindow=null;
+ setTimeout(()=>{
+  if(!w.isConnected)return;
+  w.classList.remove("throwing");w.classList.add("hiddenWindow");
+  w.style.removeProperty("--throw-x");w.style.removeProperty("--throw-y");
+  w.style.transform="";w.style.opacity="";w.style.transition="";w.style.animation="";
+  if(!activeWindow)activeWindow=windows.filter(x=>x.isConnected&&!x.classList.contains("hiddenWindow")).at(-1)||null;
+  if(activeWindow)activateWindow(activeWindow);else updateTaskbar();
+ },200);
+}
+
+function finishWindowDrag(){
+ if(!draggingWindow)return;
+ const w=draggingWindow;draggingWindow=null;throwWindow(w);
+}
+
+/* МАСШТАБИРОВАНИЕ ДВУМЯ РУКАМИ */
+function beginTwoHandResize(hands){
+ const p1=screenPoint(hands[0][8]);
+ const p2=screenPoint(hands[1][8]);
+ const centerX=(p1.x+p2.x)/2;
+ const centerY=(p1.y+p2.y)/2;
+ const el=document.elementFromPoint(centerX,centerY);
+ let w=el?.closest(".appWindow")||activeWindow;
+ if(!w||!w.isConnected||w.classList.contains("hiddenWindow"))return;
+
+ resizingWindow=w;
+ resizeStartDistance=Math.max(30,Math.hypot(p2.x-p1.x,p2.y-p1.y));
+ resizeStartWidth=w.offsetWidth;
+ resizeStartHeight=w.offsetHeight;
+ const rect=w.getBoundingClientRect();
+ const s=stage.getBoundingClientRect();
+ resizeStartCenterX=rect.left-s.left+rect.width/2;
+ resizeStartCenterY=rect.top-s.top+rect.height/2;
+ activateWindow(w);
+}
+
+function updateTwoHandResize(hands){
+ if(!resizingWindow||!resizingWindow.isConnected)return;
+ const p1=screenPoint(hands[0][8]);
+ const p2=screenPoint(hands[1][8]);
+ const currentDistance=Math.max(30,Math.hypot(p2.x-p1.x,p2.y-p1.y));
+ const factor=currentDistance/resizeStartDistance;
+ const width=Math.max(190,Math.min(1200,resizeStartWidth*factor));
+ const height=Math.max(150,Math.min(1000,resizeStartHeight*factor));
+
+ resizingWindow.style.width=width+"px";
+ resizingWindow.style.height=height+"px";
+ resizingWindow.style.left=(resizeStartCenterX-width/2)+"px";
+ resizingWindow.style.top=(resizeStartCenterY-height/2)+"px";
+ if(resizingWindow._earthResize)resizingWindow._earthResize();
+}
+
+function finishTwoHandResize(){
+ resizingWindow=null;
 }
 
 /* ЧАСЫ */
 function createClock(){
  let old=windows.find(w=>w.dataset.type==="clock");
- if(old){
-  old.classList.remove("hiddenWindow");
-  activateWindow(old);
-  return;
- }
+ if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
  let{content}=createWindow("ЧАСЫ","clock",300,190);
  content.classList.add("clockContent");
- let time=document.createElement("div");
- time.className="clockTime";
- let date=document.createElement("div");
- date.className="clockDate";
+ let time=document.createElement("div");time.className="clockTime";
+ let date=document.createElement("div");date.className="clockDate";
  content.append(time,date);
-
  const update=()=>{
   let d=new Date();
   time.textContent=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   date.textContent=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  };
  update();
- const timer=setInterval(()=>{
-  if(!content.isConnected){clearInterval(timer);return}
-  update();
- },1000);
+ const timer=setInterval(()=>{if(!content.isConnected){clearInterval(timer);return}update()},1000);
 }
 
 /* КАЛЬКУЛЯТОР */
 function createCalculator(){
  let old=windows.find(w=>w.dataset.type==="calculator");
- if(old){
-  old.classList.remove("hiddenWindow");
-  activateWindow(old);
-  return;
- }
-
+ if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
  let{content}=createWindow("КАЛЬКУЛЯТОР","calculator",300,370);
- let display=document.createElement("div");
- display.className="calcDisplay";
- let expression=document.createElement("div");
- expression.className="calcExpression";
- let result=document.createElement("div");
- result.className="calcResult";
- result.textContent="0";
+ let display=document.createElement("div");display.className="calcDisplay";
+ let expression=document.createElement("div");expression.className="calcExpression";
+ let result=document.createElement("div");result.className="calcResult";result.textContent="0";
  display.append(expression,result);
-
- let grid=document.createElement("div");
- grid.className="calcGrid";
- let history=document.createElement("div");
- history.className="calcHistory";
+ let grid=document.createElement("div");grid.className="calcGrid";
+ let history=document.createElement("div");history.className="calcHistory";
  let current="";
-
  const keys=["AC","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
-
  keys.forEach(k=>{
-  let b=document.createElement("button");
-  b.textContent=k;
+  let b=document.createElement("button");b.textContent=k;
   if(["÷","×","−","+","%"].includes(k))b.classList.add("operator");
   if(k==="AC")b.classList.add("clear");
   if(k==="=")b.classList.add("equals");
-
   b.onclick=()=>{
    if(k==="AC")current="";
    else if(k==="⌫")current=current.slice(0,-1);
@@ -697,14 +642,11 @@ function createCalculator(){
      if(!/^[0-9+\-*/().%\s]+$/.test(exp))throw 0;
      let value=Function('"use strict";return ('+exp+')')();
      if(!Number.isFinite(value))throw 0;
-     let line=document.createElement("div");
-     line.textContent=current+" = "+value;
-     history.prepend(line);
+     let line=document.createElement("div");line.textContent=current+" = "+value;history.prepend(line);
      current=String(Number(value.toPrecision(12)));
     }catch{result.textContent="Ошибка";return}
    }else current+=k;
-   expression.textContent=current;
-   result.textContent=current||"0";
+   expression.textContent=current;result.textContent=current||"0";
   };
   grid.append(b);
  });
@@ -713,84 +655,179 @@ function createCalculator(){
 
 /* ПЛАНИРОВЩИК */
 function renderPlanner(win){
- let c=win.querySelector(".windowContent");
- c.replaceChildren();
-
- let form=document.createElement("div");
- form.className="plannerForm";
- let name=document.createElement("input");
- name.placeholder="Название задачи";
- name.maxLength=100;
- let date=document.createElement("input");
- date.type="date";
- let time=document.createElement("input");
- time.type="time";
- let add=document.createElement("button");
- add.textContent="＋ Добавить задачу";
+ let c=win.querySelector(".windowContent");c.replaceChildren();
+ let form=document.createElement("div");form.className="plannerForm";
+ let name=document.createElement("input");name.placeholder="Название задачи";name.maxLength=100;
+ let date=document.createElement("input");date.type="date";
+ let time=document.createElement("input");time.type="time";
+ let add=document.createElement("button");add.textContent="＋ Добавить задачу";
  form.append(name,date,time,add);
-
- let list=document.createElement("div");
- list.className="taskList";
- let footer=document.createElement("div");
- footer.className="taskFooter";
-
+ let list=document.createElement("div");list.className="taskList";
+ let footer=document.createElement("div");footer.className="taskFooter";
  add.onclick=()=>{
   if(!name.value.trim())return;
-  let a=tasks();
-  a.push({id:Date.now()+Math.random(),title:name.value.trim(),date:date.value,time:time.value,done:false});
-  write(TASKS_KEY,a);
-  renderPlanner(win);
+  let a=tasks();a.push({id:Date.now()+Math.random(),title:name.value.trim(),date:date.value,time:time.value,done:false});
+  write(TASKS_KEY,a);renderPlanner(win);
  };
-
  let a=tasks().sort((x,y)=>Number(x.done)-Number(y.done));
  a.forEach(t=>{
-  let row=document.createElement("div");
-  row.className="taskItem"+(t.done?" done":"");
-  let check=document.createElement("input");
-  check.type="checkbox";
-  check.checked=t.done;
+  let row=document.createElement("div");row.className="taskItem"+(t.done?" done":"");
+  let check=document.createElement("input");check.type="checkbox";check.checked=t.done;
   check.onchange=()=>{
    let all=tasks(),item=all.find(x=>x.id===t.id);
-   if(item)item.done=check.checked;
-   write(TASKS_KEY,all);
-   renderPlanner(win);
+   if(item)item.done=check.checked;write(TASKS_KEY,all);renderPlanner(win);
   };
-
-  let info=document.createElement("div");
-  info.className="taskInfo";
-  let title=document.createElement("div");
-  title.className="taskName";
-  title.textContent=t.title;
-  let due=document.createElement("div");
-  due.className="taskDate";
-  due.textContent=(t.date||"Без даты")+" "+(t.time||"");
+  let info=document.createElement("div");info.className="taskInfo";
+  let title=document.createElement("div");title.className="taskName";title.textContent=t.title;
+  let due=document.createElement("div");due.className="taskDate";due.textContent=(t.date||"Без даты")+" "+(t.time||"");
   info.append(title,due);
-
-  let del=document.createElement("button");
-  del.textContent="×";
+  let del=document.createElement("button");del.textContent="×";
   del.onclick=()=>{
    write(TASKS_KEY,tasks().filter(x=>x.id!==t.id));
-   let tr=trash();tr.push(t);write(TRASH_KEY,tr);
-   renderPlanner(win);
+   let tr=trash();tr.push(t);write(TRASH_KEY,tr);renderPlanner(win);
   };
-  row.append(check,info,del);
-  list.append(row);
+  row.append(check,info,del);list.append(row);
  });
-
  footer.textContent="Всего задач: "+a.length+" · Выполнено: "+a.filter(t=>t.done).length;
  c.append(form,list,footer);
 }
 
 function createPlanner(){
  let old=windows.find(w=>w.dataset.type==="planner");
- if(old){
-  old.classList.remove("hiddenWindow");
-  activateWindow(old);
-  renderPlanner(old);
-  return;
+ if(old){old.classList.remove("hiddenWindow");activateWindow(old);renderPlanner(old);return}
+ let{win}=createWindow("ПЛАНИРОВЩИК","planner",320,430);renderPlanner(win);
+}
+
+/* 3D ГЛОБУС */
+function createEarth(){
+ let old=windows.find(w=>w.dataset.type==="earth");
+ if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
+
+ const{win,content}=createWindow("ЗЕМЛЯ 3D","earth",320,300);
+ content.classList.add("earthContent");
+
+ const loading=document.createElement("div");
+ loading.className="earthLoading";loading.textContent="ЗАГРУЗКА 3D МОДЕЛИ...";
+ const hint=document.createElement("div");
+ hint.className="earthHint";hint.textContent="ЩИПОК + ДВИЖЕНИЕ ВЛЕВО / ВПРАВО";
+ const earthCanvas=document.createElement("canvas");
+ earthCanvas.className="earthCanvas";
+ content.append(earthCanvas,loading,hint);
+
+ let renderer,scene,camera,earth,animationId,observer;
+ let alive=true;
+ let rotationSpeed=0;
+
+ try{
+  renderer=new THREE.WebGLRenderer({canvas:earthCanvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(42,1,.1,100);
+  camera.position.z=3.2;
+
+  const geometry=new THREE.SphereGeometry(1,48,48);
+  const textureLoader=new THREE.TextureLoader();
+  textureLoader.load(
+   "https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg",
+   texture=>{
+    if(!alive){texture.dispose();return}
+    texture.colorSpace=THREE.SRGBColorSpace;
+    const material=new THREE.MeshPhongMaterial({map:texture,shininess:8});
+    earth=new THREE.Mesh(geometry,material);
+    scene.add(earth);
+    content.classList.add("ready");
+   },
+   undefined,
+   ()=>{
+    loading.textContent="Не удалось загрузить текстуру Земли";
+   }
+  );
+
+  const ambient=new THREE.AmbientLight(0x9bbfff,1.5);
+  scene.add(ambient);
+  const light=new THREE.DirectionalLight(0xffffff,2.3);
+  light.position.set(4,2,5);
+  scene.add(light);
+
+  const atmosphere=new THREE.Mesh(
+   new THREE.SphereGeometry(1.035,48,48),
+   new THREE.MeshBasicMaterial({color:0x168bff,transparent:true,opacity:.10,side:THREE.BackSide})
+  );
+  scene.add(atmosphere);
+
+  const starsGeometry=new THREE.BufferGeometry();
+  const starPositions=[];
+  for(let i=0;i<450;i++){
+   const radius=8+Math.random()*8;
+   const theta=Math.random()*Math.PI*2;
+   const phi=Math.acos(2*Math.random()-1);
+   starPositions.push(
+    radius*Math.sin(phi)*Math.cos(theta),
+    radius*Math.sin(phi)*Math.sin(theta),
+    radius*Math.cos(phi)
+   );
+  }
+  starsGeometry.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
+  const stars=new THREE.Points(
+   starsGeometry,
+   new THREE.PointsMaterial({color:0x80dfff,size:.035,transparent:true,opacity:.8})
+  );
+  scene.add(stars);
+
+  function render(){
+   if(!alive)return;
+   animationId=requestAnimationFrame(render);
+   if(earth){
+    earth.rotation.y+=rotationSpeed;
+    rotationSpeed*=.94;
+    atmosphere.rotation.y+=.0003;
+   }
+   const width=Math.max(1,content.clientWidth);
+   const height=Math.max(1,content.clientHeight);
+   const w=earthCanvas.width,h=earthCanvas.height;
+   const targetW=Math.floor(width*Math.min(devicePixelRatio||1,1.5));
+   const targetH=Math.floor(height*Math.min(devicePixelRatio||1,1.5));
+   if(w!==targetW||h!==targetH){
+    renderer.setSize(width,height,false);
+    camera.aspect=width/height;
+    camera.updateProjectionMatrix();
+   }
+   renderer.render(scene,camera);
+  }
+
+  observer=new ResizeObserver(()=>{
+   if(!alive)return;
+   const width=Math.max(1,content.clientWidth);
+   const height=Math.max(1,content.clientHeight);
+   renderer.setSize(width,height,false);
+   camera.aspect=width/height;
+   camera.updateProjectionMatrix();
+  });
+  observer.observe(content);
+  render();
+
+  win._earthResize=()=>{
+   if(!alive)return;
+   renderer.setSize(Math.max(1,content.clientWidth),Math.max(1,content.clientHeight),false);
+   camera.aspect=Math.max(1,content.clientWidth)/Math.max(1,content.clientHeight);
+   camera.updateProjectionMatrix();
+  };
+
+  win._earthRotate=(delta)=>{
+   if(earth)rotationSpeed=Math.max(-.12,Math.min(.12,delta*.012));
+  };
+
+  win._earthCleanup=()=>{
+   alive=false;
+   cancelAnimationFrame(animationId);
+   observer?.disconnect();
+   geometry.dispose();
+   renderer.dispose();
+  };
+ }catch(e){
+  loading.textContent="3D недоступен в этом браузере";
+  console.error(e);
  }
- let{win}=createWindow("ПЛАНИРОВЩИК","planner",320,430);
- renderPlanner(win);
 }
 
 /* КОРЗИНА */
@@ -798,39 +835,23 @@ function showTrash(){
  trashList.replaceChildren();
  let a=trash();
  if(!a.length)trashList.textContent="Корзина пуста";
-
  a.forEach(t=>{
-  let row=document.createElement("div");
-  row.className="trashItem";
-  let label=document.createElement("span");
-  label.textContent=t.title;
-
-  let restore=document.createElement("button");
-  restore.textContent="Вернуть";
+  let row=document.createElement("div");row.className="trashItem";
+  let label=document.createElement("span");label.textContent=t.title;
+  let restore=document.createElement("button");restore.textContent="Вернуть";
   restore.onclick=()=>{
    write(TRASH_KEY,trash().filter(x=>x.id!==t.id));
-   let all=tasks();all.push(t);write(TASKS_KEY,all);
-   showTrash();
+   let all=tasks();all.push(t);write(TASKS_KEY,all);showTrash();
   };
-
-  let del=document.createElement("button");
-  del.textContent="Удалить";
-  del.onclick=()=>{
-   write(TRASH_KEY,trash().filter(x=>x.id!==t.id));
-   showTrash();
-  };
-
-  row.append(label,restore,del);
-  trashList.append(row);
+  let del=document.createElement("button");del.textContent="Удалить";
+  del.onclick=()=>{write(TRASH_KEY,trash().filter(x=>x.id!==t.id));showTrash()};
+  row.append(label,restore,del);trashList.append(row);
  });
  trashPanel.style.display="block";
 }
 $("closeTrash").onclick=()=>trashPanel.style.display="none";
 $("emptyTrash").onclick=()=>{
- if(confirm("Очистить корзину окончательно?")){
-  write(TRASH_KEY,[]);
-  showTrash();
- }
+ if(confirm("Очистить корзину окончательно?")){write(TRASH_KEY,[]);showTrash()}
 };
 
 /* РИСОВАНИЕ */
@@ -838,26 +859,18 @@ function redraw(){
  dctx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
  [...drawingLines,...(currentLine?[currentLine]:[])].forEach(line=>{
   if(line.length<2)return;
-  dctx.beginPath();
-  dctx.moveTo(line[0].x,line[0].y);
+  dctx.beginPath();dctx.moveTo(line[0].x,line[0].y);
   line.slice(1).forEach(p=>dctx.lineTo(p.x,p.y));
-  dctx.strokeStyle="#00eaff";
-  dctx.lineWidth=3;
-  dctx.lineCap="round";
-  dctx.shadowColor="#00cfff";
-  dctx.shadowBlur=6;
-  dctx.stroke();
+  dctx.strokeStyle="#00eaff";dctx.lineWidth=3;dctx.lineCap="round";
+  dctx.shadowColor="#00cfff";dctx.shadowBlur=6;dctx.stroke();
  });
  dctx.shadowBlur=0;
 }
-
 function updateDrawing(hand){
  if(pinch(hand)){
   let p=screenPoint(hand[8]);
   if(!drawingActive){drawingActive=true;currentLine=[]}
-  if(!lastDrawPoint||dist(p,lastDrawPoint)>2){
-   currentLine.push(p);lastDrawPoint=p;
-  }
+  if(!lastDrawPoint||dist(p,lastDrawPoint)>2){currentLine.push(p);lastDrawPoint=p}
   redraw();
  }else if(drawingActive){
   if(currentLine?.length>1)drawingLines.push(currentLine);
@@ -867,48 +880,36 @@ function updateDrawing(hand){
 function startDrawing(){drawingMode=true;drawIndicator.classList.add("active")}
 function stopDrawing(){
  drawingMode=false;drawingActive=false;currentLine=null;lastDrawPoint=null;
- drawIndicator.classList.remove("active");
- redraw();
+ drawIndicator.classList.remove("active");redraw();
 }
 function saveDrawing(){
  if(currentLine?.length>1)drawingLines.push(currentLine);
  currentLine=null;drawingActive=false;redraw();
  if(!drawingLines.length)return;
- let a=document.createElement("a");
- a.download="hand-drawing.png";
- a.href=drawingCanvas.toDataURL();
- a.click();
+ let a=document.createElement("a");a.download="hand-drawing.png";
+ a.href=drawingCanvas.toDataURL();a.click();
 }
 function clearDrawing(){drawingLines=[];currentLine=null;drawingActive=false;lastDrawPoint=null;redraw()}
 function undoDrawing(){drawingLines.pop();redraw()}
 
-/* ЗАВЕРШЕНИЕ РАБОТЫ */
+/* ЗАВЕРШЕНИЕ */
 function shutdown(){
- menuOpen=false;
- menu.classList.remove("opening");
- menu.classList.add("closing");
- setTimeout(()=>{
-  menu.style.display="none";
-  menu.classList.remove("closing");
- },140);
-
- windows.forEach(w=>w.remove());
- windows=[];activeWindow=null;draggingWindow=null;
- drawingMode=false;drawingActive=false;
- drawingLines=[];currentLine=null;lastDrawPoint=null;
- drawIndicator.classList.remove("active");
- trashPanel.style.display="none";
- redraw();
- updateTaskbar();
+ menuOpen=false;menu.classList.remove("opening");menu.classList.add("closing");
+ setTimeout(()=>{menu.style.display="none";menu.classList.remove("closing")},140);
+ windows.forEach(w=>{if(w._earthCleanup)w._earthCleanup();w.remove()});
+ windows=[];activeWindow=null;draggingWindow=null;resizingWindow=null;
+ drawingMode=false;drawingActive=false;drawingLines=[];currentLine=null;lastDrawPoint=null;
+ drawIndicator.classList.remove("active");trashPanel.style.display="none";redraw();updateTaskbar();
 }
 
-/* ДЕЙСТВИЯ МЕНЮ */
+/* ДЕЙСТВИЯ */
 function runAction(action){
  switch(action){
   case"drawingMenu":setMenuPage("drawing");break;
   case"clock":createClock();hideMenu();break;
   case"calculator":createCalculator();hideMenu();break;
   case"planner":createPlanner();hideMenu();break;
+  case"earth":createEarth();hideMenu();break;
   case"trash":showTrash();hideMenu();break;
   case"shutdown":shutdown();break;
   case"startDrawing":startDrawing();hideMenu();break;
@@ -920,7 +921,6 @@ function runAction(action){
  }
 }
 
-/* ПОИСК ЭЛЕМЕНТА ПОД КУРСОРОМ */
 function elementAtCursor(){
  return document.elementFromPoint(
   cursorX+stage.getBoundingClientRect().left,
@@ -928,7 +928,7 @@ function elementAtCursor(){
  );
 }
 
-/* РАСПОЗНАВАНИЕ ЖЕСТОВ */
+/* ОСНОВНОЙ ЦИКЛ */
 function processFrame(now){
  if(!running)return;
 
@@ -944,7 +944,11 @@ function processFrame(now){
 
   const fi=hands.findIndex(fist);
 
+  /* КРУГОВОЕ МЕНЮ */
   if(fi!==-1){
+   finishTwoHandResize();
+   resizingWindow=null;
+   earthGesture=false;
    showMenu();
    moveMenuWithFist(hands[fi]);
 
@@ -952,67 +956,95 @@ function processFrame(now){
    if(other){
     let p=screenPoint(other[8]);
     cursorX=p.x;cursorY=p.y;
-    cursor.style.display="block";
-    cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
-
+    cursor.style.display="block";cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
     selectMenu(other);
     let pin=pinch(other);
     if(pin&&!wasMenuPinching)activateMenu();
     wasMenuPinching=pin;
    }else{
-    cursor.style.display="none";
-    wasMenuPinching=false;
+    cursor.style.display="none";wasMenuPinching=false;
     $("magicStatus").textContent="КУЛАК — ПЕРЕМЕЩЕНИЕ";
    }
-
-   wasPinching=false;
-   draggingWindow=null;
+   wasPinching=false;wasTwoPinching=false;draggingWindow=null;
   }else{
    hideMenu();
 
-   const hand=hands[0];
-   if(hand){
-    let p=screenPoint(hand[8]);
-    cursorX=p.x;cursorY=p.y;
+   /* ДВЕ РУКИ: МАСШТАБИРОВАНИЕ */
+   if(hands.length>=2&&pinch(hands[0])&&pinch(hands[1])&&!drawingMode){
+    const p1=screenPoint(hands[0][8]);
+    const p2=screenPoint(hands[1][8]);
+    cursorX=(p1.x+p2.x)/2;cursorY=(p1.y+p2.y)/2;
     cursor.style.display="block";
-    cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
-   }else cursor.style.display="none";
+    cursor.style.left=cursorX+"px";cursor.style.top=cursorY+"px";
 
-   if(drawingMode){
-    if(hand)updateDrawing(hand);
-    else if(drawingActive){
-     if(currentLine?.length>1)drawingLines.push(currentLine);
-     currentLine=null;drawingActive=false;lastDrawPoint=null;redraw();
-    }
-    wasPinching=false;
-    draggingWindow=null;
-   }else if(hand){
-    let pin=pinch(hand);
-
-    if(pin&&!wasPinching){
-     let el=elementAtCursor();
-     let b=el?.closest("button");
-     let inp=el?.closest("input");
-     let w=el?.closest(".appWindow");
-
-     if(b)b.click();
-     else if(inp)inp.focus();
-     else if(w){
-      activateWindow(w);
-      let head=el.closest(".windowHeader");
-      if(head&&!el.closest(".windowButtons"))beginWindowDrag(w);
-     }
-    }
-
-    if(pin&&draggingWindow)updateDrag(now);
-
-    if(!pin&&wasPinching&&draggingWindow)finishWindowDrag();
-
-    wasPinching=pin;
+    if(!wasTwoPinching)beginTwoHandResize(hands);
+    updateTwoHandResize(hands);
+    wasTwoPinching=true;
+    wasPinching=false;draggingWindow=null;earthGesture=false;
    }else{
-    if(wasPinching&&draggingWindow)finishWindowDrag();
-    wasPinching=false;
-    draggingWindow=null;
+    if(wasTwoPinching)finishTwoHandResize();
+    wasTwoPinching=false;
+
+    const hand=hands[0];
+    if(hand){
+     let p=screenPoint(hand[8]);
+     cursorX=p.x;cursorY=p.y;
+     cursor.style.display="block";cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
+    }else cursor.style.display="none";
+
+    if(drawingMode){
+     if(hand)updateDrawing(hand);
+     else if(drawingActive){
+      if(currentLine?.length>1)drawingLines.push(currentLine);
+      currentLine=null;drawingActive=false;lastDrawPoint=null;redraw();
+     }
+     wasPinching=false;draggingWindow=null;earthGesture=false;
+    }else if(hand){
+     let pin=pinch(hand);
+     const element=elementAtCursor();
+     const earthCanvasElement=element?.closest(".earthCanvas");
+
+     /* ОДНА РУКА: ВРАЩЕНИЕ ЗЕМЛИ */
+     if(pin&&earthCanvasElement){
+      const earthWin=earthCanvasElement.closest(".appWindow");
+      if(!earthGesture){
+       earthGesture=true;earthLastX=cursorX;earthWindow=earthWin;
+       activateWindow(earthWin);
+      }else{
+       const dx=cursorX-earthLastX;
+       earthWindow?._earthRotate?.(dx);
+       earthLastX=cursorX;
+      }
+      wasPinching=true;draggingWindow=null;
+     }else{
+      if(earthGesture){
+       earthGesture=false;
+       earthWindow=null;
+      }
+
+      if(pin&&!wasPinching){
+       let el=elementAtCursor();
+       let b=el?.closest("button");
+       let inp=el?.closest("input");
+       let w=el?.closest(".appWindow");
+
+       if(b)b.click();
+       else if(inp)inp.focus();
+       else if(w){
+        activateWindow(w);
+        let head=el.closest(".windowHeader");
+        if(head&&!el.closest(".windowButtons"))beginWindowDrag(w);
+       }
+      }
+
+      if(pin&&draggingWindow)updateDrag(now);
+      if(!pin&&wasPinching&&draggingWindow)finishWindowDrag();
+      wasPinching=pin;
+     }
+    }else{
+     if(wasPinching&&draggingWindow)finishWindowDrag();
+     wasPinching=false;draggingWindow=null;earthGesture=false;earthWindow=null;
+    }
    }
   }
 
@@ -1036,8 +1068,7 @@ async function loadModel(){
    modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
    delegate:"GPU"
   },
-  runningMode:"VIDEO",
-  numHands:2,
+  runningMode:"VIDEO",numHands:2,
   minHandDetectionConfidence:.5,
   minHandPresenceConfidence:.5,
   minTrackingConfidence:.5
@@ -1051,34 +1082,28 @@ async function loadModel(){
 
 async function startCamera(){
  if(running||starting)return;
- starting=true;
- $("message").textContent="ЗАПУСК";
+ starting=true;$("message").textContent="ЗАПУСК";
  try{
   let stream=await navigator.mediaDevices.getUserMedia({
    video:{facingMode:"user",width:640,height:480,frameRate:24},
    audio:false
   });
-  video.srcObject=stream;
-  await video.play();
-  resize();
+  video.srcObject=stream;await video.play();resizeCanvas();
   $("message").textContent="ЗАГРУЗКА";
   landmarker=await loadModel();
-  running=true;
-  $("message").textContent="АКТИВНА";
+  running=true;$("message").textContent="АКТИВНА";
   requestAnimationFrame(processFrame);
  }catch(e){
   $("message").textContent="ОШИБКА";
-  $("retryCamera").style.display="block";
-  console.error(e);
+  $("retryCamera").style.display="block";console.error(e);
  }finally{starting=false}
 }
 
 $("retryCamera").onclick=()=>{
- $("retryCamera").style.display="none";
- startCamera();
+ $("retryCamera").style.display="none";startCamera();
 };
 
-resize();
+resizeCanvas();
 updateTaskbar();
 startCamera();
 </script>
