@@ -14,25 +14,43 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 #camera{position:absolute;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 #desktop{position:absolute;inset:0;pointer-events:none;z-index:10}
 
-/* Окна */
-.appWindow{position:absolute;left:25px;top:40px;width:290px;height:300px;min-width:190px;min-height:150px;display:flex;flex-direction:column;overflow:hidden;background:rgba(2,15,35,.96);border:1px solid #00cfff;border-radius:10px;box-shadow:0 0 18px #007bff55;pointer-events:auto;touch-action:none}
-.windowHeader{height:38px;min-height:38px;background:linear-gradient(90deg,#06345b,#075c83);border-bottom:1px solid #00cfff;display:flex;align-items:center;justify-content:space-between;padding:4px 6px;cursor:grab}
+/* ОКНА */
+.appWindow{
+ position:absolute;left:25px;top:40px;width:290px;height:300px;
+ min-width:190px;min-height:150px;display:flex;flex-direction:column;
+ overflow:hidden;background:rgba(2,15,35,.96);
+ border:1px solid #00cfff;border-radius:10px;
+ box-shadow:0 0 18px #007bff55;pointer-events:auto;touch-action:none
+}
+.windowHeader{
+ height:38px;min-height:38px;background:linear-gradient(90deg,#06345b,#075c83);
+ border-bottom:1px solid #00cfff;display:flex;align-items:center;
+ justify-content:space-between;padding:4px 6px;cursor:grab
+}
 .windowTitle{font-size:12px;font-weight:bold}
 .windowButtons{display:flex;gap:3px}
 .windowButtons button{padding:4px 7px}
 .minBtn{background:#806b24}.maxBtn{background:#087c86}.closeBtn{background:#a92f43}
 .windowContent{padding:10px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .hiddenWindow{display:none!important}
+
+/* ЧАСЫ */
 .clockContent{align-items:center;justify-content:center;text-align:center;background:radial-gradient(circle,rgba(0,100,160,.2),transparent 75%)}
 .clockTime{font-size:clamp(35px,10vw,55px);letter-spacing:3px;text-shadow:0 0 15px #00cfff;font-variant-numeric:tabular-nums}
 .clockDate{font-size:12px;color:#65dfff;text-transform:capitalize}
+
+/* КАЛЬКУЛЯТОР */
 .calcDisplay{padding:10px;background:#001326;border:1px solid #087ca8;border-radius:7px;text-align:right}
 .calcExpression{font-size:12px;color:#62cce8;min-height:16px}
 .calcResult{font-size:27px;overflow:hidden}
 .calcGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
 .calcGrid button{font-size:17px}
-.calcGrid .operator{background:#075b83}.calcGrid .clear{background:#8c3042}.calcGrid .equals{background:#087c65}
+.calcGrid .operator{background:#075b83}
+.calcGrid .clear{background:#8c3042}
+.calcGrid .equals{background:#087c65}
 .calcHistory{max-height:50px;overflow:auto;font-size:10px;color:#80dff3}
+
+/* ПЛАНИРОВЩИК */
 .plannerForm{display:flex;flex-direction:column;gap:6px}
 .plannerForm input{width:100%;padding:8px;background:#001326;color:white;border:1px solid #087ca8;border-radius:6px}
 .taskList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
@@ -46,47 +64,96 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 .taskItem input{width:16px}
 .taskFooter{font-size:10px;color:#65cce8}
 
-/* Главное меню */
-#gestureMenu{position:absolute;z-index:50;display:none;width:300px;height:300px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 14px #00cfff)}
+/* КРУГОВОЕ МЕНЮ */
+#gestureMenu{
+ position:absolute;z-index:50;display:none;width:300px;height:300px;
+ transform:translate(-50%,-50%);pointer-events:none;
+ filter:drop-shadow(0 0 14px #00cfff)
+}
 .magicWheel{position:absolute;inset:0;border-radius:50%}
 .magicRing{position:absolute;border-radius:50%;pointer-events:none}
 .ringOuter{inset:2px;border:2px solid #00cfff;box-shadow:0 0 12px #00cfff,inset 0 0 12px #00cfff55}
 .ringMiddle{inset:18px;border:1px dashed #36eaff}
 .ringInner{inset:43px;border:2px solid #00aaff}
-.ringCore{position:absolute;inset:103px;border-radius:50%;border:2px solid #50eaff;background:radial-gradient(circle,rgba(0,220,255,.35),rgba(0,35,75,.85));box-shadow:0 0 25px #00bfff}
-.coreText{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:bold;letter-spacing:1px;padding:8px}
-.magicItem{position:absolute;width:86px;height:46px;padding:4px;border:1px solid #00dfff;border-radius:9px;background:rgba(0,30,55,.96);color:#b9f5ff;font-size:9px;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;pointer-events:none}
-.magicItem.selected{background:#008fbd;border:2px solid white;box-shadow:0 0 18px #00eaff;transform:translate(-50%,-50%) scale(1.1)!important}
-#magicStatus{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:10px;white-space:nowrap;color:#7defff}
+.ringCore{
+ position:absolute;inset:103px;border-radius:50%;border:2px solid #50eaff;
+ background:radial-gradient(circle,rgba(0,220,255,.35),rgba(0,35,75,.85));
+ box-shadow:0 0 25px #00bfff
+}
+.coreText{
+ position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+ text-align:center;font-size:10px;font-weight:bold;letter-spacing:1px;padding:8px
+}
+.magicItem{
+ position:absolute;width:86px;height:46px;padding:4px;
+ border:1px solid #00dfff;border-radius:9px;background:rgba(0,30,55,.96);
+ color:#b9f5ff;font-size:9px;font-weight:bold;display:flex;
+ align-items:center;justify-content:center;text-align:center;pointer-events:none
+}
+.magicItem.selected{
+ background:#008fbd;border:2px solid white;
+ box-shadow:0 0 18px #00eaff;
+ transform:translate(-50%,-50%) scale(1.1)!important
+}
+#magicStatus{
+ position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);
+ font-size:10px;white-space:nowrap;color:#7defff
+}
 
-/* Закреплённая панель */
-#gestureMenu.docked{width:230px;height:auto;min-height:0;transform:none!important;left:10px;top:10px;padding:9px;border:1px solid #00cfff;border-radius:12px;background:rgba(0,18,38,.94);box-shadow:0 0 18px #00bfff66;filter:drop-shadow(0 0 8px #00cfff)}
-#gestureMenu.docked .magicWheel{display:none}
-#gestureMenu.docked #magicItems{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#gestureMenu.docked .magicItem{position:relative!important;left:auto!important;top:auto!important;width:100%;height:39px;transform:none!important;font-size:9px}
-#gestureMenu.docked .magicItem.selected{transform:scale(1.04)!important}
-#gestureMenu.docked #magicStatus{position:relative;left:auto;bottom:auto;transform:none;margin-top:8px;text-align:center}
-#gestureMenu.docked #coreText{display:none}
-
-/* Рисование */
+/* РИСОВАНИЕ */
 #drawingCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:39;pointer-events:none}
-#drawingIndicator{position:absolute;z-index:46;left:50%;bottom:24px;transform:translateX(-50%);display:none;padding:8px 14px;border:1px solid #00dfff;border-radius:20px;background:#001b33;color:#8af3ff;font-size:11px}
+#drawingIndicator{
+ position:absolute;z-index:46;left:50%;bottom:24px;transform:translateX(-50%);
+ display:none;padding:8px 14px;border:1px solid #00dfff;border-radius:20px;
+ background:rgba(0,20,40,.8);color:#8af3ff;font-size:11px;
+ box-shadow:0 0 12px #00bfff66
+}
 #drawingIndicator.active{display:block}
 
-/* Корзина */
-#trashPanel{position:absolute;z-index:55;display:none;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,380px);max-height:80%;overflow:auto;padding:14px;border:1px solid #00d9ff;border-radius:13px;background:rgba(2,15,35,.98)}
+/* КОРЗИНА */
+#trashPanel{
+ position:absolute;z-index:55;display:none;top:50%;left:50%;
+ transform:translate(-50%,-50%);width:min(90%,380px);max-height:80%;
+ overflow:auto;padding:14px;border:1px solid #00d9ff;border-radius:13px;
+ background:rgba(2,15,35,.98);box-shadow:0 0 20px #00bfff55
+}
 #trashPanel h3{text-align:center;color:#00eaff}
 .trashItem{display:flex;align-items:center;gap:6px;margin:7px 0;padding:8px;background:#12334f;border-radius:7px}
-.trashItem span{flex:1;font-size:11px}
+.trashItem span{flex:1;font-size:11px;overflow-wrap:anywhere}
 .trashItem button{font-size:10px;padding:5px}
 
-/* Статистика */
-#stats{position:absolute;z-index:60;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 12px);width:132px;padding:9px 11px;display:flex;flex-direction:column;gap:4px;background:rgba(2,15,35,.48);border:1px solid rgba(0,210,255,.3);border-radius:10px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 12px rgba(0,180,255,.12);font-size:10px;pointer-events:none}
-.statLine{display:flex;justify-content:space-between;align-items:center;color:#9bcddd;white-space:nowrap}
-.statValue{color:#54eaff;font-weight:bold;font-variant-numeric:tabular-nums}
+/* ПРОЗРАЧНАЯ СТАТИСТИКА */
+#stats{
+ position:absolute;z-index:60;
+ top:calc(env(safe-area-inset-top) + 12px);
+ right:calc(env(safe-area-inset-right) + 12px);
+ width:135px;padding:10px 12px;
+ display:flex;flex-direction:column;gap:5px;
+ background:rgba(0,15,35,.12);
+ border:1px solid rgba(0,220,255,.55);
+ border-radius:12px;
+ backdrop-filter:blur(2px);
+ -webkit-backdrop-filter:blur(2px);
+ box-shadow:0 0 8px rgba(0,210,255,.25),inset 0 0 12px rgba(0,210,255,.08);
+ font-size:10px;pointer-events:none
+}
+.statLine{
+ display:flex;justify-content:space-between;align-items:center;
+ color:#8beaff;white-space:nowrap;text-shadow:0 0 6px #00bfff
+}
+.statValue{color:#e0fbff;font-weight:bold;text-shadow:0 0 8px #00dfff;font-variant-numeric:tabular-nums}
+
 #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
-#gestureCursor{position:absolute;z-index:45;width:10px;height:10px;border:2px solid #00eaff;border-radius:50%;transform:translate(-50%,-50%);display:none;pointer-events:none;box-shadow:0 0 8px #00dfff}
-#retryCamera{position:absolute;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);display:none}
+#gestureCursor{
+ position:absolute;z-index:45;width:10px;height:10px;
+ border:2px solid #00eaff;border-radius:50%;
+ transform:translate(-50%,-50%);display:none;pointer-events:none;
+ box-shadow:0 0 8px #00dfff
+}
+#retryCamera{
+ position:absolute;z-index:70;left:50%;top:50%;
+ transform:translate(-50%,-50%);display:none
+}
 </style>
 </head>
 <body>
@@ -114,12 +181,14 @@ button{border:1px solid #00bfff;border-radius:7px;background:rgba(0,75,120,.8);c
 </div>
 
 <div id="drawingIndicator">РИСОВАНИЕ АКТИВНО</div>
+
 <div id="stats">
  <div class="statLine">FPS <span class="statValue" id="fps">0</span></div>
  <div class="statLine">РУКИ <span class="statValue" id="handStatus">0</span></div>
  <div class="statLine">ЗАДЕРЖКА <span class="statValue" id="latency">0 ms</span></div>
  <div class="statLine">КАМЕРА <span class="statValue" id="message">Запуск...</span></div>
 </div>
+
 <button id="retryCamera">Повторить запуск камеры</button>
 <canvas id="overlay"></canvas>
 <div id="gestureCursor"></div>
@@ -134,9 +203,14 @@ const desktop=$("desktop"),menu=$("gestureMenu"),magicItems=$("magicItems");
 const cursor=$("gestureCursor"),drawIndicator=$("drawingIndicator");
 const trashPanel=$("trashPanel"),trashList=$("trashList");
 
+const drawingCanvas=document.createElement("canvas");
+drawingCanvas.id="drawingCanvas";
+stage.insertBefore(drawingCanvas,canvas);
+const dctx=drawingCanvas.getContext("2d");
+
 let landmarker,running=false,starting=false;
 let lastDetection=0,lastFPS=performance.now(),frameCount=0,latency=0;
-let menuOpen=false,menuDocked=false,menuPage="main",selectedAction=-1;
+let menuOpen=false,menuPage="main",selectedAction=-1;
 let menuCenter={x:150,y:150},actions=[],buttons=[];
 let wasPinching=false,wasMenuPinching=false;
 let windows=[],activeWindow=null,draggingWindow=null;
@@ -163,22 +237,24 @@ function fist(h){
   if(dist(h[t],h[0])<dist(h[j],h[0])*1.15)n++;
  return n>=4&&dist(h[4],h[5])<.30;
 }
+
 function screenPoint(p){
- const va=video.videoWidth/video.videoHeight||4/3,sa=stage.clientWidth/stage.clientHeight;
+ const va=video.videoWidth/video.videoHeight||4/3;
+ const sa=stage.clientWidth/stage.clientHeight;
  let x=p.x,y=p.y;
  if(va>sa){let v=sa/va;x=(x-(1-v)/2)/v}
  else{let v=va/sa;y=(y-(1-v)/2)/v}
  return{x:(1-x)*stage.clientWidth,y:y*stage.clientHeight};
 }
+
 function resize(){
- canvas.width=stage.clientWidth;canvas.height=stage.clientHeight;
+ canvas.width=stage.clientWidth;
+ canvas.height=stage.clientHeight;
  const old=drawingCanvas.width;
- drawingCanvas.width=stage.clientWidth;drawingCanvas.height=stage.clientHeight;
+ drawingCanvas.width=stage.clientWidth;
+ drawingCanvas.height=stage.clientHeight;
  if(old)redraw();
 }
-const drawingCanvas=document.createElement("canvas");
-drawingCanvas.id="drawingCanvas";stage.insertBefore(drawingCanvas,canvas);
-const dctx=drawingCanvas.getContext("2d");
 window.addEventListener("resize",resize);
 window.addEventListener("orientationchange",()=>setTimeout(resize,300));
 
@@ -189,177 +265,227 @@ function drawHand(h,color){
   ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
  }
  for(const i of h){
-  let p=screenPoint(i);ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+  let p=screenPoint(i);
+  ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
  }
 }
 
-/* Меню */
+/* КРУГОВОЕ МЕНЮ */
 function setMenuPage(page){
- menuPage=page;actions=page==="drawing"?DRAW:MAIN;selectedAction=-1;
- magicItems.replaceChildren();buttons=[];
+ menuPage=page;
+ actions=page==="drawing"?DRAW:MAIN;
+ selectedAction=-1;
+ magicItems.replaceChildren();
+ buttons=[];
  actions.forEach(([label])=>{
-  let b=document.createElement("button");b.className="magicItem";b.textContent=label;
-  magicItems.append(b);buttons.push(b);
+  let b=document.createElement("button");
+  b.className="magicItem";
+  b.textContent=label;
+  magicItems.append(b);
+  buttons.push(b);
  });
  $("coreText").textContent=page==="drawing"?"РИСОВАНИЕ":"ГОТОВ К РАБОТЕ";
  updateRadial();
 }
+
 function updateRadial(){
- if(menuDocked)return;
  actions.forEach((a,i)=>{
   let angle=(-90+i*360/actions.length)*Math.PI/180;
-  let b=buttons[i];b.style.left=150+Math.cos(angle)*119+"px";
+  let b=buttons[i];
+  b.style.left=150+Math.cos(angle)*119+"px";
   b.style.top=150+Math.sin(angle)*119+"px";
   b.style.transform="translate(-50%,-50%)";
   b.classList.toggle("selected",i===selectedAction);
  });
 }
+
 function showMenu(){
  if(menuOpen)return;
- menuOpen=true;menu.style.display="block";
- menu.classList.remove("docked");
+ menuOpen=true;
+ menu.style.display="block";
  menuCenter={x:stage.clientWidth/2,y:stage.clientHeight/2};
- menu.style.left=menuCenter.x+"px";menu.style.top=menuCenter.y+"px";
+ menu.style.left=menuCenter.x+"px";
+ menu.style.top=menuCenter.y+"px";
  setMenuPage("main");
 }
+
 function hideMenu(){
- // Закреплённое меню не скрываем и не сбрасываем
- if(menuDocked){
-  menu.style.display="block";
-  return;
- }
- menuOpen=false;menu.style.display="none";selectedAction=-1;
-}
-function dockMenu(){
- menuDocked=true;menuOpen=true;
- menu.classList.add("docked");menu.style.display="block";
- menu.style.left="10px";menu.style.top="10px";
+ menuOpen=false;
+ menu.style.display="none";
  selectedAction=-1;
- $("magicStatus").textContent="ПАНЕЛЬ ЗАКРЕПЛЕНА";
- buttons.forEach(b=>b.classList.remove("selected"));
+ wasMenuPinching=false;
 }
+
 function moveMenuWithFist(hand){
  const p=screenPoint(hand[9]);
- if(!menuDocked&&p.x<115&&p.y<115){dockMenu();return}
- if(menuDocked){
-  const w=menu.offsetWidth,h=menu.offsetHeight;
-  menu.style.left=Math.max(5,Math.min(stage.clientWidth-w-5,p.x-w/2))+"px";
-  menu.style.top=Math.max(5,Math.min(stage.clientHeight-h-5,p.y-h/2))+"px";
- }else{
-  const x=Math.max(155,Math.min(stage.clientWidth-155,p.x));
-  const y=Math.max(155,Math.min(stage.clientHeight-155,p.y));
-  menuCenter={x,y};menu.style.left=x+"px";menu.style.top=y+"px";
- }
+ const half=155;
+ const x=Math.max(half,Math.min(stage.clientWidth-half,p.x));
+ const y=Math.max(half,Math.min(stage.clientHeight-half,p.y));
+ menuCenter={x,y};
+ menu.style.left=x+"px";
+ menu.style.top=y+"px";
 }
+
 function selectMenu(hand){
  const p=screenPoint(hand[8]);
+ const dx=p.x-menuCenter.x,dy=p.y-menuCenter.y;
+ const r=Math.hypot(dx,dy);
  let best=-1,bestD=Infinity;
- if(menuDocked){
-  buttons.forEach((b,i)=>{
-   const r=b.getBoundingClientRect(),s=stage.getBoundingClientRect();
-   const d=Math.hypot(p.x-(r.left-s.left+r.width/2),p.y-(r.top-s.top+r.height/2));
+
+ if(r<48){
+  selectedAction=-2;
+ }else if(r<65||r>180){
+  selectedAction=-1;
+ }else{
+  actions.forEach((a,i)=>{
+   const angle=(-90+i*360/actions.length)*Math.PI/180;
+   const d=Math.hypot(
+    p.x-menuCenter.x-Math.cos(angle)*119,
+    p.y-menuCenter.y-Math.sin(angle)*119
+   );
    if(d<bestD){bestD=d;best=i}
   });
-  selectedAction=bestD<65?best:-1;
- }else{
-  const dx=p.x-menuCenter.x,dy=p.y-menuCenter.y,r=Math.hypot(dx,dy);
-  if(r<48){selectedAction=-2}
-  else if(r<65||r>180)selectedAction=-1;
-  else{
-   actions.forEach((a,i)=>{
-    const angle=(-90+i*360/actions.length)*Math.PI/180;
-    const d=Math.hypot(p.x-menuCenter.x-Math.cos(angle)*119,p.y-menuCenter.y-Math.sin(angle)*119);
-    if(d<bestD){bestD=d;best=i}
-   });
-   selectedAction=bestD<58?best:-1;
-  }
+  selectedAction=bestD<58?best:-1;
  }
+
  buttons.forEach((b,i)=>b.classList.toggle("selected",i===selectedAction));
  $("coreText").textContent=selectedAction>=0?actions[selectedAction][0]:"ВЫБЕРИТЕ ФУНКЦИЮ";
  $("magicStatus").textContent=selectedAction>=0?"ЩИПОК — ВЫБРАТЬ":"НАВЕДИТЕ ПАЛЕЦ";
 }
+
 function activateMenu(){
  if(selectedAction===-2){setMenuPage("main");return}
  if(selectedAction<0)return;
  runAction(actions[selectedAction][1]);
 }
 
-/* Хранилище */
-function read(key){try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}}
+/* ХРАНИЛИЩЕ */
+function read(key){
+ try{return JSON.parse(localStorage.getItem(key)||"[]")}
+ catch{return[]}
+}
 function write(key,v){localStorage.setItem(key,JSON.stringify(v))}
 function tasks(){return read(TASKS_KEY)}
 function trash(){return read(TRASH_KEY)}
 
-/* Окна */
+/* ОКНА */
 function activateWindow(w){
- activeWindow=w;windows.forEach(x=>x.style.borderColor="#00cfff");
+ activeWindow=w;
+ windows.forEach(x=>x.style.borderColor="#00cfff");
  if(w)w.style.borderColor="#bafaff";
 }
+
 function createWindow(title,type,width=300,height=300){
- let w=document.createElement("div");w.className="appWindow";w.dataset.type=type;
- w.style.width=width+"px";w.style.height=height+"px";
+ let w=document.createElement("div");
+ w.className="appWindow";
+ w.dataset.type=type;
+ w.style.width=width+"px";
+ w.style.height=height+"px";
  w.style.left=Math.max(5,(stage.clientWidth-width)/2)+"px";
  w.style.top=Math.max(35,(stage.clientHeight-height)/2)+"px";
- let head=document.createElement("div");head.className="windowHeader";
- let name=document.createElement("span");name.className="windowTitle";name.textContent=title;
- let controls=document.createElement("div");controls.className="windowButtons";
- const control=(text,cls,fn)=>{let b=document.createElement("button");b.textContent=text;b.className=cls;b.onclick=fn;controls.append(b)};
+
+ let head=document.createElement("div");
+ head.className="windowHeader";
+ let name=document.createElement("span");
+ name.className="windowTitle";
+ name.textContent=title;
+
+ let controls=document.createElement("div");
+ controls.className="windowButtons";
+
+ const control=(text,cls,fn)=>{
+  let b=document.createElement("button");
+  b.textContent=text;b.className=cls;b.onclick=fn;controls.append(b);
+ };
  control("—","minBtn",()=>w.classList.add("hiddenWindow"));
  control("□","maxBtn",()=>{
   if(w.dataset.max==="1"){
-   w.style.cssText=w.dataset.old;w.dataset.max="0";
+   w.style.cssText=w.dataset.old;
+   w.dataset.max="0";
   }else{
    w.dataset.old=`left:${w.style.left};top:${w.style.top};width:${w.style.width};height:${w.style.height}`;
-   w.style.left="0";w.style.top="0";w.style.width="100%";w.style.height="100%";w.dataset.max="1";
+   w.style.left="0";w.style.top="0";w.style.width="100%";w.style.height="100%";
+   w.dataset.max="1";
   }
  });
- control("×","closeBtn",()=>{w.remove();windows=windows.filter(x=>x!==w);if(activeWindow===w)activeWindow=null});
+ control("×","closeBtn",()=>{
+  w.remove();windows=windows.filter(x=>x!==w);
+  if(activeWindow===w)activeWindow=null;
+ });
  head.append(name,controls);
- let content=document.createElement("div");content.className="windowContent";
- w.append(head,content);desktop.append(w);windows.push(w);activateWindow(w);
+
+ let content=document.createElement("div");
+ content.className="windowContent";
+ w.append(head,content);
+ desktop.append(w);
+ windows.push(w);
+ activateWindow(w);
+
  head.addEventListener("pointerdown",e=>{
   if(e.target.closest("button"))return;
-  draggingWindow=w;let r=w.getBoundingClientRect(),s=stage.getBoundingClientRect();
-  dragOffsetX=e.clientX-r.left;dragOffsetY=e.clientY-r.top;
+  draggingWindow=w;
+  let r=w.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  dragOffsetX=e.clientX-r.left;
+  dragOffsetY=e.clientY-r.top;
  });
  w.addEventListener("pointerdown",()=>activateWindow(w));
  return{win:w,content};
 }
 
-/* Часы */
+/* ЧАСЫ */
 function createClock(){
  let old=windows.find(w=>w.dataset.type==="clock");
  if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
  let{content}=createWindow("ЧАСЫ","clock",300,190);
  content.classList.add("clockContent");
- let time=document.createElement("div");time.className="clockTime";
- let date=document.createElement("div");date.className="clockDate";
+ let time=document.createElement("div");
+ time.className="clockTime";
+ let date=document.createElement("div");
+ date.className="clockDate";
  content.append(time,date);
+
  const update=()=>{
   let d=new Date();
   time.textContent=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   date.textContent=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
  };
- update();setInterval(()=>{if(content.isConnected)update()},1000);
+ update();
+ const timer=setInterval(()=>{
+  if(!content.isConnected){clearInterval(timer);return}
+  update();
+ },1000);
 }
 
-/* Калькулятор */
+/* КАЛЬКУЛЯТОР */
 function createCalculator(){
  let old=windows.find(w=>w.dataset.type==="calculator");
  if(old){old.classList.remove("hiddenWindow");activateWindow(old);return}
+
  let{content}=createWindow("КАЛЬКУЛЯТОР","calculator",300,370);
- let display=document.createElement("div");display.className="calcDisplay";
- let expression=document.createElement("div");expression.className="calcExpression";
- let result=document.createElement("div");result.className="calcResult";result.textContent="0";
+ let display=document.createElement("div");
+ display.className="calcDisplay";
+ let expression=document.createElement("div");
+ expression.className="calcExpression";
+ let result=document.createElement("div");
+ result.className="calcResult";
+ result.textContent="0";
  display.append(expression,result);
- let grid=document.createElement("div");grid.className="calcGrid";
- let history=document.createElement("div");history.className="calcHistory";
+
+ let grid=document.createElement("div");
+ grid.className="calcGrid";
+ let history=document.createElement("div");
+ history.className="calcHistory";
  let current="";
+
  const keys=["AC","⌫","%","÷","7","8","9","×","4","5","6","−","1","2","3","+","±","0",".","="];
+
  keys.forEach(k=>{
-  let b=document.createElement("button");b.textContent=k;
+  let b=document.createElement("button");
+  b.textContent=k;
   if(["÷","×","−","+","%"].includes(k))b.classList.add("operator");
-  if(k==="AC")b.classList.add("clear");if(k==="=")b.classList.add("equals");
+  if(k==="AC")b.classList.add("clear");
+  if(k==="=")b.classList.add("equals");
+
   b.onclick=()=>{
    if(k==="AC")current="";
    else if(k==="⌫")current=current.slice(0,-1);
@@ -370,116 +496,205 @@ function createCalculator(){
      if(!/^[0-9+\-*/().%\s]+$/.test(exp))throw 0;
      let value=Function('"use strict";return ('+exp+')')();
      if(!Number.isFinite(value))throw 0;
-     let line=document.createElement("div");line.textContent=current+" = "+value;history.prepend(line);
+     let line=document.createElement("div");
+     line.textContent=current+" = "+value;
+     history.prepend(line);
      current=String(Number(value.toPrecision(12)));
     }catch{result.textContent="Ошибка";return}
    }else current+=k;
-   expression.textContent=current;result.textContent=current||"0";
+   expression.textContent=current;
+   result.textContent=current||"0";
   };
   grid.append(b);
  });
  content.append(display,grid,history);
 }
 
-/* Планировщик */
+/* ПЛАНИРОВЩИК */
 function renderPlanner(win){
- let c=win.querySelector(".windowContent");c.replaceChildren();
- let form=document.createElement("div");form.className="plannerForm";
- let name=document.createElement("input");name.placeholder="Название задачи";name.maxLength=100;
- let date=document.createElement("input");date.type="date";
- let time=document.createElement("input");time.type="time";
- let add=document.createElement("button");add.textContent="＋ Добавить задачу";
+ let c=win.querySelector(".windowContent");
+ c.replaceChildren();
+
+ let form=document.createElement("div");
+ form.className="plannerForm";
+ let name=document.createElement("input");
+ name.placeholder="Название задачи";
+ name.maxLength=100;
+ let date=document.createElement("input");
+ date.type="date";
+ let time=document.createElement("input");
+ time.type="time";
+ let add=document.createElement("button");
+ add.textContent="＋ Добавить задачу";
  form.append(name,date,time,add);
- let list=document.createElement("div");list.className="taskList";
- let footer=document.createElement("div");footer.className="taskFooter";
+
+ let list=document.createElement("div");
+ list.className="taskList";
+ let footer=document.createElement("div");
+ footer.className="taskFooter";
+
  add.onclick=()=>{
   if(!name.value.trim())return;
-  let a=tasks();a.push({id:Date.now()+Math.random(),title:name.value.trim(),date:date.value,time:time.value,done:false});
-  write(TASKS_KEY,a);renderPlanner(win);
+  let a=tasks();
+  a.push({id:Date.now()+Math.random(),title:name.value.trim(),date:date.value,time:time.value,done:false});
+  write(TASKS_KEY,a);
+  renderPlanner(win);
  };
+
  let a=tasks().sort((x,y)=>Number(x.done)-Number(y.done));
  a.forEach(t=>{
-  let row=document.createElement("div");row.className="taskItem"+(t.done?" done":"");
-  let check=document.createElement("input");check.type="checkbox";check.checked=t.done;
-  check.onchange=()=>{let all=tasks(),item=all.find(x=>x.id===t.id);item.done=check.checked;write(TASKS_KEY,all);renderPlanner(win)};
-  let info=document.createElement("div");info.className="taskInfo";
-  let title=document.createElement("div");title.className="taskName";title.textContent=t.title;
-  let due=document.createElement("div");due.className="taskDate";due.textContent=(t.date||"Без даты")+" "+(t.time||"");
+  let row=document.createElement("div");
+  row.className="taskItem"+(t.done?" done":"");
+  let check=document.createElement("input");
+  check.type="checkbox";
+  check.checked=t.done;
+  check.onchange=()=>{
+   let all=tasks(),item=all.find(x=>x.id===t.id);
+   if(item)item.done=check.checked;
+   write(TASKS_KEY,all);
+   renderPlanner(win);
+  };
+
+  let info=document.createElement("div");
+  info.className="taskInfo";
+  let title=document.createElement("div");
+  title.className="taskName";
+  title.textContent=t.title;
+  let due=document.createElement("div");
+  due.className="taskDate";
+  due.textContent=(t.date||"Без даты")+" "+(t.time||"");
   info.append(title,due);
-  let del=document.createElement("button");del.textContent="×";
-  del.onclick=()=>{let all=tasks().filter(x=>x.id!==t.id);write(TASKS_KEY,all);let tr=trash();tr.push(t);write(TRASH_KEY,tr);renderPlanner(win)};
-  row.append(check,info,del);list.append(row);
+
+  let del=document.createElement("button");
+  del.textContent="×";
+  del.onclick=()=>{
+   write(TASKS_KEY,tasks().filter(x=>x.id!==t.id));
+   let tr=trash();tr.push(t);write(TRASH_KEY,tr);
+   renderPlanner(win);
+  };
+  row.append(check,info,del);
+  list.append(row);
  });
+
  footer.textContent="Всего задач: "+a.length+" · Выполнено: "+a.filter(t=>t.done).length;
  c.append(form,list,footer);
 }
+
 function createPlanner(){
  let old=windows.find(w=>w.dataset.type==="planner");
  if(old){old.classList.remove("hiddenWindow");activateWindow(old);renderPlanner(old);return}
- let{win}=createWindow("ПЛАНИРОВЩИК","planner",320,430);renderPlanner(win);
+ let{win}=createWindow("ПЛАНИРОВЩИК","planner",320,430);
+ renderPlanner(win);
 }
 
-/* Корзина */
+/* КОРЗИНА */
 function showTrash(){
  trashList.replaceChildren();
  let a=trash();
  if(!a.length)trashList.textContent="Корзина пуста";
+
  a.forEach(t=>{
-  let row=document.createElement("div");row.className="trashItem";
-  let label=document.createElement("span");label.textContent=t.title;
-  let restore=document.createElement("button");restore.textContent="Вернуть";
-  restore.onclick=()=>{write(TRASH_KEY,trash().filter(x=>x.id!==t.id));let all=tasks();all.push(t);write(TASKS_KEY,all);showTrash()};
-  let del=document.createElement("button");del.textContent="Удалить";
-  del.onclick=()=>{write(TRASH_KEY,trash().filter(x=>x.id!==t.id));showTrash()};
-  row.append(label,restore,del);trashList.append(row);
+  let row=document.createElement("div");
+  row.className="trashItem";
+  let label=document.createElement("span");
+  label.textContent=t.title;
+
+  let restore=document.createElement("button");
+  restore.textContent="Вернуть";
+  restore.onclick=()=>{
+   write(TRASH_KEY,trash().filter(x=>x.id!==t.id));
+   let all=tasks();all.push(t);write(TASKS_KEY,all);
+   showTrash();
+  };
+
+  let del=document.createElement("button");
+  del.textContent="Удалить";
+  del.onclick=()=>{
+   write(TRASH_KEY,trash().filter(x=>x.id!==t.id));
+   showTrash();
+  };
+
+  row.append(label,restore,del);
+  trashList.append(row);
  });
  trashPanel.style.display="block";
 }
 $("closeTrash").onclick=()=>trashPanel.style.display="none";
-$("emptyTrash").onclick=()=>{if(confirm("Очистить корзину окончательно?")){write(TRASH_KEY,[]);showTrash()}};
+$("emptyTrash").onclick=()=>{
+ if(confirm("Очистить корзину окончательно?")){
+  write(TRASH_KEY,[]);
+  showTrash();
+ }
+};
 
-/* Рисование */
+/* РИСОВАНИЕ */
 function redraw(){
  dctx.clearRect(0,0,drawingCanvas.width,drawingCanvas.height);
  [...drawingLines,...(currentLine?[currentLine]:[])].forEach(line=>{
   if(line.length<2)return;
-  dctx.beginPath();dctx.moveTo(line[0].x,line[0].y);
+  dctx.beginPath();
+  dctx.moveTo(line[0].x,line[0].y);
   line.slice(1).forEach(p=>dctx.lineTo(p.x,p.y));
-  dctx.strokeStyle="#00eaff";dctx.lineWidth=3;dctx.lineCap="round";dctx.shadowColor="#00cfff";dctx.shadowBlur=12;dctx.stroke();
+  dctx.strokeStyle="#00eaff";
+  dctx.lineWidth=3;
+  dctx.lineCap="round";
+  dctx.shadowColor="#00cfff";
+  dctx.shadowBlur=12;
+  dctx.stroke();
  });
  dctx.shadowBlur=0;
 }
+
 function updateDrawing(hand){
  if(pinch(hand)){
   let p=screenPoint(hand[8]);
   if(!drawingActive){drawingActive=true;currentLine=[]}
-  if(!lastDrawPoint||dist(p,lastDrawPoint)>2){currentLine.push(p);lastDrawPoint=p}
+  if(!lastDrawPoint||dist(p,lastDrawPoint)>2){
+   currentLine.push(p);lastDrawPoint=p;
+  }
   redraw();
  }else if(drawingActive){
   if(currentLine?.length>1)drawingLines.push(currentLine);
   currentLine=null;lastDrawPoint=null;drawingActive=false;redraw();
  }
 }
-function startDrawing(){drawingMode=true;drawIndicator.classList.add("active")}
-function stopDrawing(){drawingMode=false;drawingActive=false;currentLine=null;lastDrawPoint=null;drawIndicator.classList.remove("active");redraw()}
+function startDrawing(){
+ drawingMode=true;
+ drawIndicator.classList.add("active");
+}
+function stopDrawing(){
+ drawingMode=false;drawingActive=false;currentLine=null;lastDrawPoint=null;
+ drawIndicator.classList.remove("active");
+ redraw();
+}
 function saveDrawing(){
  if(currentLine?.length>1)drawingLines.push(currentLine);
  currentLine=null;drawingActive=false;redraw();
  if(!drawingLines.length)return;
- let a=document.createElement("a");a.download="hand-drawing.png";a.href=drawingCanvas.toDataURL();a.click();
+ let a=document.createElement("a");
+ a.download="hand-drawing.png";
+ a.href=drawingCanvas.toDataURL();
+ a.click();
 }
-function clearDrawing(){drawingLines=[];currentLine=null;drawingActive=false;lastDrawPoint=null;redraw()}
+function clearDrawing(){
+ drawingLines=[];currentLine=null;drawingActive=false;lastDrawPoint=null;redraw();
+}
 function undoDrawing(){drawingLines.pop();redraw()}
 
-/* Завершение работы */
+/* ЗАВЕРШЕНИЕ РАБОТЫ */
 function shutdown(){
- menuDocked=false;menuOpen=false;menu.style.display="none";menu.classList.remove("docked");
- windows.forEach(w=>w.remove());windows=[];activeWindow=null;draggingWindow=null;
- drawingMode=false;drawingActive=false;drawingLines=[];currentLine=null;lastDrawPoint=null;
- drawIndicator.classList.remove("active");trashPanel.style.display="none";redraw();
+ menuOpen=false;
+ menu.style.display="none";
+ windows.forEach(w=>w.remove());
+ windows=[];activeWindow=null;draggingWindow=null;
+ drawingMode=false;drawingActive=false;
+ drawingLines=[];currentLine=null;lastDrawPoint=null;
+ drawIndicator.classList.remove("active");
+ trashPanel.style.display="none";
+ redraw();
 }
 
-/* Команды меню */
+/* ДЕЙСТВИЯ МЕНЮ */
 function runAction(action){
  switch(action){
   case"drawingMenu":setMenuPage("drawing");break;
@@ -497,15 +712,12 @@ function runAction(action){
  }
 }
 
-/* Управление окнами пальцем */
+/* УПРАВЛЕНИЕ ОКНАМИ */
 function elementAtCursor(){
- return document.elementFromPoint(cursorX+stage.getBoundingClientRect().left,cursorY+stage.getBoundingClientRect().top);
-}
-function clickAtCursor(){
- let el=elementAtCursor();if(!el)return;
- let b=el.closest("button");if(b){b.click();return}
- let input=el.closest("input");if(input){input.focus();return}
- let w=el.closest(".appWindow");if(w)activateWindow(w);
+ return document.elementFromPoint(
+  cursorX+stage.getBoundingClientRect().left,
+  cursorY+stage.getBoundingClientRect().top
+ );
 }
 function updateDrag(){
  if(!draggingWindow)return;
@@ -514,105 +726,160 @@ function updateDrag(){
  draggingWindow.style.top=Math.max(0,Math.min(stage.clientHeight-draggingWindow.offsetHeight,y))+"px";
 }
 
-/* Обработка кадра */
+/* ОБРАБОТКА КАДРА */
 function processFrame(now){
  if(!running)return;
+
  if(now-lastDetection>65&&video.readyState>=2){
   lastDetection=now;
-  let t=performance.now(),result=landmarker.detectForVideo(video,now);
+  let t=performance.now();
+  let result=landmarker.detectForVideo(video,now);
   latency=performance.now()-t;
   let hands=result.landmarks||[];
+
   ctx.clearRect(0,0,canvas.width,canvas.height);
   hands.forEach((h,i)=>drawHand(h,i?"#65aaff":"#00dfff"));
 
   const fi=hands.findIndex(fist);
+
   if(fi!==-1){
-   if(!menuDocked)showMenu();
-   else{menuOpen=true;menu.style.display="block"}
+   showMenu();
    moveMenuWithFist(hands[fi]);
+
    const other=hands.find((h,i)=>i!==fi);
    if(other){
-    let p=screenPoint(other[8]);cursorX=p.x;cursorY=p.y;pointerVisible=true;
-    cursor.style.display="block";cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
+    let p=screenPoint(other[8]);
+    cursorX=p.x;cursorY=p.y;pointerVisible=true;
+    cursor.style.display="block";
+    cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
+
     selectMenu(other);
     let pin=pinch(other);
     if(pin&&!wasMenuPinching)activateMenu();
     wasMenuPinching=pin;
    }else{
-    pointerVisible=false;cursor.style.display="none";wasMenuPinching=false;
+    pointerVisible=false;cursor.style.display="none";
+    wasMenuPinching=false;
     $("magicStatus").textContent="КУЛАК — ПЕРЕМЕЩЕНИЕ";
    }
-   wasPinching=false;draggingWindow=null;
+
+   wasPinching=false;
+   draggingWindow=null;
   }else{
-   // ВАЖНО: закреплённая панель остаётся видимой без кулака
-   if(menuDocked){
-    menu.style.display="block";menu.classList.add("docked");
-   }else hideMenu();
+   hideMenu();
 
    const hand=hands[0];
    if(hand){
-    let p=screenPoint(hand[8]);cursorX=p.x;cursorY=p.y;pointerVisible=true;
-    cursor.style.display="block";cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
-   }else{pointerVisible=false;cursor.style.display="none"}
-
-   // Закреплённую панель можно выбирать одной рукой
-   if(menuDocked&&hand){
-    selectMenu(hand);
-    let pin=pinch(hand);
-    if(pin&&!wasMenuPinching)activateMenu();
-    wasMenuPinching=pin;
-   }else wasMenuPinching=false;
+    let p=screenPoint(hand[8]);
+    cursorX=p.x;cursorY=p.y;pointerVisible=true;
+    cursor.style.display="block";
+    cursor.style.left=p.x+"px";cursor.style.top=p.y+"px";
+   }else{
+    pointerVisible=false;cursor.style.display="none";
+   }
 
    if(drawingMode){
     if(hand)updateDrawing(hand);
-    else if(drawingActive){if(currentLine?.length>1)drawingLines.push(currentLine);currentLine=null;drawingActive=false;lastDrawPoint=null;redraw()}
+    else if(drawingActive){
+     if(currentLine?.length>1)drawingLines.push(currentLine);
+     currentLine=null;drawingActive=false;lastDrawPoint=null;redraw();
+    }
     wasPinching=false;
-   }else if(!menuDocked&&hand){
+   }else if(hand){
     let pin=pinch(hand);
     if(pin&&!wasPinching){
-     let el=elementAtCursor(),b=el?.closest("button"),inp=el?.closest("input"),w=el?.closest(".appWindow");
+     let el=elementAtCursor();
+     let b=el?.closest("button");
+     let inp=el?.closest("input");
+     let w=el?.closest(".appWindow");
+
      if(b)b.click();
      else if(inp)inp.focus();
      else if(w){
       activateWindow(w);
       let head=el.closest(".windowHeader");
-      if(head){draggingWindow=w;let r=w.getBoundingClientRect();dragOffsetX=cursorX-(r.left-stage.getBoundingClientRect().left);dragOffsetY=cursorY-(r.top-stage.getBoundingClientRect().top)}
+      if(head){
+       draggingWindow=w;
+       let r=w.getBoundingClientRect();
+       dragOffsetX=cursorX-(r.left-stage.getBoundingClientRect().left);
+       dragOffsetY=cursorY-(r.top-stage.getBoundingClientRect().top);
+      }
      }
     }
     if(pin&&draggingWindow)updateDrag();
     if(!pin&&wasPinching)draggingWindow=null;
     wasPinching=pin;
-   }else wasPinching=false;
+   }else{
+    wasPinching=false;draggingWindow=null;
+   }
   }
+
   $("handStatus").textContent=hands.length;
   $("latency").textContent=Math.round(latency)+" ms";
  }
+
  frameCount++;
- if(now-lastFPS>=1000){$("fps").textContent=frameCount;frameCount=0;lastFPS=now}
+ if(now-lastFPS>=1000){
+  $("fps").textContent=frameCount;
+  frameCount=0;lastFPS=now;
+ }
  requestAnimationFrame(processFrame);
 }
 
-/* Камера и модель */
+/* МОДЕЛЬ И КАМЕРА */
 async function loadModel(){
  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
- const options={baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",delegate:"GPU"},runningMode:"VIDEO",numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5};
+ const options={
+  baseOptions:{
+   modelAssetPath:"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+   delegate:"GPU"
+  },
+  runningMode:"VIDEO",
+  numHands:2,
+  minHandDetectionConfidence:.5,
+  minHandPresenceConfidence:.5,
+  minTrackingConfidence:.5
+ };
  try{return await HandLandmarker.createFromOptions(vision,options)}
- catch{options.baseOptions.delegate="CPU";return await HandLandmarker.createFromOptions(vision,options)}
+ catch{
+  options.baseOptions.delegate="CPU";
+  return await HandLandmarker.createFromOptions(vision,options);
+ }
 }
+
 async function startCamera(){
- if(running||starting)return;starting=true;$("message").textContent="ЗАПУСК";
+ if(running||starting)return;
+ starting=true;
+ $("message").textContent="ЗАПУСК";
  try{
-  let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:640,height:480,frameRate:24},audio:false});
-  video.srcObject=stream;await video.play();resize();
+  let stream=await navigator.mediaDevices.getUserMedia({
+   video:{facingMode:"user",width:640,height:480,frameRate:24},
+   audio:false
+  });
+  video.srcObject=stream;
+  await video.play();
+  resize();
   $("message").textContent="ЗАГРУЗКА";
-  landmarker=await loadModel();running=true;
+  landmarker=await loadModel();
+  running=true;
   $("message").textContent="АКТИВНА";
   requestAnimationFrame(processFrame);
- }catch(e){$("message").textContent="ОШИБКА";$("retryCamera").style.display="block";console.error(e)}
- finally{starting=false}
+ }catch(e){
+  $("message").textContent="ОШИБКА";
+  $("retryCamera").style.display="block";
+  console.error(e);
+ }finally{
+  starting=false;
+ }
 }
-$("retryCamera").onclick=()=>{$("retryCamera").style.display="none";startCamera()};
-resize();startCamera();
+
+$("retryCamera").onclick=()=>{
+ $("retryCamera").style.display="none";
+ startCamera();
+};
+
+resize();
+startCamera();
 </script>
 </body>
 </html>
